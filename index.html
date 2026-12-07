@@ -1,0 +1,1128 @@
+<!doctype html><html lang="zh-Hant"><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body><title>十分尋光記 遊戲原型</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Huninn&family=Noto+Sans+TC:wght@400;500;700&display=swap">
+<style>
+/* Layout: 單欄手機遊戲畫面（最寬 480px）。底色是十分的黃昏：上方紫粉色晚霞、下方暖橘天燈光，刻意單一主題。 */
+:root{
+  color-scheme:dark;
+  --sky:#2b3374; --sky2:#6a4f9e; --card:#38418a; --card2:#444e9b; --ink:#fbf7ef; --muted:#d0d3f0; --line:#6670b8;
+  --glow:#ffb54a; --ok:#6fd38a; --bad:#ff8a7a;
+  --c-liang:#ff7a5c; --c-jue:#6fc07f; --c-wang:#f2b844; --c-blue:#76a6ff; --c-cheng:#4fd0d6; --c-yong:#c9a27e;
+  --f-display:"Huninn","jf open 粉圓","Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif;
+  --f-body:"Noto Sans TC","PingFang TC","Microsoft JhengHei",system-ui,sans-serif;
+}
+html,body{min-height:100%}
+body{background:radial-gradient(90% 40% at 50% 100%,#e0735a66,transparent 70%) fixed,linear-gradient(180deg,var(--sky2) 0%,#43448a 35%,var(--sky) 75%) fixed,var(--sky);color:var(--ink);font-family:var(--f-body);font-size:16px;line-height:1.7}
+#app{max-width:480px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:20px 110px;display:flex;flex-direction:column;gap:18px}
+h1,h2,h3{font-family:var(--f-display);font-weight:400;margin:0;line-height:1.3;text-wrap:balance}
+h1{font-size:2.3rem} h2{font-size:1.5rem} h3{font-size:1.15rem}
+p{margin:0}
+.muted{color:var(--muted)} .small{font-size:.88rem}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px;display:flex;flex-direction:column;gap:12px}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.btn{font:inherit;font-family:var(--f-display);font-size:1.05rem;border:0;border-radius:14px;padding:12px 18px;background:var(--glow);color:#2a1a05;cursor:pointer;min-height:48px}
+.btn:disabled{opacity:.4;cursor:default}
+.btn.ghost{background:transparent;color:var(--ink);border:1px solid var(--line)}
+.btn.block{width:100%}
+.btn:focus-visible,.chip:focus-visible,.node:focus-visible,input:focus-visible,textarea:focus-visible,.slot:focus-visible,.tile:focus-visible{outline:3px solid var(--glow);outline-offset:2px}
+input[type=text],input[type=number],textarea{font:inherit;width:100%;box-sizing:border-box;background:var(--sky);color:var(--ink);border:1px solid var(--line);border-radius:12px;padding:10px 12px}
+textarea{min-height:80px;resize:vertical}
+.chip{font:inherit;font-size:.95rem;border:1px solid var(--line);background:var(--card2);color:var(--ink);border-radius:999px;padding:8px 14px;cursor:pointer}
+.chip.on{background:var(--glow);color:#2a1a05;border-color:var(--glow)}
+.chip.done{background:var(--ok);color:#0d2a15;border-color:var(--ok)}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.avatar{flex:none;width:44px;height:44px;border-radius:50%;display:grid;place-items:center;font-family:var(--f-display);font-size:1.2rem;color:#1b1b1b;background:var(--c)}
+.avatar.fa{width:58px;height:58px;background:color-mix(in srgb,var(--c) 28%,var(--card2));position:relative;border:2px solid var(--c);box-sizing:border-box}
+.avatar.fa.big{width:76px;height:76px}
+.avatar.fa.sm{width:40px;height:40px}
+.fx{width:100%;height:100%;display:block;position:relative}
+.fx img{width:100%;height:100%;display:block;border-radius:50%;object-fit:cover;object-position:center 20%}
+.exb{position:absolute;right:-6px;top:-6px;width:40%;height:40%;min-width:16px;min-height:16px;border-radius:50%;display:grid;place-items:center;font:700 .8rem/1 var(--f-display,sans-serif);color:#fff;box-shadow:0 1px 3px #0006}
+.avatar.fa.big .exb{font-size:1.05rem}.avatar.fa.sm .exb{font-size:.62rem}
+.ex-happy .exb{background:#f2b844}.ex-proud .exb{background:#ff7a5c}.ex-surprised .exb{background:#e8553e}.ex-thinking .exb{background:#4a86e0}.ex-worried .exb{background:#6f7fa8}
+.ex-happy img{animation:bob 2.4s ease-in-out infinite}
+.ex-proud img{animation:bob 1.2s ease-in-out infinite}
+.ex-surprised img{animation:jolt .5s ease-out}
+.ex-thinking img{transform:rotate(-8deg)}
+.ex-worried img{filter:saturate(.75) brightness(.92);animation:shiver 2.6s ease-in-out infinite}
+@keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-3px)}}
+@keyframes jolt{0%{transform:translateY(0) scale(1)}35%{transform:translateY(-6px) scale(1.06)}100%{transform:none}}
+@keyframes shiver{0%,90%,100%{transform:none}93%{transform:translateX(-2px)}96%{transform:translateX(2px)}}
+@media (prefers-reduced-motion:reduce){.fx img{animation:none!important}}
+.fxpop{animation:pop .45s ease-out}
+.photo{display:block;width:100%;aspect-ratio:4/3;object-fit:cover;object-position:center 25%;border-radius:16px;border:2px solid var(--c);background:var(--card2)}
+.photo.cut{object-fit:contain;object-position:center bottom;padding-top:8px;box-sizing:border-box;background:radial-gradient(circle at 50% 60%,color-mix(in srgb,var(--c) 30%,transparent),var(--card2) 70%)}
+.thumb{flex:none;width:46px;height:46px;border-radius:50%;object-fit:cover;object-position:center 20%;border:2px solid var(--c);background:var(--card2)}
+.hero{display:grid;grid-template-columns:110px 1fr;gap:14px;align-items:center}
+.hero .photo{aspect-ratio:1;border-radius:18px}
+.cast{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px}
+.cast img{width:100%;min-width:0;box-sizing:border-box;aspect-ratio:1;border-radius:50%;object-fit:cover;object-position:center 20%;border:2px solid var(--c)}
+.cast img.off{filter:grayscale(1) brightness(.5);border-color:var(--line)}
+.story-who{display:flex;gap:10px;align-items:center}
+.say{display:flex;gap:12px;align-items:flex-start}
+.bubble{background:var(--card2);border-radius:4px 16px 16px 16px;padding:10px 14px;font-family:var(--f-display);font-size:1.02rem;min-width:0}
+.tale{border-left:3px solid var(--c);padding:2px 0 2px 12px;font-size:.93rem;color:var(--muted)}
+.tale b{color:var(--c);font-weight:700}
+.msg{font-size:.95rem;min-height:1.4em}
+.msg.ok{color:var(--ok)} .msg.bad{color:var(--bad)}
+.shake{animation:shake .35s}
+@keyframes shake{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+.top{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.top .team{font-family:var(--f-display);font-size:1.15rem}
+.lightbar{display:flex;gap:6px}
+.lightbar i{width:14px;height:14px;border-radius:50%;background:var(--line)}
+.lightbar i.lit{background:var(--c);box-shadow:0 0 10px var(--c)}
+/* 全螢幕十分世界（大廳） */
+body.inworld{overflow:hidden}
+.world{position:fixed;inset:0;z-index:5;overflow:hidden;background:#3e7357;touch-action:none;user-select:none;-webkit-user-select:none;cursor:pointer;-webkit-tap-highlight-color:transparent}
+#wmap{position:absolute;left:0;top:0;will-change:transform}
+#wmap>svg,.mapimg{position:absolute;left:0;top:0;display:block;pointer-events:none;-webkit-user-drag:none}
+.mlab{font-size:7px;font-weight:700;fill:#fff;paint-order:stroke;stroke:#1f2a4a;stroke-width:2px;stroke-linejoin:round;pointer-events:none}
+.mlab.sm{font-size:6px;font-weight:600;stroke-width:1.6px;opacity:.92}
+.trail{fill:none;stroke:#e9d6b0;stroke-width:5;stroke-linecap:round;opacity:.55}
+.npc{position:absolute;width:0;height:0;border:0;background:none;padding:0;cursor:pointer;color:inherit}
+.npc .pad{position:absolute;left:-54px;top:-22px;width:108px;height:44px;border-radius:50%;border:3px dashed #ffffffb0;background:radial-gradient(closest-side,color-mix(in srgb,var(--c) 40%,transparent),transparent)}
+.npc.lit .pad{border:3px solid var(--c);box-shadow:0 0 18px var(--c),inset 0 0 12px var(--c)}
+.npc img{position:absolute;left:-44px;bottom:4px;width:88px;height:auto;filter:drop-shadow(0 4px 6px #0006);pointer-events:none}
+.npc b{position:absolute;top:26px;left:0;transform:translateX(-50%);white-space:nowrap;font-size:.85rem;color:#fff;background:#1d2350cc;border:1px solid var(--c);border-radius:999px;padding:1px 10px;pointer-events:none}
+.npc.arrive .pad{animation:ping .7s ease-out}
+@keyframes ping{from{transform:scale(1.5);opacity:.2}to{transform:none;opacity:1}}
+/* 天燈廣場的天燈：--k 從 0（灰暗）到 1（全亮），每道光加 0.2 */
+.lamp{position:absolute;width:0;height:0;pointer-events:none}
+.lamp .halo{position:absolute;left:-130px;top:-230px;width:260px;height:260px;border-radius:50%;background:radial-gradient(closest-side,#fff2c4 0%,#ffcf6a 30%,#ffb54a66 55%,transparent 75%);opacity:calc(var(--k)*.95);transform:scale(calc(.45 + var(--k)*.75));transition:opacity 2s ease-out,transform 2s ease-out}
+.lamp .lshadow{position:absolute;left:-34px;top:-8px;width:68px;height:16px;border-radius:50%;background:#0005}
+.lamp .lbox{position:absolute;left:-58px;bottom:34px;width:116px;animation:lampbob 3.2s ease-in-out infinite alternate}
+.lamp .lbox img{display:block;width:100%;height:auto}
+.lamp .base{filter:grayscale(1) brightness(.5) contrast(.9)}
+.lamp .lit{position:absolute;inset:0;clip-path:inset(var(--fill) 0 0 0);filter:drop-shadow(0 0 calc(var(--k)*20px) #ffb54a);transition:clip-path 2s ease-out}
+.lamp b{position:absolute;top:8px;left:0;transform:translateX(-50%);white-space:nowrap;font-size:.85rem;color:#2b3374;background:#ffe9b8;border-radius:999px;padding:1px 10px;box-shadow:0 0 calc(var(--k)*14px) #ffb54a}
+.lamp.glow::after{content:"";position:absolute;left:-80px;top:-190px;width:160px;height:160px;border-radius:50%;border:4px solid #ffe14d;animation:lampburst 1.4s ease-out forwards}
+.lamp.full .lit{animation:lampflick 1.6s ease-in-out infinite alternate}
+@keyframes lampbob{from{transform:translateY(0)}to{transform:translateY(-10px)}}
+@keyframes lampflick{to{filter:brightness(1.15) drop-shadow(0 0 30px #ffcf6a)}}
+@keyframes lampburst{from{transform:scale(.4);opacity:1}to{transform:scale(2.2);opacity:0}}
+@media (prefers-reduced-motion:reduce){.lamp .lbox,.lamp.full .lit,.lamp.glow::after{animation:none}}.me{position:absolute;width:0;height:0;pointer-events:none}
+.me .glow{position:absolute;left:-70px;top:-90px;width:140px;height:140px;border-radius:50%;background:radial-gradient(closest-side,#ffd27a55,transparent)}
+.me .shadow{position:absolute;left:-22px;top:-7px;width:44px;height:14px;border-radius:50%;background:#0006}
+.me .mew{position:absolute;left:-36px;bottom:2px;width:72px}
+.me .mew.flip{transform:scaleX(-1)}
+.me img{display:block;width:100%;height:auto;transform-origin:50% 100%;filter:drop-shadow(0 3px 4px #0005)}
+.me.walk img{animation:waddle .3s ease-in-out infinite alternate}
+@keyframes waddle{from{transform:translateY(0) rotate(-4deg)}to{transform:translateY(-6px) rotate(4deg)}}
+.mebub{position:absolute;bottom:118px;left:0;transform:translateX(-50%);width:min(240px,70vw);margin:0;background:#fbf7ef;color:#2b3374;border-radius:14px;padding:8px 12px;font-size:.88rem;line-height:1.45;box-shadow:0 4px 14px #0005;transition:opacity .4s}
+.mebub::after{content:"";position:absolute;left:50%;bottom:-7px;margin-left:-7px;border:7px solid transparent;border-bottom:0;border-top-color:#fbf7ef}
+.mebub.off{opacity:0}
+.hud{position:absolute;z-index:2000;margin:0}
+.hud.top{top:calc(env(safe-area-inset-top,0px) + 10px);left:12px;right:12px;display:flex;justify-content:space-between;align-items:flex-start;gap:8px}
+.hright{display:flex;gap:8px;align-items:center}
+.hpill{background:#1d2350d0;border:1px solid #ffffff2e;border-radius:14px;padding:6px 12px;color:var(--ink);box-shadow:0 4px 14px #0004}
+.hpill .team{font-family:var(--f-display);font-size:1.05rem}
+.lightbar.hpill{padding:10px 12px}
+.hbtn{background:#1d2350d0;min-width:44px;min-height:44px;padding:0 12px;font-size:1.1rem}
+.guide{top:calc(env(safe-area-inset-top,0px) + 72px);left:12px;display:flex;flex-direction:column;gap:8px;max-width:min(300px,calc(100% - 60px))}
+.guide .grow{display:flex;gap:10px;align-items:center}
+.guide b{display:block;font-size:.9rem;font-weight:600;color:#ffe9b8}
+.guide span{font-size:.82rem;color:var(--muted)}
+#needle{transition:transform .3s}
+.hchip{background:color-mix(in srgb,var(--glow) 22%,#1d2350e6);border:1px solid var(--glow);border-radius:14px;padding:8px 12px;display:flex;flex-direction:column;gap:6px;font-size:.85rem}
+.track{position:absolute;z-index:2000;right:14px;top:calc(env(safe-area-inset-top,0px) + 140px);height:min(42vh,320px);width:14px;display:flex;flex-direction:column;justify-content:space-between;align-items:center}
+.track::before{content:"";position:absolute;top:6px;bottom:6px;left:50%;border-left:1px dashed #ffffff70}
+.track i{position:relative;width:12px;height:12px;border-radius:50%;background:#1d2350;border:2px solid #ffffff90}
+.track i.lit{background:var(--c);border-color:#fff;box-shadow:0 0 10px var(--c)}
+.track i.lt{width:16px;height:16px;--c:#ffb54a}
+.hint{bottom:calc(env(safe-area-inset-bottom,0px) + 24px);left:12px;max-width:calc(100% - 150px);font-size:.8rem;color:#fff;background:#1d2350c0;border-radius:999px;padding:6px 14px;pointer-events:none}
+.wask{position:absolute;z-index:2001;left:50%;bottom:calc(env(safe-area-inset-bottom,0px) + 80px);transform:translateX(-50%);width:min(380px,calc(100% - 32px));box-sizing:border-box;background:#1d2350f2;border:2px solid var(--c);border-radius:18px;padding:12px 14px;display:flex;gap:12px;align-items:center;box-shadow:0 0 24px color-mix(in srgb,var(--c) 50%,transparent),0 8px 24px #0007;cursor:default;animation:askin .3s ease-out}
+.wask[hidden]{display:none}
+.wask img{width:72px;height:auto;flex:none}
+.wask>div{flex:1;min-width:0}
+.wask b{font-family:var(--f-display);font-weight:400;font-size:1.1rem;color:#fff}
+.wask p{margin:4px 0 10px;font-size:.9rem;color:var(--muted)}
+.wask .row{display:flex;gap:8px}
+.wask .row .btn{flex:1}
+@keyframes askin{from{opacity:0;transform:translate(-50%,12px)}to{opacity:1;transform:translateX(-50%)}}
+.sheet{position:fixed;inset:0;z-index:3000;background:#0008;display:flex;align-items:flex-end;justify-content:center}
+.sheet[hidden]{display:none}
+.sheetin{background:var(--sky);width:min(560px,100%);max-height:85vh;overflow:auto;border-radius:20px 20px 0 0;padding:16px 16px calc(env(safe-area-inset-bottom,0px) + 20px);display:flex;flex-direction:column;gap:12px}
+@media (prefers-reduced-motion:reduce){.me.walk img,.npc.arrive .pad{animation:none}}
+.node{cursor:pointer}
+.node circle.ring{fill:none;stroke:var(--line);stroke-width:2}
+.node.lit circle.ring{stroke:var(--c);stroke-width:3;filter:drop-shadow(0 0 6px var(--c))}
+.stlist{display:flex;flex-direction:column;gap:8px}
+.st{display:flex;gap:12px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px 12px;cursor:pointer;color:var(--ink);font:inherit;text-align:left;width:100%}
+.st .avatar{width:38px;height:38px;font-size:1rem}
+.st div{flex:1;min-width:0}
+.st b{font-family:var(--f-display);font-weight:400;display:block}
+.st span{font-size:.85rem;color:var(--muted)}
+.st em{font-style:normal;font-size:.8rem;padding:2px 8px;border-radius:999px;border:1px solid var(--line);color:var(--muted);white-space:nowrap}
+.st em.got{background:var(--c);color:#1b1b1b;border-color:var(--c)}
+.banner{background:color-mix(in srgb,var(--glow) 18%,var(--card));border:1px solid var(--glow);border-radius:14px;padding:12px 14px;display:flex;flex-direction:column;gap:8px}
+.bagbtn{position:fixed;right:max(16px,calc(env(safe-area-inset-right,0px) + 16px));bottom:calc(env(safe-area-inset-bottom,0px) + 18px);z-index:20;border-radius:999px;padding:12px 18px;box-shadow:0 6px 24px rgba(0,0,0,.45)}
+.bagbtn span{display:inline-grid;place-items:center;min-width:22px;height:22px;border-radius:11px;background:#2a1a05;color:var(--glow);font-size:.8rem;margin-left:6px;font-family:var(--f-body)}
+.overlay{position:fixed;inset:0;z-index:30;background:rgba(8,10,22,.78);display:grid;place-items:center;padding:20px max(16px,env(safe-area-inset-left,0px)) 20px max(16px,env(safe-area-inset-right,0px))}
+.modal{background:var(--card);border:1px solid var(--line);border-radius:22px;padding:22px;max-width:400px;width:100%;box-sizing:border-box;display:flex;flex-direction:column;gap:14px;text-align:center;max-height:90vh;overflow:auto}
+.orb{display:inline-block;width:72px;height:72px;border-radius:50%;margin:0 auto;background:radial-gradient(circle at 35% 35%,#fff 0%,var(--c) 45%,color-mix(in srgb,var(--c) 40%,#000) 100%);box-shadow:0 0 30px var(--c),0 0 60px color-mix(in srgb,var(--c) 50%,transparent)}
+.orb.pop{animation:pop .8s ease-out}
+@keyframes pop{0%{transform:scale(.2);opacity:0}70%{transform:scale(1.15);opacity:1}100%{transform:scale(1)}}
+.tabs{display:flex;gap:8px}
+.slots{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.slot{font:inherit;color:var(--ink);background:var(--card2);border:1px solid var(--line);border-radius:16px;aspect-ratio:1;max-width:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;font-size:.8rem;cursor:pointer;padding:6px}
+.slot .orb{width:38px;height:38px;box-shadow:0 0 14px var(--c)}
+/* 十分之光：五道光的顏色混在一起的彩色光球 */
+.orb.rainbow{background:radial-gradient(circle at 35% 32%,#fff 0%,#fff0 32%),radial-gradient(circle at 28% 65%,#ffe14d 0%,#ffe14d00 48%),radial-gradient(circle at 75% 30%,#ff5a4e 0%,#ff5a4e00 52%),radial-gradient(circle at 72% 75%,#76a6ff 0%,#76a6ff00 52%),radial-gradient(circle at 30% 25%,#6fc07f 0%,#6fc07f00 50%),radial-gradient(circle at 50% 95%,#c9a27e 0%,#c9a27e00 45%),#ffb54a;box-shadow:0 0 12px #ff5a4e99,0 0 22px #76a6ff88,0 0 30px #ffe14d66}
+.slot.got{padding:2px}
+.fadein{animation:fadein .8s ease-out}
+@keyframes fadein{from{opacity:0;transform:scale(1.04)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){.fadein{animation:none}}
+.limg{display:block;width:100%;height:auto;filter:drop-shadow(0 2px 6px #0004)}
+.limg.big{width:220px;max-width:80%;margin:0 auto}
+.limg.pop{animation:pop .8s ease-out}
+.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.slot.lock{color:var(--muted)}
+.slot.lock .orb{background:var(--line);box-shadow:none}
+.items{display:flex;flex-direction:column;gap:8px}
+.item{display:flex;justify-content:space-between;gap:10px;background:var(--card2);border-radius:12px;padding:10px 12px;font-size:.95rem}
+.item span:last-child{color:var(--muted);font-size:.85rem;text-align:right}
+.story{min-height:220px}
+.dots{display:flex;gap:6px;justify-content:center}
+.dots i{width:8px;height:8px;border-radius:50%;background:var(--line)}
+.dots i.on{background:var(--glow)}
+/* 立體天燈（老街：撐開＋放金紙）。--o 0＝摺平、1＝撐開；--r 旋轉角度 */
+[hidden]{display:none!important}
+.l4wrap{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:center}
+.l4d{position:relative;height:290px;overflow:hidden;perspective:620px;touch-action:none;user-select:none;-webkit-user-select:none;cursor:grab;border-radius:14px;background:radial-gradient(70% 60% at 50% 45%,#ffd27a22,transparent)}
+.l4d:focus-visible{outline:3px solid var(--glow)}
+.l4tilt{position:absolute;left:50%;top:30px;width:0;height:160px;transform-style:preserve-3d;transform:translateY(var(--fy,0px)) scale(var(--z,1)) rotateX(var(--tx,14deg))}
+.l4rot{position:absolute;inset:0;transform-style:preserve-3d;transform:rotateY(var(--r,-25deg));--o:0}
+.l4body{position:absolute;inset:0;transform-style:preserve-3d}
+.l4f{position:absolute;left:-60px;top:0;width:120px;height:160px;transform-origin:50% 0;clip-path:polygon(0 14%,5% 5%,16% 0,84% 0,95% 5%,100% 14%,82% 100%,18% 100%);background:linear-gradient(90deg,#0000 48%,#e0a35b55 50%,#0000 52%),linear-gradient(180deg,var(--p),#ffcf86 70%,#ffb35a);box-shadow:inset 0 0 0 2px #e0a35b;display:grid;place-items:center;
+  transform:rotateY(calc(var(--i)*90deg)) translateZ(calc(3px + var(--o)*55px)) rotateX(calc(var(--o)*-7.2deg))}
+.l4f b{color:#ff8a3d;font-size:30px;opacity:calc(.3 + var(--o)*.7)}
+.l4top{position:absolute;left:-48px;top:-48px;width:96px;height:96px;border-radius:18px;background:#ffe9c4;box-shadow:inset 0 0 0 2px #e0a35b;transform:rotateX(90deg) scale(calc(.06 + var(--o)*.88))}
+/* 竹框（大圓輪）、合十底座（四片手掌）、金紙（插在手指縫裡，上下兩層） */
+.l4wheel{position:absolute;left:-117px;top:29px;width:234px;height:234px;max-width:none;transform:translateY(50px) rotateX(90deg) scale(.07);opacity:0;transition:transform .6s,opacity .3s}
+.l4d.framed .l4wheel{transform:rotateX(90deg) scale(.3333);opacity:1}
+.l4hands{position:absolute;left:0;top:74px;width:0;height:70px;transform-style:preserve-3d;transform:translateY(-70px);transition:transform .6s}.l4hands .wing,.l4hands .foot{opacity:0;transition:opacity .3s}
+.l4d.handed .l4hands{transform:none}.l4d.handed .wing,.l4d.handed .foot{opacity:1}
+.l4hands .wing{position:absolute;left:0;top:0;width:102px;height:210px;max-width:none;transform-origin:0 0;transform:rotateY(calc(45deg + var(--i)*90deg)) scale(.3333)}.l4hands .wing.alt{filter:brightness(.8)}
+.l4hands .foot{position:absolute;left:-17px;top:52px;width:34px;height:34px;box-sizing:border-box;border:3px solid #dcb67c;border-radius:50%;transform:rotateX(90deg)}
+.l4sheet{position:absolute;transform-origin:50% 0;opacity:0;--dy:-45px;transition:transform .6s,opacity .25s;background:linear-gradient(180deg,#c9883a 0 36%,#a8321f 36% 50%,#c4642c 50% 78%,#a8321f 78% 88%,#c9883a 88%);box-shadow:inset 0 0 0 1px #9c6a2b}
+.l4sheet.hi{left:-15px;top:6px;width:30px;height:27px;clip-path:polygon(0 0,100% 0,84% 100%,16% 100%);transform:rotateY(calc(var(--i)*90deg)) translateZ(10.5px) translateY(var(--dy)) rotateX(-10deg)}
+.l4sheet.lo{left:-23px;top:27px;width:46px;height:22px;clip-path:polygon(0 0,100% 0,84% 100%,16% 100%);transform:rotateY(calc(var(--i)*90deg)) translateZ(19.5px) translateY(var(--dy)) rotateX(-22deg)}
+.l4sheet.in{opacity:1;--dy:0px}
+.l4f,.l4top{transition:opacity .5s}
+.l4d.framed .l4f,.l4d.framed .l4top{opacity:.22}.l4d.fueled .l4f,.l4d.fueled .l4top{opacity:.3}
+.l4body.anim .l4f,.l4body.anim .l4top{transition:transform .5s ease-out}.l4tilt.anim,.l4tilt.anim .l4rot{transition:transform .45s ease-out}
+.l4ctl{position:absolute;right:6px;top:6px;display:flex;flex-direction:column;gap:4px;opacity:.35;pointer-events:none;transition:opacity .3s}
+.l4d.opened .l4ctl{opacity:1;pointer-events:auto}
+.l4ctl button{width:30px;height:28px;border:0;border-radius:8px;background:#ffffff22;color:#ffe9b8;font:inherit;font-size:.9rem;cursor:pointer;padding:0}
+.l4ctl button:hover,.l4ctl button:focus-visible{background:#ffffff44}
+.l4hint{position:absolute;left:0;right:0;bottom:4px;margin:0;text-align:center;font-size:.85rem;color:#ffe9b8;animation:hintb 1.2s ease-in-out infinite alternate;pointer-events:none}
+@keyframes hintb{to{transform:translateY(-5px)}}
+.l4tray{display:flex;flex-direction:column;align-items:center;gap:8px}
+.partp{width:76px;height:82px;border:0;border-radius:10px;padding:4px 0;cursor:grab;touch-action:none;background:#fff3dc;box-shadow:inset 0 0 0 2px #c99a55,0 4px 10px #0005;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;color:#5a3a14;font:inherit;font-size:.85rem;font-weight:700;position:relative;transition:transform .25s,opacity .3s}
+.partp svg{width:50px;height:50px;pointer-events:none}
+.partp.pick{box-shadow:inset 0 0 0 2px #c99a55,0 0 0 4px var(--glow),0 0 18px var(--glow)}
+.partp.drag{z-index:30;transition:none;cursor:grabbing}
+.partp.used{opacity:.25}
+@media (prefers-reduced-motion:reduce){.l4hint{animation:none}}
+.face{display:flex;flex-direction:column;gap:6px;background:var(--card2);border-radius:12px;padding:10px}
+.sw{display:flex;flex-wrap:wrap;gap:6px}
+.sw button{width:34px;height:34px;border-radius:50%;border:2px solid transparent;cursor:pointer;background:var(--s)}
+.sw button.on{border-color:var(--ink);box-shadow:0 0 0 2px var(--sky)}
+.lt-img{display:block;width:110px;margin:0 auto 10px;filter:drop-shadow(0 0 10px #ffb54a88)}
+.lantern-prev{display:flex;gap:6px;justify-content:center}
+.lantern-prev span{width:52px;height:64px;clip-path:polygon(0 0,100% 0,85% 100%,15% 100%);background:var(--s);display:grid;place-items:center;font-size:.7rem;color:#1b1b1b;text-align:center;padding:4px;box-sizing:border-box;overflow:hidden}
+.puzzle{position:relative;display:grid;grid-template-columns:repeat(3,1fr);gap:3px;max-width:480px;width:100%;margin:0 auto}
+.tile{aspect-ratio:4/3;max-width:100%;border:0;padding:0;border-radius:6px;cursor:pointer;background-size:300% 200%;outline-offset:-3px}
+.tile.sel{outline:3px solid var(--glow)}
+.bins{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.bin{font:inherit;color:var(--ink);background:var(--card2);border:1px dashed var(--line);border-radius:12px;padding:8px;min-height:110px;display:flex;flex-direction:column;gap:6px;align-items:stretch;cursor:pointer}
+.bin b{font-family:var(--f-display);font-weight:400;font-size:.95rem;text-align:center}
+.bin .chip{font-size:.8rem;padding:4px 8px}
+.pic{width:100%;height:auto;display:block;border-radius:12px}
+.pov{position:relative;border-radius:16px;overflow:hidden;background:#0e1330}
+.pov svg{display:block;width:100%;height:auto}
+.tale-card{border-left:4px solid var(--c)}
+.tale-card h3{color:var(--c)}
+.nudge{animation:nudge .14s}
+.pov.push{overflow:hidden;border-radius:12px}.pov.push .pic{border-radius:0;transform-origin:50% 36%;transition:transform .25s ease-out}
+@media (prefers-reduced-motion:reduce){.pov.push .pic{transition:none}}
+@keyframes nudge{50%{transform:translateY(-6px)}}
+.lt{transform-box:fill-box;transform-origin:center;filter:drop-shadow(0 0 10px #ffb54a)}
+.lt.fly{animation:fly2 4s ease-in forwards}
+@keyframes fly2{to{transform:translate(0,-200px) scale(.3);opacity:.9}}
+#train{transform-box:fill-box;transform-origin:center bottom;opacity:0}
+#train.go{animation:tr2 3s ease-in forwards}
+@keyframes tr2{0%{opacity:0;transform:scale(.5)}30%{opacity:1}100%{opacity:1;transform:scale(1.8)}}
+.bar{height:10px;background:var(--card2);border-radius:5px;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--c-yong);width:0}
+.bigtap{font-size:1.6rem;min-height:96px}
+.count{font-family:var(--f-display);font-size:3rem;text-align:center;line-height:1}
+.scene{touch-action:none;user-select:none;-webkit-user-select:none}
+.cert{background:linear-gradient(160deg,var(--card2),var(--card));border:2px solid var(--glow);border-radius:20px;padding:22px 18px;text-align:center;display:flex;flex-direction:column;gap:10px}
+/* 闖關成功＋紀念照 */
+.win{position:relative;overflow:hidden}
+.win>*{position:relative}
+.win h1.ok{font-size:clamp(2.3rem,11vw,3.4rem);line-height:1.1;color:#ffe08a;text-shadow:0 0 22px #ffb54acc,0 3px 0 #b5452a;animation:pop .8s ease-out both}
+.winfly{position:absolute!important;inset:0;pointer-events:none}
+.winfly img{position:absolute;bottom:-70px;width:34px;opacity:.75;animation:winup linear infinite}
+@keyframes winup{to{transform:translateY(-900px) rotate(6deg);opacity:.2}}
+.team6{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px 6px;margin:0;padding:0}
+.team6 figure{margin:0;display:flex;flex-direction:column;align-items:center;gap:4px;animation:pop .6s ease-out both;animation-delay:calc(.4s + var(--i)*.18s)}
+.team6 img{height:132px;max-width:100%;object-fit:contain;filter:drop-shadow(0 0 10px var(--c));animation:bob 2.2s ease-in-out infinite;animation-delay:calc(var(--i)*-.35s)}
+.team6 figcaption{font-size:.85rem;font-weight:700;background:#0005;border-radius:99px;padding:2px 10px}
+.shot canvas{display:block;width:100%;max-width:420px;margin:0 auto;border-radius:14px;touch-action:pan-y}
+.shot.has canvas{touch-action:none;cursor:grab}
+.shot .pick2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.shot label.btn{position:relative;margin:0;cursor:pointer;display:grid;place-items:center}
+.shot label.btn input{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer}
+.shot label.btn:focus-within{outline:3px solid var(--glow);outline-offset:2px}
+.shot input[type=range]{width:100%;accent-color:var(--glow)}
+.saveimg{width:100%;max-height:62vh;object-fit:contain;border-radius:10px;-webkit-touch-callout:default;user-select:auto}
+@media (prefers-reduced-motion:reduce){.winfly{display:none}.win h1.ok,.team6 figure,.team6 img{animation:none}}
+.cert .orbs{display:flex;justify-content:center;gap:8px}
+.cert .orbs i{width:22px;height:22px;border-radius:50%;background:var(--c);box-shadow:0 0 12px var(--c)}
+.cert .orbs i.off{background:var(--line);box-shadow:none}
+.tag{display:inline-block;font-size:.75rem;letter-spacing:.08em;color:var(--muted)}
+.foot{display:flex;justify-content:center}
+.linkbtn{font:inherit;background:none;border:0;color:var(--muted);text-decoration:underline;cursor:pointer;font-size:.85rem}
+@media (prefers-reduced-motion:reduce){*{animation-duration:.01ms!important;transition:none!important}}
+</style>
+
+<div id="app" aria-live="polite"></div>
+<div id="layer"></div>
+
+<script>
+(function(){
+const CH={
+  liang:{n:'天燈靚靚',g:'靚',c:'var(--c-liang)'},
+  s1:{n:'茄苳蕨寶',g:'蕨',c:'var(--c-jue)',place:'十分國小 · 校門口老樹',title:'百年樹語',light:'百年之光',
+      quote:'我看著一代代孩子長大，這道光送給下一個一百年。',
+      say:'我在這裡看著一屆又一屆的學生長大。十年樹木，百年樹人，你們願意幫我量量我有多胖嗎？',
+      story:[['「十分」這個名字','十分舊稱「十分寮」。一種說法是早年有十戶人家一起來這裡開墾，大家把收成平分，就叫做「十分」。就像你們一隊人一起闖關，光也是大家的。']]},
+  s2:{n:'天燈小望',g:'望',c:'var(--c-wang)',place:'十分老街',title:'環保天燈工坊',light:'平安之光',lc:'#ff5a4e',
+      quote:'天燈本來就是報平安的燈，也要讓山林平安。',
+      say:'天燈飛上天很漂亮，可是掉下來的鐵絲和塑膠會留在山裡。我們一起做一盞對大自然溫柔的天燈吧！做好先別放喔，要留到車站給藍寶寶。',
+      story:[['天燈是平安燈','清朝時，平溪山區常有盜匪，村民躲進山裡避難。危險過去後，留在村裡的人放起天燈，告訴山上的家人「平安了，可以回家了」。所以天燈也叫平安燈。']]},
+  s3:{n:'藍寶寶',g:'藍',c:'var(--c-blue)',place:'十分車站 · 平溪支線',title:'老車廂的記憶',light:'鐵道之光',
+      quote:'以前我載煤，現在我載著大家的願望。',
+      say:'嘟嘟！好久以前，我的車廂裡裝的不是遊客，是一車一車黑黑的煤。我的老照片破掉了，幫我找回以前車廂的記憶！',
+      story:[['為了運煤而生的鐵道','平溪線在 1921 年通車，一開始是為了把山裡挖出的煤運出去。煤礦一間間關閉後，小火車改載居民和遊客。'],['穿過老街的火車','十分老街的店家就開在鐵軌兩旁，火車從店門口慢慢開過。火車一走，大家又回到鐵軌邊寫願望、放天燈。']]},
+  s4:{n:'瀑布小澄',g:'澄',c:'var(--c-cheng)',place:'靜安吊橋起點',title:'聽河的聲音',light:'吊橋之光',lc:'#ffe14d',
+      quote:'河水落下的地方，太陽會畫一道彩虹。',
+      say:'腳下這條就是基隆河。它往下游流不遠，就變成我的家十分瀑布。晴天的時候，瀑布前常常掛著一道彩虹喔！',
+      story:[['台灣的尼加拉瀑布','十分瀑布是簾幕式瀑布，基隆河的水像一片布簾整面落下，所以也被叫做「台灣的尼加拉瀑布」。晴天時，水霧裡常常看得到彩虹。']]},
+  s5:{n:'煤礦小勇',g:'勇',c:'var(--c-yong)',place:'靜安吊橋尾',title:'運煤大作戰',light:'煤礦之光',
+      quote:'坑道再黑，礦工頭上的這盞燈都亮著。',
+      say:'以前平溪的山裡到處都是煤礦，礦工把煤推出坑道，再交給藍寶寶載走。我的煤礦車卡在橋的另一頭了，大家一起幫我推過去！',
+      story:[['從煤的小鎮到天燈的小鎮','煤礦興盛時，礦工每天戴著安全帽和頭燈進坑道工作。煤礦陸續關閉後，十分從「煤的小鎮」變成「天燈的小鎮」。']]}
+};
+const IDS=['s1','s2','s3','s4','s5'];
+/* 海報裁出的角色原圖（角色卡、圖鑑、證書用） */
+/* 有新角色圖（去背 webp）的角色放這裡；full 是全身圖，用在大張照片 */
+const ART=Object.fromEntries(['liang','s1','s2','s3','s4','s5'].map(id=>[id,{pic:`chars/${id}.webp`,full:`chars/${id}_full.webp`}]));
+/* 專屬表情圖：有的話頭貼直接換成這張（proud＝答對） */
+ART.s3.ex={proud:'chars/s3_proud.webp'};
+const LC=id=>CH[id].lc||CH[id].c; /* 光的顏色（沒設定就用角色色） */
+const LIMG=id=>`chars/light_${id}.webp`; /* 光的徽章圖（含名字牌） */
+const PIC=id=>ART[id]?ART[id].pic:`chars/${id}.jpg`;
+const photo=(id,cls)=>ART[id]&&ART[id].full&&!cls?`<img src="${ART[id].full}" alt="${CH[id].n}" class="photo cut" style="--c:${CH[id].c}">`:`<img src="${PIC(id)}" alt="${CH[id].n}" class="${cls||'photo'}" style="--c:${CH[id].c}">`;
+/* 向量表情頭像：仿海報造型簡化，五種表情 happy / proud / surprised / thinking / worried */
+function face(ex,cx,cy,ink){
+  ink=ink||'#3a2414';const L=cx-12,R=cx+12,y=cy;let s=`<ellipse cx="${cx-18}" cy="${y+6}" rx="5" ry="3" fill="#ff8a9a" opacity=".55"/><ellipse cx="${cx+18}" cy="${y+6}" rx="5" ry="3" fill="#ff8a9a" opacity=".55"/>`;
+  const arc=x=>`<path d="M${x-5} ${y} q5 -6 10 0" stroke="${ink}" stroke-width="2.6" fill="none" stroke-linecap="round"/>`;
+  const dot=(x,r)=>`<circle cx="${x}" cy="${y-1}" r="${r}" fill="${ink}"/><circle cx="${x+1}" cy="${y-2}" r="${r/3}" fill="#fff"/>`;
+  if(ex==='happy')s+=arc(L)+arc(R)+`<path d="M${cx-8} ${y+7} q8 11 16 0z" fill="#b8323a"/>`;
+  else if(ex==='proud')s+=arc(L)+arc(R)+`<path d="M${cx-11} ${y+6} q11 15 22 0z" fill="#b8323a"/><path d="M${cx-6} ${y+11} q6 4 12 0" fill="#ff8a7a"/><path d="M${cx+27} ${y-22} l2 5 5 2 -5 2 -2 5 -2 -5 -5 -2 5 -2z" fill="#ffd36a"/>`;
+  else if(ex==='surprised')s+=dot(L,3.6)+dot(R,3.6)+`<path d="M${L-5} ${y-9} q5 -4 10 0 M${R-5} ${y-9} q5 -4 10 0" stroke="${ink}" stroke-width="2" fill="none" stroke-linecap="round"/><ellipse cx="${cx}" cy="${y+11}" rx="4" ry="5" fill="#b8323a"/>`;
+  else if(ex==='thinking')s+=dot(L,3.2)+`<path d="M${R-5} ${y-1} h10" stroke="${ink}" stroke-width="2.6" stroke-linecap="round"/><path d="M${R-5} ${y-9} l10 -2" stroke="${ink}" stroke-width="2" stroke-linecap="round"/><path d="M${cx-3} ${y+11} q5 -3 9 1" stroke="${ink}" stroke-width="2.4" fill="none" stroke-linecap="round"/><text x="${cx+27}" y="${y-14}" font-size="16" font-weight="bold" fill="#ffd36a" font-family="sans-serif">?</text>`;
+  else if(ex==='worried')s+=dot(L,3)+dot(R,3)+`<path d="M${L-5} ${y-7} l9 -3 M${R+5} ${y-7} l-9 -3" stroke="${ink}" stroke-width="2.2" stroke-linecap="round"/><path d="M${cx-7} ${y+12} q3.5 -4 7 0 q3.5 4 7 0" stroke="${ink}" stroke-width="2.2" fill="none" stroke-linecap="round"/><path d="M${cx+26} ${y-12} q-4 6 0 8 q4 -2 0 -8z" fill="#8fd0ff"/>`;
+  return s;
+}
+const star=(x,y,r,c)=>`<path d="M${x} ${y-r} L${x+r*.3} ${y-r*.3} L${x+r} ${y-r*.2} L${x+r*.45} ${y+r*.25} L${x+r*.6} ${y+r} L${x} ${y+r*.6} L${x-r*.6} ${y+r} L${x-r*.45} ${y+r*.25} L${x-r} ${y-r*.2} L${x-r*.3} ${y-r*.3}Z" fill="${c}"/>`;
+const SKIN2='#fbd9b8';
+const KID=(hat,extra,ex)=>`<circle cx="22" cy="72" r="0"/>${extra.back||''}<circle cx="50" cy="66" r="27" fill="${SKIN2}"/><path d="M23 62 Q24 42 50 42 Q76 42 77 62 Q70 52 50 54 Q30 52 23 62Z" fill="#5a3a22"/>${hat}${face(ex,50,70)}`;
+const AV={
+  liang:ex=>KID(`<path d="M16 48 Q12 2 50 2 Q88 2 84 48Z" fill="#f07a3a"/><path d="M26 34 Q26 10 50 8 Q38 20 36 40Z" fill="#f9b04a" opacity=".8"/>${star(64,20,6,'#ffe27a')}${star(40,30,4,'#ffe27a')}<rect x="13" y="42" width="74" height="12" rx="6" fill="#f2c230"/>`,{},ex),
+  s2:ex=>KID(`<path d="M18 48 Q14 4 50 4 Q86 4 82 48Z" fill="#f29bbb"/><path d="M28 36 Q28 12 50 10 Q40 22 38 40Z" fill="#fbc7d8" opacity=".8"/><circle cx="50" cy="30" r="4" fill="#f2a000"/>${[0,72,144,216,288].map(a=>`<circle cx="${50+7*Math.cos(a*Math.PI/180)}" cy="${30+7*Math.sin(a*Math.PI/180)}" r="4.5" fill="#ffd34a"/>`).join('')}<circle cx="50" cy="30" r="3" fill="#f2a000"/><rect x="15" y="42" width="70" height="12" rx="6" fill="#f2c230"/>`,{back:`<circle cx="21" cy="78" r="10" fill="#6b4226"/><circle cx="79" cy="78" r="10" fill="#6b4226"/>`},ex),
+  s5:ex=>KID(`<path d="M20 52 Q18 12 50 12 Q82 12 80 52Z" fill="#9a5a32"/><path d="M30 40 Q30 20 48 16 Q38 28 37 44Z" fill="#c07a48" opacity=".7"/><rect x="14" y="46" width="72" height="10" rx="5" fill="#7a4424"/><circle cx="50" cy="28" r="10" fill="#fff3a0" stroke="#5a3a22" stroke-width="4"/><circle cx="50" cy="28" r="16" fill="#fff3a0" opacity=".25"/>`,{},ex),
+  s3:ex=>`<rect x="10" y="24" width="80" height="66" rx="14" fill="#2f6fd6"/><rect x="14" y="28" width="72" height="16" rx="8" fill="#5b95ea"/><ellipse cx="50" cy="58" rx="30" ry="22" fill="#dbe9fb" stroke="#f2c230" stroke-width="3"/><rect x="10" y="78" width="80" height="12" fill="#1f3f8f"/>${[0,1,2,3,4].map(i=>`<path d="M${12+i*17} 90 l8 -12 h8 l-8 12z" fill="#f2c230"/>`).join('')}<path d="M20 16 Q50 -2 80 16 L76 24 H24Z" fill="#1f3f8f"/><rect x="24" y="20" width="52" height="5" rx="2" fill="#f2c230"/><circle cx="50" cy="18" r="12" fill="#fff3a0" stroke="#f2c230" stroke-width="4"/><circle cx="50" cy="18" r="20" fill="#fff3a0" opacity=".25"/>${face(ex,50,56)}`,
+  s1:ex=>`<rect x="22" y="36" width="56" height="58" rx="24" fill="#e9b56a"/><path d="M30 46 q4 30 0 44 M70 46 q-4 30 0 44" stroke="#c98d48" stroke-width="2" fill="none"/>${[[20,30,16,'#5fae4c'],[50,18,20,'#7cc456'],[80,30,16,'#5fae4c'],[34,22,14,'#8fd060'],[66,22,14,'#8fd060'],[50,36,12,'#5fae4c']].map(([x,y,r,c])=>`<ellipse cx="${x}" cy="${y}" rx="${r}" ry="${r*.75}" fill="${c}"/>`).join('')}<path d="M24 98 q10 -18 26 -10 q16 -8 26 10z" fill="#3f8a4c"/>${face(ex,50,62)}`,
+  s4:ex=>`<path d="M14 92 Q4 60 18 34 Q30 6 50 8 Q72 6 84 32 Q98 60 86 92Z" fill="#7cc0ee"/><path d="M20 40 q-8 20 2 40 M80 40 q8 20 -2 40" stroke="#b9e2fb" stroke-width="5" fill="none" stroke-linecap="round"/><ellipse cx="50" cy="60" rx="25" ry="26" fill="#cfeafc"/>${[0,72,144,216,288].map(a=>`<circle cx="${74+6*Math.cos(a*Math.PI/180)}" cy="${24+6*Math.sin(a*Math.PI/180)}" r="4" fill="#ffd34a"/>`).join('')}<circle cx="74" cy="24" r="3" fill="#f2a000"/><path d="M14 94 q9 -10 18 0 q9 -10 18 0 q9 -10 18 0 q9 -10 18 0" stroke="#fff" stroke-width="4" fill="none"/>${face(ex,50,62,'#1f3e6e')}`
+};
+/* 頭貼：用角色圖，依劇情加上情緒小徽章與動作（開心♪、得意★、驚訝！、思考？、擔心…） */
+const EXB={happy:'♪',proud:'★',surprised:'！',thinking:'？',worried:'…'};
+const avatarSVG=(id,ex)=>{ex=EXB[ex]?ex:'happy';const own=ART[id]&&ART[id].ex&&ART[id].ex[ex];return `<span class="fx ex-${ex}" aria-hidden="true"><img src="${own||PIC(id)}" alt="">${own?'':`<b class="exb">${EXB[ex]}</b>`}</span>`};
+const ITEMS={
+  card_s1:['蕨寶角色卡','十分國小'],card_s2:['小望角色卡','十分老街'],card_s3:['藍寶寶角色卡','十分車站'],card_s4:['小澄角色卡','靜安吊橋起點'],card_s5:['小勇角色卡','靜安吊橋尾'],
+  lantern:['隊伍天燈（待放飛）','帶到十分車站放飛'],flown:['已升空天燈','在藍寶寶的鐵軌上放飛'],
+  ticket:['老車廂紀念票','車廂編號 煤 1921'],steps:['過橋步數','到小勇那站有彩蛋'],frame:['彩虹相框','證書可用的外框'],
+  coal:['煤炭','推車時撿起來的'],hat:['礦工帽貼圖','小勇的步數彩蛋'],capsule:['樹洞時光膠囊','寫給一百年後的學弟妹']
+};
+const COLORS=[['紅','#e8553e','平安健康'],['黃','#f2c230','財運亨通'],['橙','#f08a2c','愛情美滿'],['粉','#f29bbb','幸福快樂'],['紫','#9a6ad0','學業進步'],['藍','#4a86e0','事業順利'],['綠','#4fae64','健康成長'],['白','#f1efe8','前途光明']];
+const TEAMC=['#ff7a5c','#f2b844','#6fc07f','#4fd0d6','#76a6ff','#c49bf0'];
+
+let S=fresh();
+function fresh(){return{team:'',tc:TEAMC[0],intro:false,lights:{},items:{},lantern:null,released:false,steps:0,steady:null,wish:'',finished:false}}
+try{const r=localStorage.getItem('sfq-v1');if(r)S=Object.assign(fresh(),JSON.parse(r))}catch(e){}
+function save(){try{localStorage.setItem('sfq-v1',JSON.stringify(S))}catch(e){}}
+let view=S.team?'lobby':'login', cur=null, stepIdx=0, bagTab='codex', resetArm=false, onLeave=null;
+const app=document.getElementById('app'), layer=document.getElementById('layer');
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const nLights=()=>IDS.filter(i=>S.lights[i]).length;
+function go(v){if(onLeave){const f=onLeave;onLeave=null;f()}view=v;render();window.scrollTo(0,0)}
+function give(k,v){S.items[k]=v===undefined?true:v;save()}
+function say(id,text,ex){const c=CH[id];return `<div class="say" style="--c:${c.c}"><div class="avatar fa">${avatarSVG(id,ex)}</div><p class="bubble">${esc(text)}</p></div>`}
+/* 關卡頁上方的角色會隨答題換表情 */
+function setFace(ex){const h=document.getElementById('hf');if(!h||!cur)return;if(h.dataset.ex===ex)return;h.dataset.ex=ex;h.innerHTML=avatarSVG(cur,ex);const s=h.firstChild;s.classList.add('fxpop')}
+function shake(el){el.classList.remove('shake');void el.offsetWidth;el.classList.add('shake')}
+function bagBtn(){return `<button class="btn bagbtn" id="bagbtn">背包<span>${nLights()}</span></button>`}
+function bindBag(){const b=document.getElementById('bagbtn');if(b)b.onclick=()=>go('bag')}
+
+/* ---------- 登入 ---------- */
+function vLogin(){
+  app.innerHTML=`
+  <div class="tag">十分國小校門口 · QR Code 看板</div>
+  <h1>十分尋光記</h1>
+  <div class="hero" style="--c:var(--c-liang)">${photo('liang')}<div><div class="tag">主角・帶隊員</div><h2>天燈靚靚</h2><p class="small muted">拿著望遠鏡，幫大家找到十分的每一道光。</p></div></div>
+  <div class="cast">${IDS.map(id=>`<img src="${PIC(id)}" alt="${CH[id].n}" style="--c:${CH[id].c}">`).join('')}<img src="${PIC('liang')}" alt="天燈靚靚" style="--c:var(--c-liang)"></div>
+  ${say('liang','歡迎來到十分！我是天燈靚靚。五位夥伴各守著一道光，你們想先去找誰都可以。先幫隊伍取個名字吧！','proud')}
+  <div class="card">
+    <label for="team">隊伍名稱</label>
+    <input type="text" id="team" maxlength="12" placeholder="例如：十分小隊" value="${esc(S.team)}">
+    <span>隊伍代表色</span>
+    <div class="sw" id="tcs">${TEAMC.map(c=>`<button style="--s:${c}" data-c="${c}" class="${c===S.tc?'on':''}" aria-label="代表色"></button>`).join('')}</div>
+    <p class="msg bad" id="m"></p>
+    <button class="btn block" id="go">建立隊伍</button>
+  </div>
+  <p class="small muted">原型說明：實際活動中，掃描校門口看板就會打開這個畫面。進度只存在這支手機的瀏覽器裡。</p>`;
+  app.querySelectorAll('#tcs button').forEach(b=>b.onclick=()=>{S.tc=b.dataset.c;app.querySelectorAll('#tcs button').forEach(x=>x.classList.toggle('on',x===b))});
+  document.getElementById('go').onclick=()=>{const t=document.getElementById('team').value.trim();if(!t){const m=document.getElementById('m');m.textContent='請先輸入隊伍名稱。';shake(m);return}S.team=t;save();go('lobby')};
+}
+
+/* ---------- 第一人稱插圖 ---------- */
+const SKIN='#f1c9a5';
+function svgWrap(label,inner,id){return `<svg viewBox="0 0 320 200" class="pic" ${id?`id="${id}"`:''} role="img" aria-label="${label}" xmlns="http://www.w3.org/2000/svg">${inner}</svg>`}
+function grad(id,a,b){return `<defs><linearGradient id="${id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${a}"/><stop offset="1" stop-color="${b}"/></linearGradient></defs><rect width="320" height="200" fill="url(#${id})"/>`}
+/* 自己的手：袖子是隊伍代表色 */
+function hand(x,y,f,r){return `<g transform="translate(${x} ${y}) rotate(${r||0}) scale(${f} 1)"><path d="M-17 64 L-13 4 L13 4 L19 64Z" style="fill:${S.tc}"/><rect x="-14" y="0" width="28" height="7" rx="3" fill="#f3f0e8" opacity=".75"/><ellipse cx="0" cy="-8" rx="14" ry="12" fill="${SKIN}"/><path d="M-9 -15 v-9 M-2 -17 v-10 M5 -16 v-9" stroke="${SKIN}" stroke-width="6" stroke-linecap="round"/><path d="M-13 -6 q-9 -4 -8 -12" stroke="${SKIN}" stroke-width="6" stroke-linecap="round" fill="none"/></g>`}
+/* 透視橫線：鐵道枕木、橋板。off 增加 = 往自己這邊移動 */
+function persp(fl,fr,fy,nl,nr,ny,N,off,col){let s='';for(let k=0;k<N;k++){const t=(((k+off)%N)+N)%N/N,u=t*t,y=fy+(ny-fy)*u;s+=`<line x1="${(fl+(nl-fl)*u).toFixed(1)}" y1="${y.toFixed(1)}" x2="${(fr+(nr-fr)*u).toFixed(1)}" y2="${y.toFixed(1)}" stroke="${col}" stroke-width="${(.6+3*u).toFixed(2)}"/>`}return s}
+/* 天燈圖（使用者提供）。放飛與結局畫面雙手捧著的就是這盞 */
+const LANTERN='chars/lantern.webp';
+function lanternG(){return `<g id="lt" class="lt"><image href="${LANTERN}" x="106" y="56" width="108" height="122"/></g>`}
+function skyLanterns(pts){return pts.map(([x,y,s])=>`<path d="M-6 -8 L6 -8 L4 8 L-4 8Z" fill="#ffcf7a" transform="translate(${x} ${y}) scale(${s||1})" style="filter:drop-shadow(0 0 4px #ffb54a)"/>`).join('')}
+function streetInner(){return grad('g2','#2b2f5c','#f0956a')+`
+  <path d="M70 108 L112 82 L150 100 L196 80 L250 108Z" fill="#3b4a5a"/>
+  ${skyLanterns([[70,24],[238,18,1.2],[200,48,.8],[110,52,.7]])}
+  <path d="M0 200 L140 112 L180 112 L320 200Z" fill="#5a4e42"/>
+  <path d="M0 0 L140 70 L140 112 L0 200Z" fill="#4a3434"/><path d="M320 0 L180 70 L180 112 L320 200Z" fill="#433040"/>
+  <path d="M8 36 L60 56 L60 80 L8 70Z" fill="#b8322a"/><path d="M76 64 L122 76 L122 90 L76 84Z" fill="#2f6e3c"/>
+  <path d="M312 36 L260 56 L260 80 L312 70Z" fill="#355a9a"/><path d="M244 64 L198 76 L198 90 L244 84Z" fill="#b8322a"/>
+  <path d="M8 112 L70 104 L70 150 L8 178Z" fill="#f2c26a" opacity=".5"/><path d="M312 112 L250 104 L250 150 L312 178Z" fill="#f2c26a" opacity=".5"/>
+  ${[[22,94,8],[62,100,6],[102,106,4],[298,94,8],[258,100,6],[218,106,4]].map(([x,y,r])=>`<circle cx="${x}" cy="${y}" r="${r}" fill="#e8553e" style="filter:drop-shadow(0 0 3px #ff8a5c)"/>`).join('')}
+  ${persp(155,165,112,92,228,200,10,0,'#3a3028')}
+  <line x1="98" y1="200" x2="155" y2="112" stroke="#d6c7ad" stroke-width="3"/><line x1="222" y1="200" x2="165" y2="112" stroke="#d6c7ad" stroke-width="3"/>`}
+function bridgeInner(off){
+  const cab=(t)=>{const a=(1-t)**2,b=2*(1-t)*t,c=t*t;return [a*36+b*110+c*151,a*14+b*90+c*96]};
+  const hang=[.12,.26,.4,.54,.68,.82].map(t=>{const [bx,by]=cab(t),rx=30+120*t,ry=168-66*t;return `<line x1="${bx.toFixed(1)}" y1="${by.toFixed(1)}" x2="${rx.toFixed(1)}" y2="${ry.toFixed(1)}"/><line x1="${(320-bx).toFixed(1)}" y1="${by.toFixed(1)}" x2="${(320-rx).toFixed(1)}" y2="${ry.toFixed(1)}"/>`}).join('');
+  return grad('g4','#a8d4ee','#e8f4f8')+`
+  <path d="M0 98 L60 58 L120 90 L170 52 L230 86 L290 60 L320 72 L320 120 L0 120Z" fill="#4f8a5c"/>
+  <rect y="104" width="320" height="96" fill="#5aa3c8"/>
+  <path d="M10 130 q10 -4 20 0 M260 150 q12 -4 24 0 M40 176 q12 -4 24 0 M280 120 q8 -3 16 0" stroke="#d6eef8" stroke-width="2" fill="none"/>
+  <path d="M70 200 L152 104 L168 104 L250 200Z" fill="#a07e56"/>
+  <g id="pl">${persp(152,168,104,70,250,200,14,off,'#6b4f32')}</g>
+  <rect x="146" y="86" width="4" height="18" fill="#b8322a"/><rect x="170" y="86" width="4" height="18" fill="#b8322a"/>
+  <g stroke="#555" stroke-width="1.2">${hang}</g>
+  <path d="M30 168 L150 102 M290 168 L170 102" stroke="#e8e1d0" stroke-width="3"/>
+  <path d="M36 14 Q110 90 151 96 M284 14 Q210 90 169 96" stroke="#3a3a3a" stroke-width="3" fill="none"/>
+  <rect x="14" y="0" width="22" height="200" fill="#b8322a"/><rect x="284" y="0" width="22" height="200" fill="#b8322a"/>`}
+const farT=p=>{const s=1+p*1.8;return `translate(160 104) scale(${s.toFixed(3)}) translate(-160 -104)`};
+function s5Inner(p){return bridgeInner(p*6)+`
+  <g id="far" transform="${farT(p)}"><path d="M126 104 Q160 66 194 104Z" fill="#3f6e48"/><path d="M152 104 L152 94 Q160 86 168 94 L168 104Z" fill="#2a2018"/><text x="160" y="84" text-anchor="middle" font-size="7" fill="#1b1b1b" font-family="sans-serif">對岸</text></g>
+  <g id="hands"><path d="M40 200 L70 150 L250 150 L280 200Z" fill="#7a5a3a"/><path d="M70 150 L250 150 L244 160 L76 160Z" fill="#9a7a52"/><path d="M80 152 Q100 126 126 148 Q152 122 182 148 Q212 124 240 152Z" fill="#1d1d1d"/>${hand(92,176,1,20)}${hand(228,176,-1,-20)}</g>`}
+const SCENE={
+  s1:()=>`<img src="chars/s1_scene.webp" class="pic" alt="第一人稱：站在十分國小校門口的老茄苳樹前，張開雙手要抱樹幹，蕨寶從樹後探出頭笑">`,
+  s2:()=>`<img src="chars/s2_scene.webp" class="pic" alt="第一人稱：夜晚的十分老街，雙手捧著點亮的紅色星星天燈，滿天都是天燈">`,
+  s3:()=>`<img src="chars/s3_scene.webp" class="pic" alt="第一人稱：站在十分車站月台上，手拿平溪線十分到菁桐的車票，藍色小火車藍寶寶笑著開進站">`,
+  s4:()=>`<img src="chars/s4_scene.webp" class="pic" alt="第一人稱：黃昏時站在靜安吊橋起點，木頭橋面一路通往對岸，左邊是礦坑口">`,
+  s5:()=>`<img src="chars/s5_scene.webp" class="pic" alt="第一人稱：黃昏時站在靜安吊橋上，雙手推著裝滿煤的礦車，看向對岸">`
+};
+
+/* ---------- 大廳：十分地圖（主角走到站點就觸發關卡） ---------- */
+/* 十分地圖（chars/map.webp，1024×1536）。座標單位 = 圖片像素 ÷ 3.2，整張圖是 320×480 單位 */
+const MAPU=v=>v/3.2;
+const POS={s1:[780,252],s2:[730,432],s3:[150,458],s4:[228,812],s5:[600,1300]};
+for(const k in POS)POS[k]=POS[k].map(MAPU);
+const HOME=[465,632].map(MAPU);      /* 天燈廣場：出發點 */
+const RIV=[[0,1010],[250,1000],[450,975],[650,950],[850,925],[1024,905]].map(p=>p.map(MAPU)); /* 基隆河中線 */
+const riverY=x=>{for(let i=1;i<RIV.length;i++){const [x0,y0]=RIV[i-1],[x1,y1]=RIV[i];if(x<=x1)return y0+(y1-y0)*(x-x0)/(x1-x0)}return RIV[RIV.length-1][1]};
+const BR=[[322,858],[598,1098]].map(p=>p.map(MAPU));      /* 靜安吊橋兩端（北岸、南岸） */
+const BLOCK=[[600,70,850,205],[830,95,995,228],[25,245,325,372],[575,312,1015,404],[575,460,1015,552],[760,1105,1024,1335],[888,670,1024,960]].map(r=>r.map(MAPU)); /* 校舍、老樹、車站、老街兩排店、礦坑、瀑布岩壁 */
+const segD=(p,a,b)=>{const dx=b[0]-a[0],dy=b[1]-a[1],t=Math.max(0,Math.min(1,((p[0]-a[0])*dx+(p[1]-a[1])*dy)/(dx*dx+dy*dy)));return Math.hypot(p[0]-a[0]-t*dx,p[1]-a[1]-t*dy)};
+const onBridge=p=>segD(p,BR[0],BR[1])<12; /* 橋面寬度約等於圖上的吊橋 */
+const walkable=p=>p[0]>=12&&p[0]<=308&&p[1]>=44&&p[1]<=462&&(onBridge(p)||(Math.abs(p[1]-riverY(p[0]))>27&&!BLOCK.some(([x0,y0,x1,y1])=>p[0]>x0&&p[0]<x1&&p[1]>y0&&p[1]<y1)));
+/* 找路：在 5 單位的格子上走 A*，再把路線拉直；點到不能走的地方，就走到離它最近能站的位置 */
+const GC=5,GW=Math.ceil(320/GC),GH=Math.ceil(480/GC);
+let GRID=null;
+function grid(){if(!GRID){GRID=new Uint8Array(GW*GH);for(let j=0;j<GH;j++)for(let i=0;i<GW;i++)GRID[j*GW+i]=walkable([i*GC+GC/2,j*GC+GC/2])?1:0}return GRID}
+const clear=(a,b)=>{const d=Math.hypot(b[0]-a[0],b[1]-a[1]),n=Math.ceil(d/1.5);for(let k=1;k<=n;k++){const t=k/n;if(!walkable([a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t]))return false}return true};
+function nearCell(i,j){const G=grid();if(i>=0&&j>=0&&i<GW&&j<GH&&G[j*GW+i])return [i,j];
+  for(let r=1;r<40;r++)for(let dj=-r;dj<=r;dj++)for(let di=-r;di<=r;di++){if(Math.max(Math.abs(di),Math.abs(dj))!==r)continue;const a=i+di,b=j+dj;if(a>=0&&b>=0&&a<GW&&b<GH&&G[b*GW+a])return [a,b]}return null}
+function findPath(from,to){
+  if(clear(from,to))return [to];
+  const G=grid(),s=nearCell(Math.floor(from[0]/GC),Math.floor(from[1]/GC)),e=nearCell(Math.floor(to[0]/GC),Math.floor(to[1]/GC));if(!s||!e)return [];
+  const goal=walkable(to)?to:[e[0]*GC+GC/2,e[1]*GC+GC/2];
+  const N=GW*GH,gs=new Float32Array(N).fill(1e9),prev=new Int32Array(N).fill(-1),closed=new Uint8Array(N),open=[];
+  const si=s[1]*GW+s[0],ei=e[1]*GW+e[0];gs[si]=0;open.push([0,si]);
+  const h=k=>{const dx=Math.abs(k%GW-e[0]),dy=Math.abs((k/GW|0)-e[1]);return Math.max(dx,dy)+.414*Math.min(dx,dy)};
+  while(open.length){let bi=0;for(let k=1;k<open.length;k++)if(open[k][0]<open[bi][0])bi=k;const [,c]=open.splice(bi,1)[0];
+    if(c===ei)break;if(closed[c])continue;closed[c]=1;const ci=c%GW,cj=c/GW|0;
+    for(let dj=-1;dj<=1;dj++)for(let di=-1;di<=1;di++){if(!di&&!dj)continue;const a=ci+di,b=cj+dj;if(a<0||b<0||a>=GW||b>=GH)continue;const k=b*GW+a;
+      if(!G[k]||closed[k]||(di&&dj&&(!G[cj*GW+a]||!G[b*GW+ci]))||!clear([ci*GC+GC/2,cj*GC+GC/2],[a*GC+GC/2,b*GC+GC/2]))continue;const ng=gs[c]+(di&&dj?1.414:1);
+      if(ng<gs[k]){gs[k]=ng;prev[k]=c;open.push([ng+h(k),k])}}}
+  if(prev[ei]<0&&ei!==si)return [];
+  const pts=[goal];for(let k=prev[ei];k>=0&&k!==si;k=prev[k])pts.unshift([k%GW*GC+GC/2,(k/GW|0)*GC+GC/2]);
+  const out=[];let cur=from,i=0;while(i<pts.length){let j=pts.length-1;while(j>i&&!clear(cur,pts[j]))j--;out.push(pts[j]);cur=pts[j];i=j+1}
+  return out}
+const TRIG=17;                       /* 走進這個距離就到站 */
+let lobbyStop=null;
+/* 全螢幕十分世界：鏡頭跟著靚靚走。座標沿用地圖單位（320×360），畫面放大 K 倍 */
+const K=3,WW=320*K,WH=480*K;
+/* 天燈由下往上亮：第 1 道光點亮火焰和燈口，之後每道光往上亮一格，5 道光全亮（燈身約在圖的上方 66%） */
+const LFILL=n=>n<=0?'100%':n>=5?'0%':(66*(1-n/5)).toFixed(1)+'%';
+const DIRS=['東','東南','南','西南','西','西北','北','東北'];
+let sheetOpen=false;
+function vLobby(){
+  const n=nLights();
+  let banner='';
+  if(S.lantern&&!S.released){
+    banner=S.lights.s3?`<div class="hchip warm"><b>天燈還在背包裡</b><button class="btn" id="fly">回藍寶寶月台放飛</button></div>`
+      :`<div class="hchip warm"><b>天燈待放飛</b><span>小望做的天燈在背包裡，帶到十分車站找藍寶寶。</span></div>`;
+  }
+  const hello=n===0?`${S.team}，跟我一起逛十分！按住畫面或點一下，我就走過去。走到夥伴身邊，關卡就開始囉！`
+    :n<5?`已經收集 ${n} 道光了！跟著左上角的指引，去找下一位夥伴吧。`:'五道光都到齊了！回天燈廣場點亮天燈吧！';
+  /* 天燈：每拿到一道光亮一階；剛過關回來時，從上一階慢慢亮到這一階 */
+  const shown=typeof S.lampN==='number'?Math.min(S.lampN,n):n,up=n>shown;
+  const greet=up?(n<5?`天燈亮了一點！再 ${5-n} 道光就全亮了。`:'五道光到齊，天燈全亮了！走回天燈廣場點亮它吧！'):hello;
+  app.innerHTML=`<div id="world" class="world" aria-label="十分地圖：按住或點擊畫面讓靚靚走過去，走到夥伴身邊就開始關卡">
+    <div id="wmap" style="width:${WW}px;height:${WH}px">
+      <img class="mapimg" src="chars/map.webp" alt="" width="${WW}" height="${WH}" draggable="false">
+      <div class="lamp ${up?'up':''} ${n===5&&!up?'full':''} ${shown===0?'zero':''}" id="lamp" style="left:${HOME[0]*K}px;top:${HOME[1]*K}px;z-index:${Math.round(HOME[1])};--k:${(shown/5).toFixed(2)};--fill:${LFILL(shown)}"><i class="halo"></i><i class="lshadow"></i><div class="lbox"><img class="base" src="${LANTERN}" alt=""><img class="lit" src="${LANTERN}" alt="天燈：已亮 ${n} / 5"></div><b>${n} / 5</b></div>
+      ${IDS.map(id=>{const [x,y]=POS[id],c=CH[id];return `<button class="npc ${S.lights[id]?'lit':''}" data-node="${id}" style="left:${x*K}px;top:${y*K}px;z-index:${Math.round(y)};--c:${LC(id)}" aria-label="走去${c.place}找${c.n}"><i class="pad"></i><img src="${ART[id].full}" alt=""><b>${S.lights[id]?'✓ ':''}${c.place.split(' · ')[0]}</b></button>`}).join('')}
+      <div id="me" class="me"><i class="glow"></i><i class="shadow"></i><div class="mew" id="mew"><img src="${ART.liang.full}" alt="天燈靚靚（你）"></div><p class="mebub" id="mebub">${esc(greet)}</p></div>
+    </div>
+    <div class="hud top">
+      <div class="hpill"><div class="tag">遊戲大廳</div><div class="team" style="color:${S.tc}">${esc(S.team)}</div></div>
+      <div class="hright"><div class="lightbar hpill" aria-label="已收集 ${n} 道光">${IDS.map(id=>`<i style="--c:${LC(id)}" class="${S.lights[id]?'lit':''}"></i>`).join('')}</div>
+        <button class="btn ghost hbtn" id="menu" aria-label="選站與設定">☰</button></div>
+    </div>
+    <div class="hud guide">
+      <div class="hpill grow"><svg viewBox="0 0 24 24" width="30" height="30" aria-hidden="true"><circle cx="12" cy="12" r="10.5" fill="none" stroke="#ffd27a" stroke-width="1.5"/><g id="needle"><path d="M12 4 L15 12 L12 11 L9 12Z" fill="#ffd27a"/><path d="M12 20 L15 12 L12 13 L9 12Z" fill="#ffd27a55"/></g></svg>
+        <div><b id="gt">指引</b><span id="gs"></span></div></div>
+      ${banner}
+    </div>
+    <div class="track" aria-hidden="true">${IDS.map(id=>`<i style="--c:${LC(id)}" class="${S.lights[id]?'lit':''}"></i>`).join('')}<i class="lt ${n===5?'lit':''}"></i></div>
+    <p class="hud hint">方向鍵或 WASD 行走・Shift 快步・按住或點擊畫面也能走</p>
+    <div id="ask" class="wask" role="dialog" aria-live="polite" hidden></div>
+  </div>
+  <div class="sheet" id="sheet" ${sheetOpen?'':'hidden'}><div class="sheetin">
+    <div class="top"><h3 style="margin:0">直接選站</h3><button class="btn ghost" id="close">關閉</button></div>
+    <div class="stlist">${IDS.map(id=>{const c=CH[id];return `<button class="st" data-st="${id}" style="--c:${c.c}"><img class="thumb" src="${PIC(id)}" alt=""><div><b>${c.n}：${c.title}</b><span>${c.place}</span></div><em class="${S.lights[id]?'got':''}" style="--c:${LC(id)}">${S.lights[id]?c.light:'未收集'}</em></button>`}).join('')}</div>
+    <button class="btn block" id="end" ${n?'':'disabled'}>點亮天燈（結算）</button>
+    <div class="foot"><button class="linkbtn" id="reset">${resetArm?'再按一次確定清除所有進度':'重新開始（測試用）'}</button></div>
+  </div></div>
+  ${bagBtn()}`;
+  document.body.classList.add('inworld');
+  const sheet=document.getElementById('sheet');
+  document.getElementById('menu').onclick=()=>{sheetOpen=true;sheet.hidden=false};
+  document.getElementById('close').onclick=()=>{sheetOpen=false;sheet.hidden=true};
+  sheet.onclick=e=>{if(e.target===sheet){sheetOpen=false;sheet.hidden=true}};
+  app.querySelectorAll('[data-st]').forEach(el=>{el.onclick=()=>{sheetOpen=false;S.pos=[POS[el.dataset.st][0],POS[el.dataset.st][1]];save();openStation(el.dataset.st)}});
+  if(up)setTimeout(()=>{const l=document.getElementById('lamp');if(l){l.style.setProperty('--k',(n/5).toFixed(2));l.style.setProperty('--fill',LFILL(n));l.classList.remove('zero');if(n===5)setTimeout(()=>l.classList.add('full'),2000);l.classList.add('glow')}},800);
+  S.lampN=n;save();
+  walker();
+  const f=document.getElementById('fly');if(f)f.onclick=()=>go('release');
+  document.getElementById('end').onclick=()=>{sheetOpen=false;go('ending')};
+  document.getElementById('reset').onclick=()=>{if(!resetArm){resetArm=true;render();return}resetArm=false;sheetOpen=false;S=fresh();save();storyI=0;go('login')};
+  bindBag();
+}
+
+/* 靚靚走路：按住畫面朝手指走、點一下走過去（要過河會自動走吊橋）、方向鍵／WASD，Shift 快步；走進站點的光圈就觸發關卡 */
+function walker(){
+  if(lobbyStop)lobbyStop();
+  const world=document.getElementById('world'),wmap=document.getElementById('wmap'),me=document.getElementById('me'),mew=document.getElementById('mew'),bub=document.getElementById('mebub');
+  let p=(S.pos&&walkable(S.pos))?[S.pos[0],S.pos[1]]:[HOME[0],HOME[1]+50],way=[],keys=new Set(),tm=0,last=0,busy=false,face=-1,saveT=0,hold=false,fast=false,cx=null,cy=null,alive=true;
+  const n5=nLights()===5;
+  const inside=new Set(IDS.filter(id=>Math.hypot(p[0]-POS[id][0],p[1]-POS[id][1])<TRIG+6));
+  if(Math.hypot(p[0]-HOME[0],p[1]-HOME[1])<20)inside.add('home');
+  const bubT=setTimeout(()=>bub.classList.add('off'),6500);
+  const toWorld=(x,y)=>{const r=wmap.getBoundingClientRect();return [(x-r.left)/K,(y-r.top)/K]};
+  let planT=0,goal=null,retry=0;
+  const plan=(t,throttle)=>{const now=performance.now();if(throttle&&now-planT<120)return;planT=now;
+    goal=[Math.max(12,Math.min(308,t[0])),Math.max(44,Math.min(462,t[1]))];retry=0;way=findPath(p,goal)};
+  const tryMove=(dx,dy)=>{const n=[p[0]+dx,p[1]+dy];if(walkable(n)){p=n;return true}
+    if(walkable([p[0]+dx,p[1]])){p=[p[0]+dx,p[1]];return true}if(walkable([p[0],p[1]+dy])){p=[p[0],p[1]+dy];return true}return false};
+  /* 走到站點先問要不要闖關；選「先不要」就留在原地，可以繼續走 */
+  const ask=document.getElementById('ask');
+  const arriveAt=id=>{busy=true;hold=false;way=[];keys.clear();S.pos=[p[0],p[1]];save();draw(false);
+    const home=id==='home',c=CH[id];
+    const nd=home?null:wmap.querySelector(`[data-node="${id}"]`);if(nd)nd.classList.add('arrive');
+    ask.style.setProperty('--c',home?'#ffb54a':LC(id));
+    ask.innerHTML=home?`<b>回到天燈廣場了！</b><p>五道光都到齊了，要點亮天燈嗎？</p><div class="row"><button class="btn" id="askgo">點亮天燈</button><button class="btn ghost" id="askno">再逛逛</button></div>`
+      :`${nd?`<img src="${ART[id].full}" alt="">`:''}<div><b>到了！${c.place.split(' · ')[0]}</b><p>${c.n}：${c.title}。要闖關嗎？</p><div class="row"><button class="btn" id="askgo">開始闖關</button><button class="btn ghost" id="askno">先不要</button></div></div>`;
+    ask.hidden=false;
+    document.getElementById('askgo').onclick=()=>{ask.hidden=true;if(home)go('ending');else openStation(id)};
+    document.getElementById('askno').onclick=()=>{ask.hidden=true;if(nd)nd.classList.remove('arrive');busy=false;last=0};
+    document.getElementById('askgo').focus()};
+  const triggers=id=>id==='home'?n5:!S.lights[id]; /* 已經闖過的關卡不再觸發 */
+  /* 指引：最近一位還沒拿到光的夥伴；五道光都到齊就指向天燈廣場 */
+  const guide=()=>{let tid=null,tp=HOME,best=1e9;
+    if(!n5)for(const id of IDS){if(S.lights[id])continue;const d=Math.hypot(POS[id][0]-p[0],POS[id][1]-p[1]);if(d<best){best=d;tid=id;tp=POS[id]}}
+    const dx=tp[0]-p[0],dy=tp[1]-p[1],d=Math.hypot(dx,dy),a=Math.atan2(dy,dx);
+    const name=tid?`${CH[tid].n}・${CH[tid].place.split(' · ')[0]}`:'天燈廣場';
+    document.getElementById('gt').textContent=tid||n5?`指引：${name}`:'五站都闖過了，想再玩哪一站都可以';
+    document.getElementById('gs').textContent=(tid||n5)?(d<TRIG+4?'就在這裡！':`往${DIRS[((Math.round(a/(Math.PI/4))%8)+8)%8]}・約 ${Math.max(1,Math.round(d/4))} 步`):'';
+    document.getElementById('needle').setAttribute('transform',`rotate(${(a*180/Math.PI+90).toFixed(0)} 12 12)`)};
+  /* 天燈剛變亮：鏡頭先停在天燈上一會兒，再回到靚靚身上（一動就馬上回來） */
+  let focusT=document.querySelector('#lamp.up')?performance.now()+3000:0;
+  const cam=snap=>{const vw=world.clientWidth,vh=world.clientHeight,f=focusT&&performance.now()<focusT,fx=f?HOME[0]:p[0],fy=f?HOME[1]-14:p[1];
+    const tx=WW<=vw?-(vw-WW)/2:Math.max(0,Math.min(WW-vw,fx*K-vw/2)),ty=WH<=vh?-(vh-WH)/2:Math.max(0,Math.min(WH-vh,fy*K-vh*.55));
+    if(!f&&focusT){focusT=0;snap=false}
+    if(snap||cx===null){cx=tx;cy=ty}else{cx+=(tx-cx)*.18;cy+=(ty-cy)*.18}
+    wmap.style.transform=`translate(${(-cx).toFixed(1)}px,${(-cy).toFixed(1)}px)`};
+  const draw=moving=>{me.style.left=(p[0]*K).toFixed(1)+'px';me.style.top=(p[1]*K).toFixed(1)+'px';me.style.zIndex=Math.round(p[1])+1;
+    mew.classList.toggle('flip',face>0);me.classList.toggle('walk',!!moving)};
+  /* 依實際經過的時間移動，切成小步檢查，才不會一步跨過站點 */
+  const frame=()=>{tm=0;if(!alive)return;const ts=performance.now(),dt=Math.min(.5,(ts-(last||ts))/1000);last=ts;
+    let moving=false;
+    if(!busy){let budget=(fast||keys.has('f')?120:72)*dt;
+      while(budget>0){const sp=Math.min(2,budget);budget-=sp;let mv=false;
+        if(keys.size&&[...keys].some(k=>k!=='f')){way=[];let dx=(keys.has('r')?1:0)-(keys.has('l')?1:0),dy=(keys.has('d')?1:0)-(keys.has('u')?1:0);const L=Math.hypot(dx,dy)||1;
+          if(dx||dy){if(dx)face=dx>0?1:-1;mv=tryMove(dx/L*sp,dy/L*sp)}}
+        else if(way.length){const t=way[0],dx=t[0]-p[0],dy=t[1]-p[1],d=Math.hypot(dx,dy);
+          if(Math.abs(dx)>.5)face=dx>0?1:-1;
+          if(d<=sp){p=[t[0],t[1]];way.shift();mv=true}else if(tryMove(dx/d*sp,dy/d*sp))mv=true;else if(goal&&retry<3){retry++;way=findPath(p,goal);mv=way.length>0}else way=[]}
+        if(!mv)break;moving=true;
+        let hit=null;
+        for(const id of IDS){const d=Math.hypot(p[0]-POS[id][0],p[1]-POS[id][1]);if(d<TRIG){if(!inside.has(id)){inside.add(id);if(triggers(id))hit=id}}else if(d>TRIG+6)inside.delete(id)}
+        if(n5){const d=Math.hypot(p[0]-HOME[0],p[1]-HOME[1]);if(d<14){if(!inside.has('home')){inside.add('home');hit='home'}}else if(d>22)inside.delete('home')}
+        if(hit){draw(false);cam();arriveAt(hit);break}}
+      if(moving){bub.classList.add('off');if(ts-saveT>1000){saveT=ts;S.pos=[p[0],p[1]];save()}}
+      else if(last&&!way.length){S.pos=[p[0],p[1]]}}
+    if(!busy)draw(moving);cam();guide();
+    tm=setTimeout(frame,16)};
+  world.addEventListener('pointerdown',e=>{if(busy||e.target.closest('.hud,.hchip,.track,#menu,.wask'))return;focusT=0;
+    const nd=e.target.closest('[data-node]');if(nd){const id=nd.dataset.node;if(triggers(id)&&Math.hypot(p[0]-POS[id][0],p[1]-POS[id][1])<TRIG+6)arriveAt(id);else plan(POS[id]);return}
+    hold=true;fast=e.shiftKey;try{world.setPointerCapture(e.pointerId)}catch(_){}plan(toWorld(e.clientX,e.clientY))});
+  world.addEventListener('pointermove',e=>{if(hold&&!busy)plan(toWorld(e.clientX,e.clientY),true)});
+  const up=()=>{hold=false};world.addEventListener('pointerup',up);world.addEventListener('pointercancel',up);
+  wmap.querySelectorAll('[data-node]').forEach(nd=>nd.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();if(!busy){const id=nd.dataset.node;if(triggers(id)&&Math.hypot(p[0]-POS[id][0],p[1]-POS[id][1])<TRIG+6)arriveAt(id);else plan(POS[id])}}});
+  const KM={ArrowUp:'u',ArrowDown:'d',ArrowLeft:'l',ArrowRight:'r',w:'u',s:'d',a:'l',d:'r',W:'u',S:'d',A:'l',D:'r',Shift:'f'};
+  const typing=()=>/INPUT|TEXTAREA|SELECT/.test(document.activeElement&&document.activeElement.tagName)||!document.getElementById('sheet').hidden;
+  const kd=e=>{const k=KM[e.key];if(!k||busy||typing())return;focusT=0;if(k!=='f')e.preventDefault();keys.add(k)};
+  const ku=e=>{const k=KM[e.key];if(k)keys.delete(k)};
+  const blur=()=>{keys.clear();hold=false};
+  window.addEventListener('keydown',kd);window.addEventListener('keyup',ku);window.addEventListener('blur',blur);
+  draw(false);cam(true);guide();frame();
+  lobbyStop=()=>{alive=false;clearTimeout(tm);clearTimeout(bubT);busy=true;window.removeEventListener('keydown',kd);window.removeEventListener('keyup',ku);window.removeEventListener('blur',blur);
+    S.pos=[p[0],p[1]];save();document.body.classList.remove('inworld');lobbyStop=null};
+  onLeave=lobbyStop;
+}
+
+/* ---------- 關卡框架 ---------- */
+function openStation(id){cur=id;stepIdx=0;go('station')}
+function vStation(){
+  const c=CH[cur];
+  app.innerHTML=`
+  <div class="top"><button class="btn ghost" id="back">回大廳</button><div class="tag" style="text-align:right">${c.place}</div></div>
+  <div style="--c:${c.c}" class="row"><div class="avatar fa big" id="hf"></div><div style="flex:1;min-width:0"><div class="tag">${c.n}</div><h2>${c.title}</h2></div></div>
+  <div id="stage" style="--c:${c.c};display:flex;flex-direction:column;gap:14px"></div>`;
+  document.getElementById('back').onclick=()=>go('lobby');
+  const stg=document.getElementById('stage');
+  /* 答對 → 得意，答錯 → 驚訝／擔心 */
+  let bad=0;
+  new MutationObserver(ms=>{let el=null;for(const m of ms){const t=m.target.nodeType===1?m.target:m.target.parentElement;const e=t&&t.closest&&t.closest('.msg');if(e)el=e}
+    if(!el||!el.textContent.trim())return;
+    if(el.classList.contains('ok')){bad=0;setFace('proud')}else if(el.classList.contains('bad')){bad++;setFace(bad>1?'worried':'surprised')}})
+    .observe(stg,{subtree:true,attributes:true,attributeFilter:['class'],childList:true,characterData:true});
+  runStep();
+}
+const ARRIVE_EX={s1:'happy',s2:'thinking',s3:'worried',s4:'happy',s5:'worried'};
+const STORY_EX={s1:['proud'],s2:['worried'],s3:['thinking','happy'],s4:['surprised'],s5:['proud']};
+function runStep(){
+  const st=document.getElementById('stage');const steps=STEPS[cur];
+  if(stepIdx>=steps.length){award(cur);return}
+  steps[stepIdx](st,()=>{stepIdx++;runStep();window.scrollTo(0,0)});
+  const tag=st.querySelector('.tag');
+  setFace(stepIdx===0?ARRIVE_EX[cur]:tag&&tag.textContent.startsWith('解謎')?'thinking':'happy');
+}
+function arrive(id){return (el,next)=>{
+  const done=S.lights[id],c=CH[id];
+  el.innerHTML=`<div class="pov">${SCENE[id]()}</div>
+  ${c.story.map(([t,b],i)=>`<div class="card tale-card"><div class="story-who"><div class="avatar fa sm">${avatarSVG(id,STORY_EX[id][i])}</div><div><span class="tag">${c.n}說十分小故事${c.story.length>1?` ${i+1} / ${c.story.length}`:''}</span><h3>${t}</h3></div></div><p>${b}</p></div>`).join('')}
+  ${say(id,c.say,ARRIVE_EX[id])}
+  ${done?`<p class="small muted">你們已經拿到${CH[id].light}了，可以再玩一次。</p>`:''}
+  <button class="btn block" id="here">我到了，開始任務</button><p class="small muted">原型中直接按下即可；正式版可搭配手機定位確認到站。</p>`;
+  el.querySelector('#here').onclick=next;
+}}
+function award(id){
+  const first=!S.lights[id];S.lights[id]=true;give('card_'+id);save();
+  const c=CH[id];
+  setFace('proud');
+  modal(`<div class="tag">${first?'收集到一道光':'再次點亮'}</div><img class="limg big pop" src="${LIMG(id)}" alt="${c.light}"><h2>${c.light}</h2><p class="bubble" style="text-align:left">${esc(c.quote)}</p><p class="small muted">已登錄到光之圖鑑，${c.n}角色卡放進背包了。</p><button class="btn block" id="ok">放進背包</button>`,()=>{
+    if(id==='s3'){ if(S.lantern&&!S.released){go('release');return} if(!S.lantern){toast('藍寶寶：先去老街找小望做一盞天燈，再回來找我放飛！')} }
+    go('lobby');
+  });
+}
+function modal(html,onOk){
+  layer.innerHTML=`<div class="overlay" role="dialog" aria-modal="true"><div class="modal">${html}</div></div>`;
+  const ok=layer.querySelector('#ok');if(ok){ok.focus();ok.onclick=()=>{layer.innerHTML='';onOk&&onOk()}}
+}
+let toastT;
+function toast(t){clearTimeout(toastT);let el=document.getElementById('toast');if(!el){el=document.createElement('div');el.id='toast';el.style.cssText='position:fixed;left:50%;transform:translateX(-50%);bottom:calc(env(safe-area-inset-bottom,0px) + 84px);z-index:40;background:var(--card2);border:1px solid var(--glow);color:var(--ink);padding:10px 16px;border-radius:14px;max-width:min(420px,calc(100% - 32px));font-size:.95rem;box-sizing:border-box';document.body.appendChild(el)}el.textContent=t;el.hidden=false;toastT=setTimeout(()=>el.hidden=true,4200)}
+
+/* ---------- 第一關 蕨寶 ---------- */
+const s1hug=(el,next)=>{
+  el.innerHTML=`<div class="card"><span class="tag">體驗</span><h3>手牽手抱老樹</h3><p>全隊手牽手圍住樹幹。要幾個人（或幾個張開的雙臂）才圍得起來？</p>
+  <input type="number" id="n" min="1" max="30" inputmode="numeric" placeholder="輸入數字"><p class="msg" id="m"></p><button class="btn block" id="b">圍好了</button></div>`;
+  const b=el.querySelector('#b'),m=el.querySelector('#m');
+  b.onclick=()=>{const v=parseInt(el.querySelector('#n').value,10);if(!v||v<1){m.className='msg bad';m.textContent='輸入你們數到的數字，幾個都可以。';shake(m);return}
+    m.className='msg ok';m.textContent=`蕨寶覺得好溫暖！原來要 ${v} 個人才抱得住我。`;b.textContent='下一個任務';b.onclick=next};
+};
+const s1idiom=(el,next)=>{
+  el.innerHTML=`<div class="card"><span class="tag">解謎</span><h3>成語補空格</h3><p style="font-family:var(--f-display);font-size:1.4rem;text-align:center">十年樹木，□□樹人</p>
+  <input type="text" id="a" maxlength="4" placeholder="填入兩個字"><p class="msg" id="m"></p><button class="btn block" id="b">送出答案</button></div>`;
+  const m=el.querySelector('#m'),b=el.querySelector('#b');let tries=0;
+  b.onclick=()=>{const v=el.querySelector('#a').value.trim();if(v==='百年'){m.className='msg ok';m.textContent='答對了！種樹要十年，培育一個人要一百年。';b.textContent='下一個任務';b.onclick=next;return}
+    tries++;m.className='msg bad';m.textContent=tries>1?'提示：比「十年」更久很多，是兩個字的數字。':'再想想看，蕨寶已經在這裡很久很久了。';shake(m)};
+};
+const s1cap=(el,next)=>{
+  el.innerHTML=`<div class="card"><span class="tag">體驗</span><h3>給一百年後的學弟妹</h3><p>寫一句話放進蕨寶的樹洞時光膠囊。</p>
+  <textarea id="t" maxlength="80" placeholder="例如：要好好照顧這棵老樹喔！"></textarea><div class="row"><button class="btn" id="b" style="flex:1">放進樹洞</button><button class="btn ghost" id="sk">略過</button></div></div>`;
+  el.querySelector('#b').onclick=()=>{const t=el.querySelector('#t').value.trim();if(t)give('capsule',t);next()};
+  el.querySelector('#sk').onclick=next;
+};
+
+/* ---------- 第二關 小望 ---------- */
+const MATS=[['竹子骨架',1],['可分解的棉紙',1],['金紙（燃料）',1],['鐵絲',0],['塑膠袋',0],['化纖布',0]];
+const s2mat=(el,next)=>{
+  const sel=new Set();
+  el.innerHTML=`<div class="card"><span class="tag">解謎</span><h3>材料大挑選</h3><p>選出可以做成環保天燈的材料（不只一個）。</p>
+  <div class="chips" id="cs">${MATS.map((m,i)=>`<button class="chip" data-i="${i}">${m[0]}</button>`).join('')}</div><p class="msg" id="m"></p><button class="btn block" id="b">檢查</button></div>`;
+  el.querySelectorAll('#cs .chip').forEach(c=>c.onclick=()=>{const i=+c.dataset.i;sel.has(i)?sel.delete(i):sel.add(i);c.classList.toggle('on')});
+  const m=el.querySelector('#m'),b=el.querySelector('#b');
+  b.onclick=()=>{const bad=[...sel].filter(i=>!MATS[i][1]),miss=MATS.filter((x,i)=>x[1]&&!sel.has(i));
+    if(!bad.length&&!miss.length){m.className='msg ok';m.textContent='全對！竹子和棉紙會回到大自然，金紙是讓天燈飛起來的燃料。';b.textContent='下一個任務';b.onclick=next;return}
+    m.className='msg bad';m.textContent=bad.length?`${MATS[bad[0]][0]}掉在山裡不會分解喔，再想想。`:'還少了一樣材料，天燈要怎麼飛起來呢？';shake(m)};
+};
+/* 組裝立體天燈（照十分環保天燈的實物）：往上拉撐開燈身 → 放竹框 → 放像雙手合十的底座 → 把金紙插進手指縫（4 次，繞一圈）。
+   零件可以拖，也可以點一下零件再點天燈 */
+const WHEEL=`<svg class="l4wheel" viewBox="-100 -100 200 200" aria-hidden="true"><g fill="none" stroke="#ecd0a0"><circle r="95" stroke-width="8"/>${Array.from({length:12},(_,i)=>`<path d="M0 -40V-94" stroke-width="9" transform="rotate(${i*30})"/>`).join('')}</g><path fill="#ecd0a0" fill-rule="evenodd" d="M-46 0a46 46 0 1 0 92 0a46 46 0 1 0 -92 0Z${Array.from({length:8},(_,i)=>{const a=i*Math.PI/4,x=(32*Math.cos(a)).toFixed(1),y=(32*Math.sin(a)).toFixed(1);return `M${x-8} ${y}a8 8 0 1 0 16 0a8 8 0 1 0 -16 0Z`}).join('')}"/></svg>`;
+/* 一片手掌：靠中心一根長手指、外側一根短手指，手指中間有縫 */
+const WING=`<mask id="l4slit" maskUnits="userSpaceOnUse" x="0" y="0" width="68" height="140"><rect width="68" height="140" fill="#fff"/><g stroke="#000" stroke-width="5" stroke-linecap="round"><path d="M15 72L29 14"/><path d="M34 94L54 56"/></g></mask><g mask="url(#l4slit)"><path d="M0 74L14 64L32 92L40 100L26 136H0Z" fill="#e3bd82"/><g stroke="#e3bd82" stroke-width="15" stroke-linecap="round"><path d="M13 82L29 12"/><path d="M27 106L55 54"/></g></g>`;
+const HANDICON=`<svg viewBox="-70 0 140 142" aria-hidden="true"><g fill="none">${WING}<g transform="scale(-1 1)">${WING}</g></g><ellipse cy="134" rx="36" ry="6" fill="none" stroke="#b98a48" stroke-width="4"/></svg>`;
+const PAPERICON=`<svg viewBox="0 0 50 50" aria-hidden="true"><rect x="3" y="3" width="44" height="44" fill="#d9a458" stroke="#9c6a2b"/><rect x="11" y="11" width="28" height="28" fill="#e9b23a" stroke="#b8432c" stroke-width="5"/></svg>`;
+const s2order=(el,next)=>{
+  let open=0,rot=-25,tilt=14,zoom=1,fy=0,isOpen=false,picked=null,sheets=0;const has={frame:false,hands:false,gold:false},SHEETS=4;
+  const faces=['#ffe3b3','#ffc9a8','#ffe3b3','#ffc9a8'];
+  el.innerHTML=`<div class="card"><span class="tag">體驗</span><h3>組裝天燈</h3>
+    <p>小望給你一盞摺好的天燈。<b>按住天燈往上拉</b>把燈身撐開，再依序放進<b>竹框</b>、像雙手合十的<b>底座</b>，最後把<b>金紙</b>插進手指的縫隙。撐開後可以拖著轉、放大縮小。</p>
+    <div class="l4wrap">
+      <div class="l4d" id="l4d" role="button" tabindex="0" aria-label="天燈（往上拉撐開，或把竹框、底座、金紙放進來）">
+        <div class="l4tilt" id="l4tilt"><div class="l4rot" id="l4rot">
+          <div class="l4body" id="l4body">${faces.map((c,i)=>`<i class="l4f" style="--i:${i};--p:${c}"><b>★</b></i>`).join('')}<i class="l4top"></i></div>
+          ${WHEEL}
+          <div class="l4hands"><i class="foot"></i>${[0,1,2,3].map(i=>`<svg class="wing${i%2?' alt':''}" style="--i:${i}" viewBox="0 0 68 140" aria-hidden="true">${WING}</svg><i class="l4sheet hi" data-s="${i}" style="--i:${i}"></i><i class="l4sheet lo" data-s="${i}" style="--i:${i}"></i>`).join('')}</div>
+        </div></div>
+        <p class="l4hint" id="hint">↑ 往上拉撐開</p>
+        <div class="l4ctl" id="l4ctl"><button data-v="zi" aria-label="放大">＋</button><button data-v="zo" aria-label="縮小">－</button><button data-v="up" aria-label="往上轉">▲</button><button data-v="dn" aria-label="往下轉">▼</button><button data-v="lf" aria-label="往左轉">◀</button><button data-v="rt" aria-label="往右轉">▶</button><button data-v="rs" aria-label="轉回正面">⟲</button></div>
+      </div>
+      <div class="l4tray">
+        <button class="partp" id="frame" aria-label="竹框（拖進天燈裡面）">${WHEEL.replace('class="l4wheel" ','')}<span>竹框</span></button>
+        <button class="partp" id="hands" aria-label="合十底座（放在竹框中間）">${HANDICON}<span>合十底座</span></button>
+        <button class="partp" id="gold" aria-label="金紙（插進底座的手指縫）">${PAPERICON}<span id="gn">金紙 ×4</span></button>
+      </div>
+    </div>
+    <button class="btn ghost block" id="open">撐開燈身</button>
+    <p class="msg" id="m"></p><button class="btn block" id="b" hidden>下一個任務</button></div>`;
+  const box=el.querySelector('#l4d'),tiltEl=el.querySelector('#l4tilt'),rotEl=el.querySelector('#l4rot'),body=el.querySelector('#l4body'),hint=el.querySelector('#hint'),m=el.querySelector('#m');
+  const parts={frame:el.querySelector('#frame'),hands:el.querySelector('#hands'),gold:el.querySelector('#gold')};const NAME={frame:'竹框',hands:'底座',gold:'金紙'};
+  const set=()=>{rotEl.style.setProperty('--o',open.toFixed(3));rotEl.style.setProperty('--r',rot.toFixed(1)+'deg');
+    tiltEl.style.setProperty('--tx',tilt.toFixed(1)+'deg');tiltEl.style.setProperty('--z',zoom.toFixed(2));tiltEl.style.setProperty('--fy',fy+'px');box.classList.toggle('opened',isOpen)};
+  const say=(t,ok)=>{m.className='msg '+(ok?'ok':'bad');m.textContent=t;if(!ok)shake(m)};
+  const unpick=()=>{picked=null;for(const p of Object.values(parts))p.classList.remove('pick')};
+  const nextHint=()=>{hint.textContent=!isOpen?'↑ 往上拉撐開':!has.frame?'把竹框拖進天燈':!has.hands?'把底座放到竹框中間':!has.gold?`把金紙插進手指縫（${sheets} / ${SHEETS}）`:''};
+  const anim=()=>{tiltEl.classList.add('anim');body.classList.add('anim');setTimeout(()=>{tiltEl.classList.remove('anim');body.classList.remove('anim')},600)};
+  const finishOpen=()=>{if(isOpen)return;isOpen=true;anim();open=1;set();nextHint();el.querySelector('#open').hidden=true;say('撐開了！先把圓圓的竹框放進去，撐住燈口。',true)};
+  const place=k=>{unpick();if(has[k])return;
+    if(!isOpen){say(`燈身還沒撐開，${NAME[k]}放不進去！先按住天燈往上拉，把它撐開。`,false);return}
+    if(k==='hands'&&!has.frame){say('底座要站在竹框的中間，先把竹框放進去。',false);return}
+    if(k==='gold'&&!has.hands){say('金紙要插在底座的手指縫裡，先把竹框和底座放好。',false);return}
+    const used=()=>{has[k]=true;parts[k].classList.add('used');parts[k].disabled=true};
+    anim();tilt=-24;zoom=2.3;fy=-35; /* 靠近一點，從斜上方看燈裡面 */
+    if(k==='frame'){used();box.classList.add('framed');say('竹框撐住燈口了！再把底座放到竹框中間。',true)}
+    else if(k==='hands'){used();box.classList.add('handed');say('底座站好了，像不像雙手合十在拜拜？把金紙插進手指的縫隙，繞一圈。',true)}
+    else{box.querySelectorAll(`.l4sheet[data-s="${sheets}"]`).forEach(s=>s.classList.add('in'));rot=-25-90*sheets;sheets++;el.querySelector('#gn').textContent=sheets<SHEETS?`金紙 ×${SHEETS-sheets}`:'金紙';
+      if(sheets<SHEETS)say(`插好 ${sheets} 面了，還有 ${SHEETS-sheets} 面的縫隙是空的。`,true);
+      else{used();box.classList.add('fueled');say('四面都插滿金紙了！雙手合十，捧著大家的心願。點火和放手，留到車站跟藍寶寶一起。',true);const b=el.querySelector('#b');b.hidden=false;b.onclick=next}}
+    set();nextHint()};
+  /* 在天燈上拖：還沒撐開時往上＝撐開；撐開後上下＝翻轉、左右＝旋轉；兩指＝縮放 */
+  const pts=new Map();let drag=null,pinch=null;
+  const clampZ=z=>Math.max(.6,Math.min(2.6,z)),clampT=t=>Math.max(-50,Math.min(80,t));
+  box.addEventListener('pointerdown',e=>{if(e.target.closest('.l4ctl'))return;if(picked){place(picked);return}
+    pts.set(e.pointerId,[e.clientX,e.clientY]);try{box.setPointerCapture(e.pointerId)}catch(_){}
+    if(pts.size===2){const [p,q]=[...pts.values()];pinch={d:Math.hypot(p[0]-q[0],p[1]-q[1])||1,z:zoom};drag=null;return}
+    drag={x:e.clientX,y:e.clientY,o:open,r:rot,t:tilt}});
+  box.addEventListener('pointermove',e=>{if(!pts.has(e.pointerId))return;pts.set(e.pointerId,[e.clientX,e.clientY]);
+    if(pinch&&pts.size>=2){const [p,q]=[...pts.values()];zoom=clampZ(pinch.z*Math.hypot(p[0]-q[0],p[1]-q[1])/pinch.d);set();return}
+    if(!drag)return;const dx=e.clientX-drag.x,dy=e.clientY-drag.y;rot=drag.r+dx*.6;
+    if(!isOpen)open=Math.max(0,Math.min(1,drag.o-dy/120));else tilt=clampT(drag.t-dy*.45);set()});
+  const end=e=>{pts.delete(e.pointerId);if(pinch){if(pts.size<2)pinch=null;return}if(!drag)return;drag=null;
+    if(!isOpen){if(open>.55)finishOpen();else{anim();open=0;set()}}};
+  box.addEventListener('pointerup',end);box.addEventListener('pointercancel',end);
+  box.addEventListener('wheel',e=>{e.preventDefault();zoom=clampZ(zoom*(e.deltaY<0?1.1:1/1.1));set()},{passive:false});
+  el.querySelector('#l4ctl').onclick=e=>{const v=(e.target.closest('button')||{}).dataset;if(!v||!v.v)return;e.stopPropagation();anim();
+    ({zi:()=>zoom=clampZ(zoom+.2),zo:()=>zoom=clampZ(zoom-.2),up:()=>tilt=clampT(tilt+20),dn:()=>tilt=clampT(tilt-20),lf:()=>rot-=30,rt:()=>rot+=30,rs:()=>{rot=-25;tilt=14;zoom=1;fy=0}})[v.v]();set()};
+  box.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();if(picked)place(picked);else if(!isOpen)finishOpen()}
+    else if(e.key.startsWith('Arrow')&&isOpen){e.preventDefault();if(e.key==='ArrowLeft')rot-=15;if(e.key==='ArrowRight')rot+=15;if(e.key==='ArrowUp')tilt=clampT(tilt+10);if(e.key==='ArrowDown')tilt=clampT(tilt-10);set()}};
+  el.querySelector('#open').onclick=finishOpen;
+  box.onclick=e=>{if(e.detail===0&&picked)place(picked)};
+  /* 零件：拖到天燈上放開，或點一下再點天燈 */
+  for(const [k,btn] of Object.entries(parts)){let gd=null;
+    btn.addEventListener('pointerdown',e=>{if(has[k])return;e.preventDefault();gd={x:e.clientX,y:e.clientY,moved:false};try{btn.setPointerCapture(e.pointerId)}catch(_){}});
+    btn.addEventListener('pointermove',e=>{if(!gd)return;const dx=e.clientX-gd.x,dy=e.clientY-gd.y;if(Math.abs(dx)+Math.abs(dy)>6)gd.moved=true;if(gd.moved){btn.classList.add('drag');btn.style.transform=`translate(${dx}px,${dy}px) rotate(-8deg)`}});
+    btn.addEventListener('pointerup',e=>{if(!gd)return;const moved=gd.moved;gd=null;btn.classList.remove('drag');btn.style.transform='';
+      if(!moved){const was=picked===k;unpick();if(!was){picked=k;btn.classList.add('pick');hint.textContent=isOpen?'點天燈放進去':'↑ 往上拉撐開'}return}
+      const r=box.getBoundingClientRect();if(e.clientX>r.left&&e.clientX<r.right&&e.clientY>r.top&&e.clientY<r.bottom)place(k);else say(`把${NAME[k]}拖到天燈上再放開。`,false)});
+    btn.addEventListener('pointercancel',()=>{gd=null;btn.classList.remove('drag');btn.style.transform=''});
+    btn.onclick=e=>{if(e.detail===0){const was=picked===k;unpick();if(!was){picked=k;btn.classList.add('pick')}}}}; /* 鍵盤按 Enter 也能選起來 */
+  set();
+};
+const s2design=(el,next)=>{
+  const faces=S.lantern?S.lantern.map(f=>({...f})):[0,1,2,3].map(i=>({c:[0,1,4,6][i],w:''}));
+  const draw=()=>{
+    el.innerHTML=`<div class="card"><span class="tag">體驗</span><h3>設計我們的天燈</h3><p class="small muted">每一面選一個顏色，寫一個願望。顏色寓意是老街常見的說法。</p>
+    <div class="lantern-prev">${faces.map(f=>`<span style="--s:${COLORS[f.c][1]}">${esc(f.w||COLORS[f.c][2])}</span>`).join('')}</div>
+    ${faces.map((f,i)=>`<div class="face"><b>第 ${i+1} 面：${COLORS[f.c][0]}色・${COLORS[f.c][2]}</b>
+      <div class="sw">${COLORS.map((c,j)=>`<button style="--s:${c[1]}" data-f="${i}" data-c="${j}" class="${j===f.c?'on':''}" aria-label="${c[0]}色 ${c[2]}"></button>`).join('')}</div>
+      <input type="text" id="w${i}" maxlength="10" placeholder="寫下願望（10 字內）" value="${esc(f.w)}"></div>`).join('')}
+    <button class="btn block" id="b">收進背包（先不放）</button></div>`;
+    el.querySelectorAll('.sw button').forEach(b=>b.onclick=()=>{faces.forEach((f,i)=>f.w=el.querySelector('#w'+i).value);faces[+b.dataset.f].c=+b.dataset.c;draw()});
+    el.querySelector('#b').onclick=()=>{faces.forEach((f,i)=>f.w=el.querySelector('#w'+i).value.trim());S.lantern=faces;S.released=false;delete S.items.flown;give('lantern');toast('天燈收進背包了！記得帶到十分車站找藍寶寶放飛。');next()};
+  };draw();
+};
+
+/* ---------- 第三關 藍寶寶 ---------- */
+function carSVG(kind,label){
+  const old=kind==='old';
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 160"><rect width="300" height="160" fill="${old?'#d9c9a8':'#cfe3f5'}"/>
+  <rect x="0" y="140" width="300" height="6" fill="#6b5a48"/><rect x="0" y="149" width="300" height="11" fill="#c9c2b2"/><rect x="0" y="149" width="300" height="3" fill="#f2c230"/>
+  ${old?'<path d="M45 52 Q75 18 108 52 Q140 14 172 52 Q205 20 238 52 Z" fill="#1d1d1d"/>':''}
+  <rect x="20" y="50" width="260" height="72" rx="8" fill="#355a9a"/>
+  <rect x="40" y="66" width="50" height="30" rx="4" fill="#e6eef6"/><rect x="120" y="66" width="50" height="30" rx="4" fill="#e6eef6"/><rect x="200" y="66" width="50" height="30" rx="4" fill="#e6eef6"/>
+  ${old?'<path d="M52 94 a13 13 0 0 1 26 0 z" fill="#e8b923"/><circle cx="65" cy="84" r="3" fill="#fff8b0"/>':'<circle cx="65" cy="86" r="9" fill="#f1c9a5"/><path d="M56 84 a9 9 0 0 1 18 0 z" fill="#2b2b2b"/>'}
+  ${old?'':'<path d="M213 70 H237 L232 92 H218 Z" fill="#f08a2c"/>'}
+  ${old?'':'<rect x="20" y="102" width="260" height="8" fill="#f2c230"/>'}
+  <rect x="122" y="52" width="56" height="12" rx="2" fill="#fff"/><text x="150" y="61.5" font-size="9" text-anchor="middle" fill="#222" font-family="sans-serif">${label||(old?'煤 1921':'十分')}</text>
+  ${[60,110,190,240].map(x=>`<circle cx="${x}" cy="128" r="12" fill="#2a2a2a"/><circle cx="${x}" cy="128" r="4" fill="#888"/>`).join('')}</svg>`;
+}
+const s3jig=(el,next)=>{
+  const url="url('"+PUZZLE+"')"; /* 藍寶寶的老照片（2:1，切成 3×2 片） */
+  let pos=[0,1,2,3,4,5];do{pos.sort(()=>Math.random()-.5)}while(pos.every((p,i)=>p===i));
+  let sel=-1;
+  const draw=()=>{const solved=pos.every((p,i)=>p===i);
+    el.innerHTML=`<div class="card"><span class="tag">解謎</span><h3>老車廂拼圖</h3><p>藍寶寶的老照片碎成 6 塊。點兩塊可以交換位置，拼回原本的樣子。</p>
+    <div class="puzzle">${pos.map((p,i)=>`<button class="tile ${sel===i?'sel':''}" data-i="${i}" aria-label="碎片 ${i+1}" style="background-image:${url};background-position:${(p%3)*50}% ${Math.floor(p/3)*100}%"></button>`).join('')}</div>
+    ${solved?`<p class="msg ok">拼好了！仔細看車廂的側面，漆著一組編號。</p><label for="code">輸入車廂編號的數字開鎖</label><input type="text" id="code" inputmode="numeric" maxlength="4"><p class="msg" id="m"></p><button class="btn block" id="b">開鎖</button>`:''}</div>`;
+    el.querySelectorAll('.tile').forEach(t=>t.onclick=()=>{if(solved)return;const i=+t.dataset.i;if(sel<0){sel=i}else{[pos[sel],pos[i]]=[pos[i],pos[sel]];sel=-1}draw()});
+    if(solved){el.querySelector('#b').onclick=()=>{const m=el.querySelector('#m');if(el.querySelector('#code').value.trim()==='1921'){give('ticket');m.className='msg ok';m.textContent='開鎖成功！1921 年，就是平溪線通車的那一年。';const b=el.querySelector('#b');b.textContent='下一個任務';b.onclick=next}else{m.className='msg bad';m.textContent='不對喔，看看車廂上「煤」後面的四個數字。';shake(m)}}}
+  };draw();
+};
+const CARDS=[['煤炭','old'],['下班的礦工','old'],['拿著天燈的遊客','now'],['上學的學生','both'],['住在山裡的居民','both']];
+const s3sort=(el,next)=>{
+  const place={};let sel=null;
+  const draw=(msg)=>{
+    const free=CARDS.map((c,i)=>i).filter(i=>!(i in place));
+    const bin=(k,t)=>`<div class="bin" data-b="${k}" role="button" tabindex="0"><b>${t}</b>${CARDS.map((c,i)=>place[i]===k?`<button class="chip ${sel===i?'on':''}" data-c="${i}">${c[0]}</button>`:'').join('')}</div>`;
+    el.innerHTML=`<div class="card"><span class="tag">解謎</span><h3>車廂裡載什麼</h3><p>先點一張卡，再點要放的車廂。</p>
+    <div class="chips">${free.map(i=>`<button class="chip ${sel===i?'on':''}" data-c="${i}">${CARDS[i][0]}</button>`).join('')||'<span class="small muted">卡片都放好了</span>'}</div>
+    <div class="bins">${bin('old','以前的車廂')}${bin('now','現在的車廂')}${bin('both','兩個都有')}</div>
+    <p class="msg ${msg?msg[0]:''}" id="m">${msg?msg[1]:''}</p><button class="btn block" id="b" ${free.length?'disabled':''}>檢查</button></div>`;
+    el.querySelectorAll('[data-c]').forEach(c=>c.onclick=e=>{e.stopPropagation();const i=+c.dataset.c;sel=sel===i?null:i;draw()});
+    el.querySelectorAll('.bin').forEach(b=>{const f=()=>{if(sel===null)return;place[sel]=b.dataset.b;sel=null;draw()};b.onclick=f;b.onkeydown=e=>{if(e.key==='Enter')f()}});
+    el.querySelector('#b').onclick=()=>{const wrong=Object.keys(place).filter(i=>place[i]!==CARDS[i][1]);
+      if(!wrong.length){el.querySelector('#m').className='msg ok';el.querySelector('#m').textContent='全對！以前車廂載煤和礦工，現在載遊客，學生和居民一直都在。';const b=el.querySelector('#b');b.textContent='下一個任務';b.onclick=next;return}
+      wrong.forEach(i=>delete place[i]);draw(['bad',`有 ${wrong.length} 張放錯了，已經退回來，再試一次。`]);shake(el.querySelector('.bins'))};
+  };draw();
+};
+const DIFFS=[[45,18,240,52,'車頂的煤堆不見了'],[38,64,92,98,'礦工帽變成小朋友'],[198,64,252,98,'窗邊多了一盞天燈'],[18,100,282,112,'車身多了黃色條紋'],[118,50,182,66,'車牌從「煤 1921」變成「十分」']];
+const s3spot=(el,next)=>{
+  const found=new Set();
+  el.innerHTML=`<div class="card"><span class="tag">解謎</span><h3>車廂大不同</h3><p>你站在月台上，眼前停著兩節車廂：上面是以前的運煤車廂，下面是現在的載客車廂。在<b>下面那張</b>點出 5 個不同的地方。</p>
+  <div class="tag">以前</div>${carSVG('old').replace('<svg','<svg class="pic" aria-label="以前的車廂"')}
+  <div class="tag">現在（點這張）</div><div id="nw">${carSVG('new').replace('<svg','<svg class="pic" id="nsvg" role="img" aria-label="現在的車廂"')}</div>
+  <p class="msg" id="m">找到 0 / 5</p><ul class="small muted" id="fl" style="margin:0;padding-left:1.2em"></ul><button class="btn block" id="b" disabled>下一個任務</button></div>`;
+  const svg=el.querySelector('#nsvg'),m=el.querySelector('#m');
+  svg.style.cursor='pointer';
+  svg.addEventListener('click',e=>{const pt=svg.createSVGPoint();pt.x=e.clientX;pt.y=e.clientY;const p=pt.matrixTransform(svg.getScreenCTM().inverse());
+    const pad=6;const hit=DIFFS.findIndex((d,i)=>!found.has(i)&&p.x>=d[0]-pad&&p.x<=d[2]+pad&&p.y>=d[1]-pad&&p.y<=d[3]+pad);
+    if(hit<0){m.className='msg bad';m.textContent=`這裡好像一樣喔。找到 ${found.size} / 5`;return}
+    found.add(hit);const d=DIFFS[hit];const ns='http://www.w3.org/2000/svg';const r=document.createElementNS(ns,'ellipse');
+    r.setAttribute('cx',(d[0]+d[2])/2);r.setAttribute('cy',(d[1]+d[3])/2);r.setAttribute('rx',(d[2]-d[0])/2+4);r.setAttribute('ry',(d[3]-d[1])/2+4);r.setAttribute('fill','none');r.setAttribute('stroke','#e8553e');r.setAttribute('stroke-width','3');svg.appendChild(r);
+    el.querySelector('#fl').insertAdjacentHTML('beforeend',`<li>${d[4]}</li>`);
+    m.className='msg ok';m.textContent=`找到 ${found.size} / 5`;
+    if(found.size===5){m.textContent='5 個都找到了！藍寶寶想起以前的自己了。';const b=el.querySelector('#b');b.disabled=false;b.onclick=next}});
+};
+
+/* ---------- 放飛天燈（第三關結尾 / 大廳） ---------- */
+function vRelease(){
+  const L=S.lantern;
+  app.innerHTML=`
+  <div class="top"><button class="btn ghost" id="back">回大廳</button><div class="tag">十分車站 · 藍寶寶的月台</div></div>
+  ${say('s3','把小望那裡做的天燈拿出來吧！放飛前，先跟我確認三件事。','thinking')}
+  <div class="card" id="safe"><h3>放天燈前的叮嚀</h3>
+    <div class="chips" style="flex-direction:column">${['看看上方有沒有電線和樹枝','聽到火車鳴笛，要退到鐵軌兩旁','不在鐵軌上奔跑'].map((t,i)=>`<button class="chip" data-i="${i}" style="text-align:left;border-radius:12px">${t}</button>`).join('')}</div>
+    <p class="small muted">三件事都點一下，表示記住了。</p></div>
+  <div class="scene pov" id="scene" hidden>${svgWrap('第一人稱：站在十分老街的鐵軌上，雙手捧著隊伍的天燈',streetInner()+
+    `<g id="train"><rect x="148" y="93" width="24" height="19" rx="4" fill="#2f6fd6"/><ellipse cx="160" cy="101.5" rx="8" ry="5.5" fill="#dbe9fb"/><rect x="148" y="108" width="24" height="4" fill="#1f3f8f"/><circle cx="160" cy="91" r="4" fill="#fff3a0" stroke="#f2c230" stroke-width="1.5"/><path d="M153 100 q2 -2 4 0 M163 100 q2 -2 4 0" stroke="#3a2414" stroke-width="1.2" fill="none"/><path d="M157 103 q3 4 6 0z" fill="#b8323a"/></g>`+
+    lanternG(L.map(f=>COLORS[f.c][1]),'lcr')+hand(138,198,1,10)+hand(182,198,-1,-10)+
+    `<text id="hint" x="160" y="30" text-anchor="middle" font-size="18" fill="#fff" font-family="Huninn,sans-serif">往上滑，放飛天燈</text>`)}</div>
+  <button class="btn block" id="fly" hidden>三、二、一，放飛！</button>
+  <div id="after"></div>`;
+  document.getElementById('back').onclick=()=>go('lobby');
+  const ok=new Set();
+  app.querySelectorAll('#safe .chip').forEach(c=>c.onclick=()=>{ok.add(c.dataset.i);c.classList.add('done');if(ok.size===3){document.getElementById('scene').hidden=false;document.getElementById('fly').hidden=false}});
+  const scene=document.getElementById('scene');let y0=null,flown=false;
+  const launch=()=>{if(flown)return;flown=true;const h=document.getElementById('hint'),fb=document.getElementById('fly');fb.disabled=true;let n=3;h.textContent=n;
+    const t=setInterval(()=>{n--;if(n>0){h.textContent=n;return}clearInterval(t);h.textContent='飛起來了！';document.getElementById('lt').classList.add('fly');document.getElementById('train').classList.add('go');
+      setTimeout(()=>{S.released=true;delete S.items.lantern;give('flown');save();
+        fb.hidden=true;scene.innerHTML=`<img src="chars/s3_flown.webp" class="pic fadein" alt="飛起來了！夜晚的十分車站，滿天天燈，藍寶寶在鐵軌上開心地笑">`;
+        document.getElementById('after').innerHTML=`<div class="card">${say('s3','嘟嘟！你們的願望跟著天燈飛到十分的天空了。','proud')}<p class="small muted">${L.map(f=>esc(f.w||COLORS[f.c][2])).join('・')}</p><button class="btn block" id="home">回大廳</button></div>`;
+        document.getElementById('home').onclick=()=>go('lobby')},3600)},800)};
+  scene.addEventListener('pointerdown',e=>{y0=e.clientY});
+  scene.addEventListener('pointerup',e=>{if(y0!==null&&y0-e.clientY>40)launch();y0=null});
+  document.getElementById('fly').onclick=launch;
+}
+
+/* ---------- 第四關 小澄 ---------- */
+const SOUNDS=[['水聲','那是基隆河在跟你打招呼，它正要去十分瀑布。'],['鳥叫','河邊的樹上住了好多鳥，牠們是我的鄰居。'],['火車','是藍寶寶！它每天都從這附近經過。'],['風','風從山谷吹過來，天燈就是靠它飛得更遠。'],['人聲','大家都來看我，我好開心！']];
+const s4listen=(el,next)=>{
+  el.innerHTML=`<div class="card"><span class="tag">體驗</span><h3>河的聲音</h3><p>站在橋頭，閉上眼睛聽 10 秒。時間到了，再選你聽到的聲音。</p>
+  <button class="btn ghost block" id="tm">開始計時 10 秒</button>
+  <p id="sq" hidden>聽到了哪些聲音？勾什麼都對。</p><div class="chips" id="cs" hidden>${SOUNDS.map((s,i)=>`<button class="chip" data-i="${i}">${s[0]}</button>`).join('')}</div>
+  <div id="rep" style="display:flex;flex-direction:column;gap:8px"></div><button class="btn block" id="b" hidden>聽完了</button></div>`;
+  const tm=el.querySelector('#tm');tm.onclick=()=>{let n=10;tm.disabled=true;tm.textContent='閉上眼睛… '+n;const t=setInterval(()=>{n--;if(n<=0){clearInterval(t);tm.textContent='時間到！睜開眼睛';for(const s of ['#sq','#cs','#b'])el.querySelector(s).hidden=false;return}tm.textContent='閉上眼睛… '+n},1000)};
+  el.querySelectorAll('#cs .chip').forEach(c=>c.onclick=()=>{const on=c.classList.toggle('on');const i=c.dataset.i;const rep=el.querySelector('#rep');const ex=rep.querySelector(`[data-r="${i}"]`);
+    if(on&&!ex)rep.insertAdjacentHTML('beforeend',`<p class="bubble small" data-r="${i}"><b>${SOUNDS[i][0]}</b>：${SOUNDS[i][1]}</p>`);else if(!on&&ex)ex.remove()});
+  el.querySelector('#b').onclick=next;
+};
+/* 過橋計步：讀手機的動作感測（devicemotion）。加速度出現一次明顯起伏 = 一步；
+   轉動速度越大 = 橋晃得越厲害，穩定度越低。拿不到感測資料時改用走路時間估算。 */
+const s4bridge=(el,next)=>{
+  let n=0,mode='idle',g=null,above=false,last=0,swayE=0,stab=100,stabSum=0,stabN=0,off=0,t0=0,got=false,tick=null,tilt=0;
+  el.innerHTML=`<div class="card"><span class="tag">體驗</span><h3>安靜過橋</h3>
+  <p>把手機拿在胸前，按下「開始過橋」後就不用再按。手機會感應你的腳步；走得越穩，橋晃得越少。</p>
+  <div class="pov">${svgWrap('第一人稱：走在靜安吊橋上，雙手扶著扶手，看向對岸',`<g id="sway" style="transform-origin:160px 120px;transition:transform .25s">${bridgeInner(0)}${hand(46,174,1,35)}${hand(274,174,-1,-35)}</g>`)}</div>
+  <div class="row" style="justify-content:space-around;text-align:center"><div><div class="count" id="c">0</div><span class="small muted">步數</span></div><div><div class="count" id="sv">—</div><span class="small muted">穩定度</span></div></div>
+  <p class="msg" id="m"></p>
+  <button class="btn block" id="go">開始過橋</button><button class="btn block" id="b" hidden>到對岸了</button></div>`;
+  const c=el.querySelector('#c'),sv=el.querySelector('#sv'),m=el.querySelector('#m'),gb=el.querySelector('#go'),b=el.querySelector('#b'),pl=el.querySelector('#pl'),sw=el.querySelector('#sway');
+  const step=()=>{n++;c.textContent=n;let k=0;const a=setInterval(()=>{off+=.1;pl.innerHTML=persp(152,168,104,70,250,200,14,off,'#6b4f32');if(++k>=5)clearInterval(a)},30)};
+  const onMotion=e=>{const a=e.accelerationIncludingGravity;if(!a||a.x==null)return;got=true;
+    const mag=Math.hypot(a.x,a.y||0,a.z||0);g=g===null?mag:g*.92+mag*.08;const d=mag-g,now=performance.now();
+    if(!above&&d>1.2&&now-last>300){above=true;last=now;step()}else if(above&&d<.2)above=false;
+    const r=e.rotationRate,rot=r&&r.alpha!=null?Math.hypot(r.alpha||0,r.beta||0,r.gamma||0):Math.abs(d)*12;
+    swayE=swayE*.95+rot*.05;stab=Math.max(0,Math.min(100,Math.round(100-Math.max(0,swayE-15)*1.5)));stabSum+=stab;stabN++;
+    tilt=Math.max(-6,Math.min(6,(a.x||0)*.8))};
+  const ui=()=>{if(mode!=='sensor'||!stabN)return;sv.textContent=stab;sw.style.transform=`rotate(${(tilt*(100-stab)/100).toFixed(1)}deg) scale(1.1)`;
+    if(stab<50){m.className='msg bad';m.textContent='小澄：橋在晃喔！腳步放輕、慢一點～'}else{m.className='msg ok';m.textContent='很穩！小澄聽得到河水的聲音。'}};
+  const stopAll=()=>{clearInterval(tick);window.removeEventListener('devicemotion',onMotion);mode='done'};
+  onLeave=stopAll;
+  const fallback=why=>{window.removeEventListener('devicemotion',onMotion);mode='timer';t0=Date.now();gb.hidden=true;b.hidden=false;sv.textContent='—';
+    m.className='msg bad';m.textContent=why+'，改用走路時間估算步數。照常慢慢走，到對岸再按。';
+    clearInterval(tick);tick=setInterval(()=>{const est=Math.round((Date.now()-t0)/1000*1.6);while(n<est)step()},300)};
+  gb.onclick=()=>{gb.disabled=true;
+    if(typeof DeviceMotionEvent==='undefined'){fallback('這個瀏覽器不支援動作感測');return}
+    /* 先開始聽感測器，再在同一次點按裡請求權限（iOS 需要），權限的回覆不擋住遊戲 */
+    window.addEventListener('devicemotion',onMotion);mode='sensor';gb.hidden=true;b.hidden=false;
+    m.className='msg';m.textContent='感應中，開始走吧！';tick=setInterval(ui,200);
+    const arm=ms=>setTimeout(()=>{if(!got&&mode==='sensor')fallback('這支手機（或這個瀏覽器）沒有傳回動作感測資料')},ms);
+    let perm=Promise.resolve('granted'),settled=false;
+    if(typeof DeviceMotionEvent.requestPermission==='function'){try{perm=DeviceMotionEvent.requestPermission()}catch(err){perm=Promise.resolve('denied')}}
+    perm.then(p=>{settled=true;if(p!=='granted'){if(!got&&mode==='sensor')fallback('沒有取得動作感測的權限')}else arm(2500)},()=>{settled=true;if(!got&&mode==='sensor')fallback('這個瀏覽器不讓網頁讀取動作感測')});
+    setTimeout(()=>{if(!settled)arm(0)},8000)};
+  b.onclick=()=>{if(n<1){m.className='msg bad';m.textContent='還沒感應到腳步，先走幾步看看。';shake(m);return}
+    const avg=mode==='sensor'&&stabN?Math.round(stabSum/stabN):null;stopAll();onLeave=null;
+    S.steps=n;S.steady=avg;give('steps',n);give('frame');
+    toast(`記下來了：過橋 ${n} 步${avg!==null?`，穩定度 ${avg}`:''}。去吊橋尾找小勇，有彩蛋喔！`);next()};
+};
+
+/* ---------- 第五關 小勇 ---------- */
+const s5push=(el,next)=>{
+  let m=3,curM=0,prog=0,evented=false,paused=false,left=0,timer=null,active=false;
+  const setup=()=>{el.innerHTML=`<div class="card"><span class="tag">體驗</span><h3>推車接力</h3><p>隊員輪流連點「推！」，每人 10 秒，合力把煤礦車推到吊橋對岸。你們有幾個人？</p>
+    <div class="chips" id="ms">${[2,3,4,5].map(k=>`<button class="chip ${k===m?'on':''}" data-k="${k}">${k} 人</button>`).join('')}</div><button class="btn block" id="b">開始推車</button></div>`;
+    el.querySelectorAll('#ms .chip').forEach(c=>c.onclick=()=>{m=+c.dataset.k;setup()});el.querySelector('#b').onclick=board};
+  const inc=()=>100/(m*22);
+  const board=()=>{el.innerHTML=`<div class="card"><span class="tag">體驗</span><h3>推車接力</h3>
+    <div class="pov push"><div id="hands"><img id="cart" src="chars/s5_scene.webp" class="pic" alt="第一人稱：雙手推著煤礦車往對岸前進，推得越多，對岸越近"></div></div>
+    <div class="bar"><i id="bar"></i></div><p class="msg" id="st"></p><div class="count" id="tl"></div>
+    <button class="btn block bigtap" id="push" hidden>推！</button><button class="btn block" id="go"></button><div id="ev"></div></div>`;
+    upd();ready()};
+  const upd=()=>{const p=Math.min(100,prog);el.querySelector('#bar').style.width=p+'%';el.querySelector('#cart').style.transform=`scale(${(1+p/100*.6).toFixed(3)})`};
+  const nudge=()=>{const h=el.querySelector('#hands');h.classList.remove('nudge');h.getBoundingClientRect();h.classList.add('nudge')};
+  const ready=()=>{const g=el.querySelector('#go'),st=el.querySelector('#st');el.querySelector('#push').hidden=true;el.querySelector('#tl').textContent='';
+    if(prog>=100){finish();return}
+    if(curM<m){st.className='msg';st.textContent=`第 ${curM+1} 位隊員準備！`;g.hidden=false;g.textContent=`第 ${curM+1} 位：開始推！`;g.onclick=startTurn}
+    else{st.className='msg';st.textContent='還差一點點！';g.hidden=false;g.textContent='全隊一起喊「加油！」';g.onclick=()=>{g.hidden=true;const t=setInterval(()=>{prog+=4;upd();if(prog>=100){clearInterval(t);finish()}},60)}}};
+  const startTurn=()=>{el.querySelector('#go').hidden=true;const p=el.querySelector('#push');p.hidden=false;active=true;left=100;
+    p.onclick=()=>{if(!active||paused)return;prog+=inc();upd();nudge();if(prog>=50&&!evented){evented=true;event()}if(prog>=100){stop();finish()}};
+    timer=setInterval(()=>{if(paused)return;left--;el.querySelector('#tl').textContent=Math.ceil(left/10);if(left<=0){stop();curM++;ready()}},100)};
+  const stop=()=>{active=false;clearInterval(timer)};
+  const event=()=>{paused=true;const ev=el.querySelector('#ev');ev.innerHTML=`<div class="banner"><b>前面掉了一塊煤！</b><div class="row"><button class="btn" id="pick">停下來撿起來</button><button class="btn ghost" id="skip">繼續推</button></div></div>`;
+    ev.querySelector('#pick').onclick=()=>{give('coal');toast('撿到一顆煤炭，放進背包了！');ev.innerHTML='';paused=false};
+    ev.querySelector('#skip').onclick=()=>{ev.innerHTML='';paused=false}};
+  const finish=()=>{prog=100;upd();el.querySelector('#push').hidden=true;el.querySelector('#tl').textContent='';const st=el.querySelector('#st');st.className='msg ok';st.textContent='煤礦車推到對岸了！小勇說：謝謝大家！';const g=el.querySelector('#go');g.hidden=false;g.textContent='下一個任務';g.onclick=next};
+  setup();
+};
+const QUIZ=[['坑道裡又黑又深，礦工靠什麼照亮前方？',['蠟燭','頭燈','手機'],1],['礦工頭上戴的是什麼？',['草帽','毛帽','安全帽'],2]];
+const s5quiz=(el,next)=>{
+  let q=0;
+  const draw=()=>{const [t,o,a]=QUIZ[q];el.innerHTML=`<div class="card"><span class="tag">解謎 ${q+1} / 2</span><h3>礦工的裝備</h3><p>${t}</p>
+    <div class="chips">${o.map((x,i)=>`<button class="chip" data-i="${i}">${x}</button>`).join('')}</div><p class="msg" id="m"></p></div>`;
+    el.querySelectorAll('.chip').forEach(c=>c.onclick=()=>{const m=el.querySelector('#m');if(+c.dataset.i===a){c.classList.add('done');m.className='msg ok';m.textContent='答對了！';setTimeout(()=>{q++;q<2?draw():next()},700)}else{m.className='msg bad';m.textContent='再想想，坑道裡很危險喔。';shake(c)}})};
+  draw();
+};
+const s5egg=(el,next)=>{
+  if(S.steps>0){give('hat');el.innerHTML=`<div class="card"><span class="tag">彩蛋</span>${say('s5',`你們剛剛過橋走了 ${S.steps} 步？${S.steady!=null?(S.steady>=70?`穩定度 ${S.steady}，走得好穩，跟礦工一樣！`:`穩定度 ${S.steady}，橋有點晃喔，礦工走坑道可要穩穩的。`):''}我推煤車要走好幾倍那麼遠呢！送你們一張礦工帽貼圖。`,'surprised')}<button class="btn block" id="b">收下</button></div>`}
+  else{el.innerHTML=`<div class="card"><span class="tag">彩蛋</span>${say('s5','偷偷告訴你：去吊橋起點找小澄，數一數過橋的步數，再回來找我會有驚喜喔。','thinking')}<button class="btn block" id="b">好</button></div>`}
+  el.querySelector('#b').onclick=next;
+};
+
+const STEPS={s1:[arrive('s1'),s1hug,s1idiom,s1cap],s2:[arrive('s2'),s2mat,s2order,s2design],s3:[arrive('s3'),s3jig,s3sort,s3spot],s4:[arrive('s4'),s4listen,s4bridge],s5:[arrive('s5'),s5push,s5quiz,s5egg]};
+
+/* ---------- 背包 ---------- */
+function vBag(){
+  const n=nLights();
+  const all=S.finished&&n===5;
+  const codex=`<div class="slots">${IDS.map(id=>{const c=CH[id],g=S.lights[id];return `<button class="slot ${g?'got':'lock'}" data-id="${id}" style="--c:${LC(id)}">${g?`<img class="limg" src="${LIMG(id)}" alt=""><span class="vh">${c.light}</span>`:'<span class="orb"></span>？？？'}</button>`}).join('')}
+    <button class="slot ${all?'got':'lock'}" data-id="liang" style="--c:var(--c-liang)">${all?`<img class="limg" src="${LIMG('liang')}" alt=""><span class="vh">十分之光</span>`:'<span class="orb"></span>隱藏'}</button></div>`;
+  const keys=Object.keys(S.items).filter(k=>ITEMS[k]);
+  const items=keys.length?`<div class="items">${keys.map(k=>`<div class="item"><span>${ITEMS[k][0]}${k==='steps'?`：${S.items[k]} 步${S.steady!=null?`・穩定度 ${S.steady}`:''}`:''}</span><span>${k==='capsule'?esc(S.items[k]):ITEMS[k][1]}</span></div>`).join('')}</div>`:'<p class="muted">背包還是空的，去任何一站闖關吧！</p>';
+  app.innerHTML=`
+  <div class="top"><button class="btn ghost" id="back">回大廳</button><div class="tag">${esc(S.team)} 的背包 · ${n} / 5 道光</div></div>
+  <h2>隊伍背包</h2>
+  <div class="tabs"><button class="chip ${bagTab==='codex'?'on':''}" data-t="codex">光之圖鑑</button><button class="chip ${bagTab==='items'?'on':''}" data-t="items">道具</button></div>
+  ${bagTab==='codex'?codex+'<p class="small muted">點一下光，看看它的故事。</p>':items}
+  ${S.lantern?`<div class="card"><h3>${S.released?'已升空的天燈':'隊伍天燈（待放飛）'}</h3><img src="${LANTERN}" alt="" class="lt-img"><div class="lantern-prev">${S.lantern.map(f=>`<span style="--s:${COLORS[f.c][1]}">${esc(f.w||COLORS[f.c][2])}</span>`).join('')}</div></div>`:''}`;
+  document.getElementById('back').onclick=()=>go('lobby');
+  app.querySelectorAll('[data-t]').forEach(b=>b.onclick=()=>{bagTab=b.dataset.t;render()});
+  app.querySelectorAll('.slot').forEach(s=>s.onclick=()=>{const id=s.dataset.id;
+    if(id==='liang'){modal(S.finished&&n===5?`<img class="limg big" src="${LIMG('liang')}" alt="十分之光"><h2>十分之光</h2><p>五道光匯成一盞天燈。以前放天燈是告訴家人平安，今天你們把十分的故事都帶回來了。</p><button class="btn block" id="ok">關閉</button>`:`<span class="orb" style="--c:#3a4573;box-shadow:none"></span><h2>隱藏的光</h2><p>集滿五道光，再到大廳點亮天燈，就會出現。</p><button class="btn block" id="ok">關閉</button>`);return}
+    const c=CH[id];if(!S.lights[id]){modal(`<span class="orb" style="--c:#3a4573;box-shadow:none"></span><h2>？？？</h2><p>去${c.place}找${c.n}，就能收集這道光。</p><button class="btn block" id="ok">關閉</button>`);return}
+    modal(`<img class="limg big" src="${LIMG(id)}" alt="${c.light}"><h2>${c.light}</h2><p class="tag">${c.n} · ${c.place}</p><p class="bubble" style="text-align:left">${esc(c.quote)}</p>${c.story.map(([t,b])=>`<p class="tale" style="--c:${c.c};text-align:left"><b>${t}　</b>${b}</p>`).join('')}<button class="btn block" id="ok">關閉</button>`)});
+}
+
+/* ---------- 結局 ---------- */
+function title(n){return n>=5?'十分之光':n>=3?'天燈守護員':'見習放燈手'}
+function vEnding(){
+  const n=nLights();
+  if(n===5&&!S.finished){
+    app.innerHTML=`<div class="tag">最終結局</div><h2>五道光到齊了</h2>
+    ${say('liang','以前放天燈，是告訴家人「平安了」。今天你們把十分的故事都帶回來了！','proud')}
+    <div class="pov">${svgWrap('第一人稱：夜空下，雙手捧著點亮五道光的天燈',grad('ge','#0e1330','#3d3656')+
+      [[30,20],[80,46],[120,14],[200,30],[250,12],[290,50],[60,80],[270,86],[170,60]].map(([x,y])=>`<circle cx="${x}" cy="${y}" r="1.2" fill="#fff"/>`).join('')+
+      skyLanterns([[46,60,.8],[286,32,.9],[226,70,.6]])+
+      `<path d="M0 170 L50 140 L110 160 L170 130 L230 158 L290 136 L320 150 L320 200 L0 200Z" fill="#1a1630"/>`+
+      lanternG(IDS.map(id=>CH[id].c),'lce')+hand(138,198,1,10)+hand(182,198,-1,-10))}</div>
+    <div class="card"><label for="wish">全隊一起寫下共同願望</label><input type="text" id="wish" maxlength="20" placeholder="例如：十分永遠平安" value="${esc(S.wish)}"><p class="msg bad" id="m"></p><button class="btn block" id="b">點亮十分之光</button></div>`;
+    document.getElementById('b').onclick=()=>{const w=document.getElementById('wish').value.trim();if(!w){const m=document.getElementById('m');m.textContent='寫一句願望再放飛吧。';shake(m);return}
+      S.wish=w;document.getElementById('b').disabled=true;document.getElementById('lt').classList.add('fly');setTimeout(()=>{S.finished=true;save();render();window.scrollTo(0,0)},3400)};
+    return;
+  }
+  const d=new Date();const ds=`${d.getFullYear()} 年 ${d.getMonth()+1} 月 ${d.getDate()} 日`,win=n===5;
+  app.innerHTML=`
+  <div class="top"><button class="btn ghost" id="back">回大廳</button><div class="tag">結算</div></div>
+  <div class="cert ${win?'win':''}">
+    ${win?`<div class="winfly" aria-hidden="true">${[6,20,36,55,72,88].map((x,i)=>`<img src="${LANTERN}" alt="" style="left:${x}%;animation-duration:${9+i%3*3}s;animation-delay:${-i*2.3}s">`).join('')}</div>`:''}
+    <span class="tag">十分尋光記 · 闖關證書</span>
+    ${win?'<h1 class="ok">闖關成功！</h1>':''}
+    <h2 style="font-size:1.7rem;color:${S.tc}">${esc(S.team)}</h2>
+    <p>收集了 ${n} 道光，獲得稱號</p>
+    <h2 style="color:var(--glow)">${title(n)}</h2>
+    ${win?`<div class="team6">${['liang',...IDS].map((id,i)=>`<figure style="--i:${i};--c:${CH[id].c}"><img src="${ART[id].full}" alt=""><figcaption>${CH[id].n}</figcaption></figure>`).join('')}</div>`
+      :`<div class="cast">${['liang',...IDS].map(id=>`<img src="${PIC(id)}" alt="${CH[id].n}" style="--c:${CH[id].c}" class="${id==='liang'||S.lights[id]?'':'off'}">`).join('')}</div>`}
+    <div class="orbs">${IDS.map(id=>`<i style="--c:${LC(id)}" class="${S.lights[id]?'':'off'}"></i>`).join('')}</div>
+    ${S.finished&&S.wish?`<p class="bubble">共同願望：${esc(S.wish)}</p>`:''}
+    <p class="small muted">${ds} · 十分老街</p>
+  </div>
+  ${win?`<div class="card shot" id="shot"><h3>跟大家拍一張紀念照</h3><p>彩虹相框準備好了！拍一張照，和六個夥伴一起留念。</p>
+    <canvas id="pc" width="1080" height="1440" role="img" aria-label="彩虹相框紀念照，有闖關成功和六個角色"></canvas>
+    <div id="adj" hidden><p class="small muted" style="text-align:center">先放大照片，再拖動調整位置</p><label for="pz">照片大小</label><input type="range" id="pz" min="1" max="3" step=".02" value="1"></div>
+    <div class="pick2"><label class="btn"><span id="pt">拍照</span><input type="file" id="cam" accept="image/*" capture="user"></label><label class="btn ghost">選照片<input type="file" id="alb" accept="image/*"></label></div>
+    <button class="btn block" id="psave" hidden>儲存紀念照</button><p class="msg" id="pm" role="status"></p>
+    <p class="small muted">照片只在你的裝置上合成，不會上傳。</p></div>`
+   :`<p class="small muted" style="text-align:center">截圖這張證書就可以分享。</p>${say('liang',`還有 ${5-n} 道光在等你們，集滿五道會有隱藏結局喔！`,'thinking')}<button class="btn block" id="more">繼續找光</button>`}`;
+  document.getElementById('back').onclick=()=>go('lobby');
+  const mo=document.getElementById('more');if(mo)mo.onclick=()=>go('lobby');
+  if(win)photoBooth(ds);
+}
+/* 紀念照：網頁的框架不能直接開鏡頭，所以用檔案輸入叫出手機相機，再用 canvas 合成相框 */
+function photoBooth(ds){
+  const $=id=>document.getElementById(id),box=$('shot'),cv=$('pc'),x=cv.getContext('2d'),W=1080,H=1440,pm=$('pm');
+  let photo=null,z=1,ox=0,oy=0,art=null;
+  const load=src=>new Promise(ok=>{const i=new Image();i.onload=()=>ok(i);i.onerror=()=>ok(null);i.src=src});
+  const FONT='Huninn,"Noto Sans TC",sans-serif';
+  const text=(t,px,y,fill,stroke,lw,max)=>{x.font=`700 ${px}px ${FONT}`;const w=x.measureText(t).width;if(w>max)x.font=`700 ${Math.floor(px*max/w)}px ${FONT}`;x.textAlign='center';x.textBaseline='middle';x.lineJoin='round';if(stroke){x.strokeStyle=stroke;x.lineWidth=lw;x.strokeText(t,W/2,y)}x.fillStyle=fill;x.fillText(t,W/2,y)};
+  const rr=(a,b,w,h,r)=>{x.beginPath();x.moveTo(a+r,b);x.arcTo(a+w,b,a+w,b+h,r);x.arcTo(a+w,b+h,a,b+h,r);x.arcTo(a,b+h,a,b,r);x.arcTo(a,b,a+w,b,r);x.closePath()};
+  const draw=()=>{
+    const rb=x.createLinearGradient(0,0,W,H);['#ff5a4e','#ff9f43','#ffe14d','#6fcf73','#4fc3f7','#6f8dff','#c17bff'].forEach((c,i)=>rb.addColorStop(i/6,c));
+    x.fillStyle=rb;x.fillRect(0,0,W,H);
+    x.save();rr(36,36,W-72,H-72,44);x.clip();
+    if(photo){const s=Math.max(W/photo.width,H/photo.height)*z,w=photo.width*s,h=photo.height*s,mx=(w-W)/2,my=(h-H)/2;ox=Math.max(-mx,Math.min(mx,ox));oy=Math.max(-my,Math.min(my,oy));x.drawImage(photo,(W-w)/2+ox,(H-h)/2+oy,w,h)}
+    else{const n=x.createLinearGradient(0,0,0,H);n.addColorStop(0,'#1b2258');n.addColorStop(1,'#6a4c93');x.fillStyle=n;x.fillRect(0,0,W,H);x.setLineDash([22,18]);x.strokeStyle='#ffffff88';x.lineWidth=6;rr(250,330,580,520,60);x.stroke();x.setLineDash([]);text('你們在這裡！',64,590,'#ffffffcc',null,0,520)}
+    const t=x.createLinearGradient(0,0,0,300);t.addColorStop(0,'#141a44cc');t.addColorStop(1,'#141a4400');x.fillStyle=t;x.fillRect(0,0,W,300);
+    const b=x.createLinearGradient(0,H-460,0,H-150);b.addColorStop(0,'#141a4400');b.addColorStop(1,'#141a44ee');x.fillStyle=b;x.fillRect(0,H-460,W,460);
+    if(art){const l=art.lantern;if(l){const lh=130*l.height/l.width;x.drawImage(l,70,80,130,lh);x.drawImage(l,W-200,80,130,lh)}
+      /* 六個角色站成一排，頭留在下面三分之一，不擋臉 */
+      const cell=(W-100)/6;art.cast.forEach((im,i)=>{if(!im)return;const s=Math.min((cell+26)/im.width,330/im.height),w=im.width*s,h=im.height*s;x.drawImage(im,50+cell*(i+.5)-w/2,H-196-h,w,h)})}
+    x.restore();
+    text('闖關成功！',128,142,'#ffe08a','#a8321f',22,640);
+    text(S.team,58,H-146,'#ffffff','#141a44',10,900);
+    text(`十分尋光記・十分之光　${ds}`,34,H-84,'#ffe9b8',null,0,900);
+  };
+  const reset=()=>{z=1;ox=oy=0;$('pz').value=1};
+  const take=async e=>{const f=e.target.files&&e.target.files[0];e.target.value='';if(!f)return;const url=URL.createObjectURL(f),im=await load(url);URL.revokeObjectURL(url);
+    if(!im){pm.className='msg bad';pm.textContent='這張照片打不開，換一張試試看。';return}
+    photo=im;reset();draw();box.classList.add('has');$('adj').hidden=false;$('psave').hidden=false;$('pt').textContent='重拍';pm.className='msg ok';pm.textContent='拍好了！調整一下位置，再按儲存。'};
+  $('cam').onchange=take;$('alb').onchange=take;
+  $('pz').oninput=e=>{z=+e.target.value;draw()};
+  let dg=null;cv.onpointerdown=e=>{if(!photo)return;dg={x:e.clientX,y:e.clientY,ox,oy};try{cv.setPointerCapture(e.pointerId)}catch(_){}};
+  cv.onpointermove=e=>{if(!dg)return;const k=W/cv.getBoundingClientRect().width;ox=dg.ox+(e.clientX-dg.x)*k;oy=dg.oy+(e.clientY-dg.y)*k;draw()};
+  cv.onpointerup=cv.onpointercancel=()=>{dg=null};
+  /* 能下載就直接下載；不行就放大圖片，長按儲存 */
+  let dl=null;try{if(window.claude&&claude.use)claude.use('downloads').then(d=>{dl=d},()=>{})}catch(_){}
+  const show=url=>modal(`<h3>紀念照完成！</h3><img class="saveimg" src="${url}" alt="闖關成功紀念照"><p>手機：長按圖片，選「儲存」。<br>電腦：在圖片上按右鍵，選「另存圖片」。</p><button class="btn block" id="ok">關閉</button>`);
+  $('psave').onclick=async()=>{let blob=null;try{blob=await new Promise((ok,no)=>{cv.toBlob(b=>b?ok(b):no(new Error('empty')),'image/jpeg',.92)})}catch(_){pm.className='msg bad';pm.textContent='這個瀏覽器不能存圖，請直接截圖上面的照片。';return}
+    if(dl){try{await dl.save({filename:'十分尋光記-闖關成功.jpg',data:blob});pm.className='msg ok';pm.textContent='存好了！';return}catch(err){if(err&&err.code==='declined'){pm.className='msg';pm.textContent='還沒儲存，想存的時候再按一次。';return}}}
+    const r=new FileReader();r.onload=()=>show(r.result);r.readAsDataURL(blob)};
+  draw();
+  Promise.all([load(LANTERN),...['liang',...IDS].map(id=>load(ART[id].full)),document.fonts?document.fonts.load('700 60px Huninn','闖關成功').catch(()=>{}):0]).then(r=>{art={lantern:r[0],cast:r.slice(1,7)};draw();if(document.fonts)document.fonts.ready.then(draw)});
+}
+function render(){
+  layer.innerHTML='';
+  if(view==='release'&&!(S.lantern&&!S.released))view='lobby';
+  ({login:vLogin,lobby:vLobby,station:vStation,bag:vBag,release:vRelease,ending:vEnding}[view]||vLobby)();
+}
+const PUZZLE='chars/s3_puzzle.webp?v=3';
+render();
+/* 背景先載圖：大廳要用的先載，其他關卡的圖接著載，進關卡時就能馬上出現 */
+const KEEP=[];
+function preload(list){return Promise.all(list.map(src=>new Promise(ok=>{const i=new Image();i.decoding='async';i.onload=()=>{(i.decode?i.decode():Promise.resolve()).catch(()=>{}).then(ok)};i.onerror=ok;i.src=src;KEEP.push(i)})))}
+preload(['chars/map.webp',ART.liang.full,LANTERN,...IDS.map(id=>ART[id].full),...['liang',...IDS].map(PIC)])
+  .then(()=>preload([...IDS.map(id=>`chars/${id}_scene.webp`),PUZZLE,'chars/s3_flown.webp','chars/s3_proud.webp',...['liang',...IDS].map(LIMG)]));
+})();
+</script>
+</body></html>
