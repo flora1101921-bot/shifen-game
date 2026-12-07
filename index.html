@@ -274,7 +274,8 @@ body.inworld{overflow:hidden}
 .team6 figcaption{font-size:.85rem;font-weight:700;background:#0005;border-radius:99px;padding:2px 10px}
 .shot canvas{display:block;width:100%;max-width:420px;margin:0 auto;border-radius:14px;touch-action:pan-y}
 .shot.has canvas{touch-action:none;cursor:grab}
-.shot .pick2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.shot .pick2{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:10px}
+.shot video{position:absolute;width:1px;height:1px;opacity:0;pointer-events:none}
 .shot label.btn{position:relative;margin:0;cursor:pointer;display:grid;place-items:center}
 .shot label.btn input{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer}
 .shot label.btn:focus-within{outline:3px solid var(--glow);outline-offset:2px}
@@ -1058,10 +1059,12 @@ function vEnding(){
     ${S.finished&&S.wish?`<p class="bubble">共同願望：${esc(S.wish)}</p>`:''}
     <p class="small muted">${ds} · 十分老街</p>
   </div>
-  ${win?`<div class="card shot" id="shot"><h3>跟大家拍一張紀念照</h3><p>彩虹相框準備好了！拍一張照，和六個夥伴一起留念。</p>
+  ${win?`<div class="card shot" id="shot"><h3>跟大家拍一張紀念照</h3><p>彩虹相框準備好了！打開鏡頭，和六個夥伴一起留念。</p>
     <canvas id="pc" width="1080" height="1440" role="img" aria-label="彩虹相框紀念照，有闖關成功和六個角色"></canvas>
     <div id="adj" hidden><p class="small muted" style="text-align:center">先放大照片，再拖動調整位置</p><label for="pz">照片大小</label><input type="range" id="pz" min="1" max="3" step=".02" value="1"></div>
-    <div class="pick2"><label class="btn"><span id="pt">拍照</span><input type="file" id="cam" accept="image/*" capture="user"></label><label class="btn ghost">選照片<input type="file" id="alb" accept="image/*"></label></div>
+    <button class="btn block" id="live" hidden>打開鏡頭</button>
+    <div class="pick2" id="lv" hidden><button class="btn" id="snap">拍照</button><button class="btn ghost" id="flip">換鏡頭</button><button class="btn ghost" id="lx">關閉鏡頭</button></div>
+    <div class="pick2" id="files"><label class="btn" id="camL"><span id="pt">拍照</span><input type="file" id="cam" accept="image/*" capture="user"></label><label class="btn ghost">選照片<input type="file" id="alb" accept="image/*"></label></div>
     <button class="btn block" id="psave" hidden>儲存紀念照</button><p class="msg" id="pm" role="status"></p>
     <p class="small muted">照片只在你的裝置上合成，不會上傳。</p></div>`
    :`<p class="small muted" style="text-align:center">截圖這張證書就可以分享。</p>${say('liang',`還有 ${5-n} 道光在等你們，集滿五道會有隱藏結局喔！`,'thinking')}<button class="btn block" id="more">繼續找光</button>`}`;
@@ -1069,20 +1072,23 @@ function vEnding(){
   const mo=document.getElementById('more');if(mo)mo.onclick=()=>go('lobby');
   if(win)photoBooth(ds);
 }
-/* 紀念照：網頁的框架不能直接開鏡頭，所以用檔案輸入叫出手機相機，再用 canvas 合成相框 */
+/* 紀念照：能開鏡頭就即時把畫面畫進相框、倒數拍照；不能開（例如 claude.ai 的框架）就用檔案輸入叫出手機相機 */
 function photoBooth(ds){
-  const $=id=>document.getElementById(id),box=$('shot'),cv=$('pc'),x=cv.getContext('2d'),W=1080,H=1440,pm=$('pm');
-  let photo=null,z=1,ox=0,oy=0,art=null;
+  const $=id=>document.getElementById(id),box=$('shot'),cv=$('pc'),main=cv.getContext('2d'),W=1080,H=1440,pm=$('pm');
+  let x=main,photo=null,z=1,ox=0,oy=0,art=null;
+  let stream=null,video=null,facing='user',mirror=true,busy=false,count=0,timer=null;
+  const msg=(t,c)=>{pm.className='msg '+(c||'');pm.textContent=t};
   const load=src=>new Promise(ok=>{const i=new Image();i.onload=()=>ok(i);i.onerror=()=>ok(null);i.src=src});
   const FONT='Huninn,"Noto Sans TC",sans-serif';
   const text=(t,px,y,fill,stroke,lw,max)=>{x.font=`700 ${px}px ${FONT}`;const w=x.measureText(t).width;if(w>max)x.font=`700 ${Math.floor(px*max/w)}px ${FONT}`;x.textAlign='center';x.textBaseline='middle';x.lineJoin='round';if(stroke){x.strokeStyle=stroke;x.lineWidth=lw;x.strokeText(t,W/2,y)}x.fillStyle=fill;x.fillText(t,W/2,y)};
   const rr=(a,b,w,h,r)=>{x.beginPath();x.moveTo(a+r,b);x.arcTo(a+w,b,a+w,b+h,r);x.arcTo(a+w,b+h,a,b+h,r);x.arcTo(a,b+h,a,b,r);x.arcTo(a,b,a+w,b,r);x.closePath()};
-  const draw=()=>{
+  /* 相框（中間挖空）先畫好一張，鏡頭每一格只要疊上去 */
+  const frame=document.createElement('canvas');frame.width=W;frame.height=H;
+  const buildFrame=()=>{x=frame.getContext('2d');x.clearRect(0,0,W,H);
     const rb=x.createLinearGradient(0,0,W,H);['#ff5a4e','#ff9f43','#ffe14d','#6fcf73','#4fc3f7','#6f8dff','#c17bff'].forEach((c,i)=>rb.addColorStop(i/6,c));
     x.fillStyle=rb;x.fillRect(0,0,W,H);
+    x.globalCompositeOperation='destination-out';rr(36,36,W-72,H-72,44);x.fill();x.globalCompositeOperation='source-over';
     x.save();rr(36,36,W-72,H-72,44);x.clip();
-    if(photo){const s=Math.max(W/photo.width,H/photo.height)*z,w=photo.width*s,h=photo.height*s,mx=(w-W)/2,my=(h-H)/2;ox=Math.max(-mx,Math.min(mx,ox));oy=Math.max(-my,Math.min(my,oy));x.drawImage(photo,(W-w)/2+ox,(H-h)/2+oy,w,h)}
-    else{const n=x.createLinearGradient(0,0,0,H);n.addColorStop(0,'#1b2258');n.addColorStop(1,'#6a4c93');x.fillStyle=n;x.fillRect(0,0,W,H);x.setLineDash([22,18]);x.strokeStyle='#ffffff88';x.lineWidth=6;rr(250,330,580,520,60);x.stroke();x.setLineDash([]);text('你們在這裡！',64,590,'#ffffffcc',null,0,520)}
     const t=x.createLinearGradient(0,0,0,300);t.addColorStop(0,'#141a44cc');t.addColorStop(1,'#141a4400');x.fillStyle=t;x.fillRect(0,0,W,300);
     const b=x.createLinearGradient(0,H-460,0,H-150);b.addColorStop(0,'#141a4400');b.addColorStop(1,'#141a44ee');x.fillStyle=b;x.fillRect(0,H-460,W,460);
     if(art){const l=art.lantern;if(l){const lh=130*l.height/l.width;x.drawImage(l,70,80,130,lh);x.drawImage(l,W-200,80,130,lh)}
@@ -1092,24 +1098,59 @@ function photoBooth(ds){
     text('闖關成功！',128,142,'#ffe08a','#a8321f',22,640);
     text(S.team,58,H-146,'#ffffff','#141a44',10,900);
     text(`十分尋光記・十分之光　${ds}`,34,H-84,'#ffe9b8',null,0,900);
+    x=main};
+  const draw=()=>{
+    if(stream&&video&&video.videoWidth){const vw=video.videoWidth,vh=video.videoHeight,s=Math.max(W/vw,H/vh),w=vw*s,h=vh*s;x.save();if(mirror){x.translate(W,0);x.scale(-1,1)}x.drawImage(video,(W-w)/2,(H-h)/2,w,h);x.restore()}
+    else if(photo){const s=Math.max(W/photo.width,H/photo.height)*z,w=photo.width*s,h=photo.height*s,mx=(w-W)/2,my=(h-H)/2;ox=Math.max(-mx,Math.min(mx,ox));oy=Math.max(-my,Math.min(my,oy));x.drawImage(photo,(W-w)/2+ox,(H-h)/2+oy,w,h)}
+    else{const n=x.createLinearGradient(0,0,0,H);n.addColorStop(0,'#1b2258');n.addColorStop(1,'#6a4c93');x.fillStyle=n;x.fillRect(0,0,W,H);x.setLineDash([22,18]);x.strokeStyle='#ffffff88';x.lineWidth=6;rr(250,330,580,520,60);x.stroke();x.setLineDash([]);text(stream?'鏡頭準備中…':'你們在這裡！',64,590,'#ffffffcc',null,0,520)}
+    x.drawImage(frame,0,0);
+    if(count)text(String(count),420,620,'#ffffff','#141a44aa',30,900);
   };
+  /* 畫面上的按鈕跟著狀態走：沒開鏡頭／鏡頭開著／已經有照片 */
+  let canLive=!!(window.isSecureContext&&navigator.mediaDevices&&navigator.mediaDevices.getUserMedia);
+  try{const fp=document.featurePolicy;if(canLive&&fp&&fp.allowsFeature&&!fp.allowsFeature('camera'))canLive=false}catch(_){}
+  const ui=()=>{const on=!!stream;$('live').hidden=on||!canLive;$('live').textContent=photo?'重拍':'打開鏡頭';$('lv').hidden=!on;$('files').hidden=on;$('camL').hidden=canLive;$('pt').textContent=photo?'重拍':'拍照';
+    $('adj').hidden=on||!photo;$('psave').hidden=on||!photo;box.classList.toggle('has',!on&&!!photo);$('snap').disabled=$('flip').disabled=busy||count>0};
+  const closeCam=()=>{clearInterval(timer);count=0;if(stream)stream.getTracks().forEach(t=>t.stop());stream=null;if(video){video.srcObject=null;video.remove();video=null}document.removeEventListener('visibilitychange',onHide)};
+  const onHide=()=>{if(document.hidden&&stream){closeCam();msg('鏡頭已關閉，要拍照再打開一次。');ui();draw()}};
+  const loop=()=>{if(!stream)return;if(!cv.isConnected){closeCam();return}draw();requestAnimationFrame(loop)};
+  const openCam=async()=>{if(busy)return;busy=true;closeCam();$('live').disabled=true;ui();msg('正在打開鏡頭，請按「允許」。');
+    try{const s=await navigator.mediaDevices.getUserMedia({audio:false,video:{facingMode:{ideal:facing},width:{ideal:1920},height:{ideal:1440}}});
+      if(!cv.isConnected){s.getTracks().forEach(t=>t.stop());return}
+      stream=s;const fm=s.getVideoTracks()[0].getSettings().facingMode;mirror=fm?fm==='user':facing==='user';
+      video=document.createElement('video');video.muted=true;video.playsInline=true;video.setAttribute('playsinline','');video.srcObject=s;box.appendChild(video);
+      s.getVideoTracks()[0].onended=()=>{if(stream===s){closeCam();msg('鏡頭被關掉了，要拍照再打開一次。','bad');ui();draw()}};
+      document.addEventListener('visibilitychange',onHide);await video.play();
+      msg('大家靠近一點，準備好就按拍照！','ok');loop();setTimeout(()=>{if(stream)$('lv').scrollIntoView({block:'end',behavior:'smooth'})},50);
+    }catch(err){closeCam();if(!cv.isConnected)return;const no=err&&err.name==='NotAllowedError';canLive=false;draw();
+      msg(no?'沒有相機權限，改用下面的「拍照」或「選照片」也可以。':'這裡開不了即時鏡頭，改用下面的「拍照」或「選照片」。','bad')}
+    finally{busy=false;if(cv.isConnected){$('live').disabled=false;ui()}}};
+  const snap=()=>{if(!stream||!video||!video.videoWidth)return;const c=document.createElement('canvas');c.width=video.videoWidth;c.height=video.videoHeight;const k=c.getContext('2d');if(mirror){k.translate(c.width,0);k.scale(-1,1)}k.drawImage(video,0,0);
+    closeCam();photo=c;reset();draw();ui();msg('拍好了！喜歡就按儲存，不滿意可以重拍。','ok')};
+  $('live').onclick=openCam;
+  $('flip').onclick=()=>{facing=facing==='user'?'environment':'user';openCam()};
+  $('lx').onclick=()=>{closeCam();msg('');ui();draw()};
+  $('snap').onclick=()=>{if(count||!stream)return;count=3;ui();msg('看鏡頭，笑一個！','ok');timer=setInterval(()=>{count--;if(count<=0){clearInterval(timer);snap()}},1000)};
+  onLeave=closeCam;
   const reset=()=>{z=1;ox=oy=0;$('pz').value=1};
   const take=async e=>{const f=e.target.files&&e.target.files[0];e.target.value='';if(!f)return;const url=URL.createObjectURL(f),im=await load(url);URL.revokeObjectURL(url);
-    if(!im){pm.className='msg bad';pm.textContent='這張照片打不開，換一張試試看。';return}
-    photo=im;reset();draw();box.classList.add('has');$('adj').hidden=false;$('psave').hidden=false;$('pt').textContent='重拍';pm.className='msg ok';pm.textContent='拍好了！調整一下位置，再按儲存。'};
+    if(!im){msg('這張照片打不開，換一張試試看。','bad');return}
+    photo=im;reset();draw();ui();msg('拍好了！調整一下位置，再按儲存。','ok')};
   $('cam').onchange=take;$('alb').onchange=take;
   $('pz').oninput=e=>{z=+e.target.value;draw()};
-  let dg=null;cv.onpointerdown=e=>{if(!photo)return;dg={x:e.clientX,y:e.clientY,ox,oy};try{cv.setPointerCapture(e.pointerId)}catch(_){}};
+  let dg=null;cv.onpointerdown=e=>{if(!photo||stream)return;dg={x:e.clientX,y:e.clientY,ox,oy};try{cv.setPointerCapture(e.pointerId)}catch(_){}};
   cv.onpointermove=e=>{if(!dg)return;const k=W/cv.getBoundingClientRect().width;ox=dg.ox+(e.clientX-dg.x)*k;oy=dg.oy+(e.clientY-dg.y)*k;draw()};
   cv.onpointerup=cv.onpointercancel=()=>{dg=null};
-  /* 能下載就直接下載；不行就放大圖片，長按儲存 */
+  /* 儲存：claude.ai 用它的下載功能；手機用分享選單（可存到相簿）；其他就放大圖片，長按或下載 */
   let dl=null;try{if(window.claude&&claude.use)claude.use('downloads').then(d=>{dl=d},()=>{})}catch(_){}
-  const show=url=>modal(`<h3>紀念照完成！</h3><img class="saveimg" src="${url}" alt="闖關成功紀念照"><p>手機：長按圖片，選「儲存」。<br>電腦：在圖片上按右鍵，選「另存圖片」。</p><button class="btn block" id="ok">關閉</button>`);
-  $('psave').onclick=async()=>{let blob=null;try{blob=await new Promise((ok,no)=>{cv.toBlob(b=>b?ok(b):no(new Error('empty')),'image/jpeg',.92)})}catch(_){pm.className='msg bad';pm.textContent='這個瀏覽器不能存圖，請直接截圖上面的照片。';return}
-    if(dl){try{await dl.save({filename:'十分尋光記-闖關成功.jpg',data:blob});pm.className='msg ok';pm.textContent='存好了！';return}catch(err){if(err&&err.code==='declined'){pm.className='msg';pm.textContent='還沒儲存，想存的時候再按一次。';return}}}
+  const NAME='十分尋光記-闖關成功.jpg',top1=(()=>{try{return window.top===window}catch(_){return false}})();
+  const show=url=>modal(`<h3>紀念照完成！</h3><img class="saveimg" src="${url}" alt="闖關成功紀念照"><p>手機：長按圖片，選「儲存」。<br>電腦：${top1?'按下面的「下載照片」。':'在圖片上按右鍵，選「另存圖片」。'}</p>${top1?`<a class="btn block" style="text-align:center;text-decoration:none" download="${NAME}" href="${url}">下載照片</a>`:''}<button class="btn ghost block" id="ok">關閉</button>`);
+  $('psave').onclick=async()=>{let blob=null;try{blob=await new Promise((ok,no)=>{cv.toBlob(b=>b?ok(b):no(new Error('empty')),'image/jpeg',.92)})}catch(_){msg('這個瀏覽器不能存圖，請直接截圖上面的照片。','bad');return}
+    if(dl){try{await dl.save({filename:NAME,data:blob});msg('存好了！','ok');return}catch(err){if(err&&err.code==='declined'){msg('還沒儲存，想存的時候再按一次。');return}}}
+    if(matchMedia('(pointer:coarse)').matches&&navigator.canShare){const file=new File([blob],NAME,{type:'image/jpeg'});try{if(navigator.canShare({files:[file]})){await navigator.share({files:[file]});msg('完成！','ok');return}}catch(_){/* 取消或不支援：改成長按儲存 */}}
     const r=new FileReader();r.onload=()=>show(r.result);r.readAsDataURL(blob)};
-  draw();
-  Promise.all([load(LANTERN),...['liang',...IDS].map(id=>load(ART[id].full)),document.fonts?document.fonts.load('700 60px Huninn','闖關成功').catch(()=>{}):0]).then(r=>{art={lantern:r[0],cast:r.slice(1,7)};draw();if(document.fonts)document.fonts.ready.then(draw)});
+  buildFrame();draw();ui();
+  Promise.all([load(LANTERN),...['liang',...IDS].map(id=>load(ART[id].full)),document.fonts?document.fonts.load('700 60px Huninn','闖關成功').catch(()=>{}):0]).then(r=>{art={lantern:r[0],cast:r.slice(1,7)};const again=()=>{buildFrame();draw()};again();if(document.fonts)document.fonts.ready.then(again)});
 }
 function render(){
   layer.innerHTML='';
