@@ -295,6 +295,17 @@ body.inworld{overflow:hidden}
 .hslots{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
 .hslot{font:inherit;font-size:.9rem;min-height:44px;border-radius:12px;border:1px dashed var(--line);background:var(--card2);color:var(--muted);cursor:pointer;padding:6px}
 .hslot.got{border:1px solid var(--ok);background:color-mix(in srgb,var(--ok) 25%,var(--card2));color:var(--ink);cursor:default}
+.qsvg{display:block;width:100%;height:auto;border-radius:12px;touch-action:manipulation}
+#rg .ring{transition:stroke .3s,stroke-width .3s}#rg .ring.lit{stroke:#ff7a2c;stroke-width:3.5}
+.fern{cursor:pointer;transition:transform .3s;border-radius:12px}.fern.turn{transform:scaleX(0)}
+.fern:focus-visible{outline:3px solid var(--glow);outline-offset:2px}
+.blanks{display:flex;justify-content:center;gap:10px;margin:6px 0}
+.blank{width:58px;height:58px;border-radius:12px;border:2px dashed var(--glow);background:var(--sky);color:var(--ink);font:400 1.8rem/1 var(--f-display);cursor:pointer}
+.tiles{display:flex;flex-wrap:wrap;justify-content:center;gap:8px}
+.tile2{width:52px;height:52px;border-radius:12px;border:0;background:#f3e2b8;color:#3a2414;font:400 1.6rem/1 var(--f-display);cursor:pointer;box-shadow:0 3px 0 #b8935a}
+.tile2:active{transform:translateY(2px);box-shadow:0 1px 0 #b8935a}
+.tile2:disabled,.blank:disabled{opacity:.6;cursor:default}
+.gear{display:inline-flex;align-items:center;gap:4px;touch-action:none;position:relative}.gear svg{width:24px;height:24px}.gear.drag{z-index:5;box-shadow:0 6px 14px #0008;transition:none}.gear:disabled{cursor:default}
 /* RPG 對話框：畫面下方的對話框，角色全身圖站在框上（小望在右，其他角色在左） */
 .rpg{position:fixed;inset:0;z-index:60;display:flex;align-items:flex-end;justify-content:center;padding:0 12px calc(env(safe-area-inset-bottom,0px) + 14px);box-sizing:border-box;background:linear-gradient(transparent 40%,rgba(8,10,32,.7));cursor:pointer;animation:rpgfade .25s;-webkit-tap-highlight-color:transparent}
 .rpgwrap{position:relative;width:100%;max-width:540px}
@@ -887,23 +898,75 @@ function huntArt(){return `<image href="${HUNTIMG}" x="0" y="0" width="320" heig
   el.querySelectorAll('.hslot').forEach(s=>s.onclick=()=>{const i=+s.dataset.i;if(got.has(i))return;rep.innerHTML=say('s1','提示：'+HUNT[i][4]+'。','thinking')});
   b.onclick=next;place();
 };
-/* 解謎：蕨寶出三題，答錯會給提示，再選一次 */
-const QUIZ1=[['茄苳的葉子，一組有幾片小葉子？',['1 片','3 片','5 片'],1,'答對了！三片小葉長在一起，叫做「三出複葉」。','剛剛尋寶時撿到的葉子，再數一次看看。'],
-  ['看樹幹切開的哪個地方，可以知道樹幾歲？',['年輪','樹皮','樹葉'],0,'答對了！樹每長一年，樹幹裡就多一圈年輪。','想想看，是一圈一圈的那個。'],
-  ['蕨寶頭上的蕨類，是用什麼生出寶寶的？',['種子','孢子','果實'],1,'答對了！蕨類不開花，也沒有種子，葉子背面的小點點裡裝著孢子。','蕨類不會開花，所以也不會結果子或種子喔。']];
+/* 解謎：蕨寶考考你，三題都要動手做：
+   1 拼出茄苳葉（點葉柄長小葉，拼成一組）2 樹樁的祕密（在樹樁上點出看得出年紀的地方）3 翻開蕨葉（看背面的小點點，用字卡拼出名字） */
 const s1quiz=(el,next)=>{
-  let q=0;
-  const draw=()=>{const [ask,opts]=QUIZ1[q];
-    el.innerHTML=`<div class="card"><span class="tag">解謎</span><h3>蕨寶考考你 ${q+1} / ${QUIZ1.length}</h3><p style="font-family:var(--f-display);font-size:1.15rem">${ask}</p>
-    <div class="chips" id="cs">${opts.map((o,i)=>`<button class="chip" data-i="${i}">${o}</button>`).join('')}</div><p class="msg" id="m"></p><button class="btn block" id="b" hidden>${q<QUIZ1.length-1?'下一題':'下一個任務'}</button></div>`;
-    const m=el.querySelector('#m'),b=el.querySelector('#b');
-    el.querySelectorAll('#cs .chip').forEach(c=>c.onclick=()=>{if(!b.hidden)return;const [,,ans,yes,hint]=QUIZ1[q];
-      if(+c.dataset.i===ans){c.classList.add('done');m.className='msg ok';m.textContent=yes;b.hidden=false;b.focus()}
-      else{m.className='msg bad';m.textContent=hint;shake(m)}});
-    b.onclick=()=>{q++;if(q<QUIZ1.length)draw();else next()}};
-  draw();
-};
-const s1cap=(el,next)=>{
+  let q=0;const ns='http://www.w3.org/2000/svg';
+  const card=(title,body)=>`<div class="card"><span class="tag">解謎</span><h3>蕨寶考考你 ${q+1} / 3：${title}</h3>${body}<p class="msg" id="m"></p><button class="btn block" id="b" hidden>${q<2?'下一題':'下一個任務'}</button></div>`;
+  const win=t=>{const m=el.querySelector('#m'),b=el.querySelector('#b');m.className='msg ok';m.textContent=t;b.hidden=false;b.focus()};
+  const bad=t=>{const m=el.querySelector('#m');m.className='msg bad';m.textContent=t;shake(m)};
+  /* 1 拼出茄苳葉 */
+  const qLeaf=()=>{let n=1,tries=0;
+    el.innerHTML=card('拼出茄苳葉',`<p>茄苳的葉子，一組有幾片小葉子？<b>點葉柄</b>長出小葉子，<b>點小葉子</b>可以拿掉。拼好了按「就是這樣」。</p>
+    <svg viewBox="0 0 200 160" class="pic qsvg" id="lf" role="img" aria-label="茄苳的葉柄"><rect width="200" height="160" rx="12" fill="#24305e"/>
+      <g id="lfs"></g><path d="M100 152 L100 96" stroke="#7a9a42" stroke-width="8" stroke-linecap="round"/><circle id="node" cx="100" cy="112" r="26" fill="transparent" style="cursor:pointer"/></svg>
+    <div class="row"><button class="btn ghost" id="add" style="flex:1">＋ 長一片</button><button class="btn ghost" id="sub" style="flex:1">－ 拿掉一片</button></div>
+    <p class="small muted" id="cnt" style="text-align:center"></p><button class="btn block" id="ok">就是這樣！</button>`);
+    const g=el.querySelector('#lfs'),cnt=el.querySelector('#cnt');
+    const draw=()=>{const sp=n>1?Math.min(62,160/(n-1)):0;g.innerHTML=Array.from({length:n},(_,k)=>{const a=(k-(n-1)/2)*sp;
+      return `<g transform="translate(100 96) rotate(${a.toFixed(1)})" data-k="${k}" style="cursor:pointer"><path d="M0 0 q-17 -20 0 -58 q17 38 0 58z" fill="#d4ee8a" stroke="#2f6a2a" stroke-width="2.4"/><path d="M0 -4 v-46" stroke="#5a9a3a" stroke-width="1.6"/></g>`}).join('');
+      cnt.textContent=`現在有 ${n} 片小葉子`};
+    const add=()=>{if(n<6){n++;draw()}},sub=()=>{if(n>1){n--;draw()}};
+    el.querySelector('#node').onclick=add;el.querySelector('#add').onclick=add;el.querySelector('#sub').onclick=sub;
+    g.addEventListener('click',e=>{if(e.target.closest('[data-k]'))sub()});
+    el.querySelector('#ok').onclick=()=>{if(n===3){for(const s of ['#add','#sub','#ok'])el.querySelector(s).hidden=true;el.querySelector('#node').onclick=null;g.style.pointerEvents='none';
+        win('答對了！三片小葉長在同一根葉柄上，叫做「三出複葉」。');return}
+      tries++;bad((n<3?'好像少了一點。':'好像太多了。')+(tries>1?'剛剛尋寶時，右上角那組大葉子有幾片？':'再想想剛剛看到的葉子。'))};
+    draw()};
+  /* 2 樹樁的祕密：點樹皮、年輪或小樹芽，點對年輪會一圈一圈亮起來 */
+  const qRing=()=>{
+    const rings=[60,50,40,30,20,10];
+    el.innerHTML=card('樹樁的祕密',`<p>樹幾歲了？在樹樁上<b>點出看得出樹年紀的地方</b>。</p>
+    <svg viewBox="0 0 220 160" class="pic qsvg" id="rg" role="img" aria-label="鋸開的樹樁，旁邊長出一株小樹芽"><rect width="220" height="160" rx="12" fill="#24305e"/>
+      <rect y="128" width="220" height="32" fill="#3d5a3a"/>
+      <g data-r="bark" style="cursor:pointer"><path d="M30 70 V122 Q110 150 190 122 V70Z" fill="#7a4e2c"/><path d="M50 84 v34 M80 90 v38 M140 90 v38 M170 84 v34" stroke="#5a3a20" stroke-width="3"/><ellipse cx="110" cy="70" rx="80" ry="38" fill="#8a5a34"/></g>
+      <g data-r="ring" style="cursor:pointer"><ellipse cx="110" cy="70" rx="68" ry="31" fill="#e9c98f"/>${rings.map((r,i)=>`<ellipse class="ring" data-i="${i}" cx="110" cy="70" rx="${r}" ry="${(r*31/68).toFixed(1)}" fill="none" stroke="#b07a42" stroke-width="2"/>`).join('')}<circle cx="110" cy="70" r="3" fill="#b07a42"/></g>
+      <g data-r="leaf" style="cursor:pointer"><path d="M196 130 q-2 -20 4 -34" stroke="#4a7a30" stroke-width="3" fill="none"/><path d="M200 100 q-16 -6 -18 -20 q16 2 18 20z M200 104 q14 -10 14 -24 q-14 6 -14 24z" fill="#7cc456"/></g>
+      <text id="age" x="110" y="74" text-anchor="middle" font-size="18" font-weight="bold" fill="#5a3a20" font-family="Huninn,sans-serif"></text></svg>`);
+    const svg=el.querySelector('#rg');let done=false;
+    svg.addEventListener('click',e=>{if(done)return;const r=e.target.closest('[data-r]');if(!r)return;const k=r.dataset.r;
+      if(k==='bark'){bad('樹皮像外套，會保護樹，可是看不出幾歲喔。再找找樹樁上一圈一圈的地方。');return}
+      if(k==='leaf'){bad('小樹芽是剛長出來的，看不出老樹的年紀喔。');return}
+      done=true;const rs=[...svg.querySelectorAll('.ring')].reverse(),age=svg.querySelector('#age');
+      rs.forEach((c,i)=>setTimeout(()=>{c.classList.add('lit');age.textContent=i+1},250+i*350));
+      setTimeout(()=>win(`答對了！這就是「年輪」，樹每長一年就多一圈。這個樹樁有 ${rs.length} 圈，就是 ${rs.length} 歲。蕨寶的老樹已經一百多圈囉！`),250+rs.length*350)})};
+  /* 3 翻開蕨葉：先翻到背面看孢子囊，再用字卡拼出「孢子」 */
+  const frond=back=>{let s='<path d="M100 150 Q98 80 104 12" stroke="#2f7a3a" stroke-width="4" fill="none"/>';
+    for(let i=0;i<9;i++){const y=140-i*14,L=46-i*4.4,x=100+i*.4;for(const d of [-1,1]){
+      s+=`<ellipse cx="${(x+d*L/2).toFixed(1)}" cy="${y-3}" rx="${(L/2).toFixed(1)}" ry="6.5" fill="${back?'#9ccf6a':'#4fae54'}" transform="rotate(${d*-12} ${x} ${y})"/>`;
+      if(back)for(let j=1;j<=Math.max(1,Math.round(L/12));j++)s+=`<circle cx="${(x+d*j*10).toFixed(1)}" cy="${y-1}" r="2.4" fill="#8a4a22" transform="rotate(${d*-12} ${x} ${y})"/>`}}
+    return s};
+  const qFern=()=>{
+    const TILES=['種','孢','果','子','實','花'];let pick=[],tries=0,flipped=false;
+    el.innerHTML=card('翻開蕨葉',`<p>蕨類用什麼生出寶寶？先<b>點蕨葉把它翻過來</b>，看看背面有什麼。</p>
+    <div class="fern" id="fn" role="button" tabindex="0" aria-label="蕨葉，點一下翻到背面"><svg viewBox="0 0 200 160" class="pic qsvg"><rect width="200" height="160" rx="12" fill="#24305e"/><g id="fg">${frond(false)}</g><text id="ft" x="100" y="154" text-anchor="middle" font-size="11" fill="#ffe7b0" font-family="Huninn,sans-serif">正面</text></svg></div>
+    <div id="spell" hidden><p>背面的咖啡色小點點裡，裝的就是蕨類的寶寶！它們叫做什麼？<b>點字卡拼出來</b>：</p>
+      <div class="blanks"><button class="blank" data-b="0" aria-label="第一個字">　</button><button class="blank" data-b="1" aria-label="第二個字">　</button></div>
+      <div class="tiles">${TILES.map(t=>`<button class="tile2" data-t="${t}">${t}</button>`).join('')}</div></div>`);
+    const fn=el.querySelector('#fn'),sp=el.querySelector('#spell');
+    const flip=()=>{if(flipped)return;flipped=true;fn.classList.add('turn');
+      setTimeout(()=>{el.querySelector('#fg').innerHTML=frond(true);el.querySelector('#ft').textContent='背面：好多小點點！';fn.classList.remove('turn');fn.setAttribute('aria-label','蕨葉背面，有很多咖啡色小點點');sp.hidden=false},300)};
+    fn.onclick=flip;fn.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();flip()}};
+    const show=()=>el.querySelectorAll('.blank').forEach((b,i)=>b.textContent=pick[i]||'　');
+    el.querySelectorAll('.blank').forEach(b=>b.onclick=()=>{pick.splice(+b.dataset.b,1);show()});
+    el.querySelectorAll('.tile2').forEach(t=>t.onclick=()=>{if(pick.length>=2||!el.querySelector('#b').hidden)return;pick.push(t.dataset.t);show();
+      if(pick.length<2)return;const w=pick.join('');
+      if(w==='孢子'){el.querySelectorAll('.tile2,.blank').forEach(x=>x.disabled=true);win('答對了！蕨類不開花，也沒有種子。葉子背面的小點點叫孢子囊，裡面裝著孢子，孢子飄到潮濕的地方就會長成新的蕨類。');return}
+      tries++;bad(w==='種子'?'蕨類不開花，也沒有種子喔，再拼一次。':tries>1?'提示：第一個字是「孢」。':'不是這個喔，再拼一次。');setTimeout(()=>{pick=[];show()},700)})};
+  const steps=[qLeaf,qRing,qFern];
+  const go=()=>{steps[q]();el.querySelector('#b').onclick=()=>{q++;if(q<steps.length){go();window.scrollTo(0,0)}else next()}};
+  go();
+};const s1cap=(el,next)=>{
   el.innerHTML=`<div class="card"><span class="tag">體驗</span><h3>給一百年後的學弟妹</h3><p>寫一句話放進蕨寶的樹洞時光膠囊。</p>
   <textarea id="t" maxlength="80" placeholder="例如：要好好照顧這棵老樹喔！"></textarea><div class="row"><button class="btn" id="b" style="flex:1">放進樹洞</button><button class="btn ghost" id="sk">略過</button></div></div>`;
   el.querySelector('#b').onclick=()=>{const t=el.querySelector('#t').value.trim();if(t)give('capsule',t);next()};
@@ -1162,15 +1225,56 @@ const s5push=(el,next)=>{
   const finish=()=>{prog=100;upd();el.querySelector('#push').hidden=true;el.querySelector('#tl').textContent='';const st=el.querySelector('#st');st.className='msg ok';st.textContent='煤礦車推到對岸了！小勇說：謝謝大家！';const g=el.querySelector('#go');g.hidden=false;g.textContent='下一個任務';g.onclick=next};
   setup();
 };
-const QUIZ=[['坑道裡又黑又深，礦工靠什麼照亮前方？',['蠟燭','頭燈','手機'],1],['礦工頭上戴的是什麼？',['草帽','毛帽','安全帽'],2]];
+/* 解謎：幫礦工穿裝備。把東西拖到礦工身上（或點一下就穿上），頭上要戴安全帽、要有頭燈照亮坑道。戴上頭燈，坑道會亮起來 */
+const GEAR=[['蠟燭','light',0,'蠟燭的火在坑道裡很危險，碰到礦坑裡的瓦斯可能會爆炸！'],['頭燈','light',1,'戴上頭燈，兩隻手就能空出來工作了！'],['手機','light',0,'以前的礦工沒有手機，坑道裡也收不到訊號喔。'],
+  ['草帽','head',0,'草帽擋不住從坑道頂上掉下來的石頭喔。'],['毛帽','head',0,'毛帽很暖，可是擋不住掉下來的石頭喔。'],['安全帽','head',1,'硬硬的安全帽可以保護頭，不怕石頭掉下來！']];
+const GICON={'蠟燭':'<rect x="9" y="9" width="6" height="12" rx="1" fill="#f3efe2"/><path d="M12 3 q3 3 0 6 q-3 -3 0 -6z" fill="#ffb54a"/>',
+  '頭燈':'<rect x="3" y="10" width="18" height="5" rx="2" fill="#555"/><circle cx="12" cy="12.5" r="5" fill="#fff3a0" stroke="#999" stroke-width="1.5"/>',
+  '手機':'<rect x="7" y="3" width="10" height="18" rx="2" fill="#333"/><rect x="8.5" y="5" width="7" height="12" fill="#6fa8ff"/>',
+  '草帽':'<ellipse cx="12" cy="16" rx="11" ry="3.5" fill="#e8c46a"/><path d="M6 16 Q6 7 12 7 Q18 7 18 16Z" fill="#f2d27a"/><rect x="6" y="13" width="12" height="2.5" fill="#c0392b"/>',
+  '毛帽':'<path d="M5 17 Q5 6 12 6 Q19 6 19 17Z" fill="#c64a6a"/><rect x="4" y="15" width="16" height="4" rx="2" fill="#f3d0da"/><circle cx="12" cy="5" r="2.5" fill="#f3d0da"/>',
+  '安全帽':'<path d="M4 16 Q4 5 12 5 Q20 5 20 16Z" fill="#f2c230"/><rect x="2" y="15" width="20" height="3" rx="1.5" fill="#d9a520"/><path d="M12 5 v10" stroke="#d9a520" stroke-width="2"/>'};
 const s5quiz=(el,next)=>{
-  let q=0;
-  const draw=()=>{const [t,o,a]=QUIZ[q];el.innerHTML=`<div class="card"><span class="tag">解謎 ${q+1} / 2</span><h3>礦工的裝備</h3><p>${t}</p>
-    <div class="chips">${o.map((x,i)=>`<button class="chip" data-i="${i}">${x}</button>`).join('')}</div><p class="msg" id="m"></p></div>`;
-    el.querySelectorAll('.chip').forEach(c=>c.onclick=()=>{const m=el.querySelector('#m');if(+c.dataset.i===a){c.classList.add('done');m.className='msg ok';m.textContent='答對了！';setTimeout(()=>{q++;q<2?draw():next()},700)}else{m.className='msg bad';m.textContent='再想想，坑道裡很危險喔。';shake(c)}})};
-  draw();
-};
-const s5egg=(el,next)=>{
+  const on={head:false,light:false};
+  el.innerHTML=`<div class="card"><span class="tag">解謎</span><h3>幫礦工穿裝備</h3>
+  <p>坑道裡又黑又深，石頭還可能從頭頂掉下來。幫礦工選對裝備：<b>把東西拖到礦工身上</b>，或點一下就幫他穿上。</p>
+  <svg viewBox="0 0 240 170" class="pic qsvg" id="mn" role="img" aria-label="黑黑的坑道裡站著一位礦工">
+    <defs><radialGradient id="beam" cx="0" cy=".5" r="1"><stop offset="0" stop-color="#fff6b0" stop-opacity=".9"/><stop offset="1" stop-color="#fff6b0" stop-opacity="0"/></radialGradient></defs>
+    <rect width="240" height="170" rx="12" fill="#3a2a1c"/><path d="M20 170 V60 Q120 -10 220 60 V170Z" fill="#5a4030"/>
+    <path d="M40 170 V70 M200 170 V70 M34 74 Q120 20 206 74" stroke="#8a5a30" stroke-width="7" fill="none"/>
+    ${[[44,104],[56,132],[186,100],[200,128],[172,146]].map(([x,y])=>`<path d="M${x} ${y} l10 -6 8 7 -9 6z" fill="#1d1612"/>`).join('')}
+    <rect y="150" width="240" height="20" fill="#2a1e14"/>
+    <g id="mnr"><path d="M96 150 V112 Q96 100 120 100 Q144 100 144 112 V150Z" fill="#3f5f8f"/><rect x="104" y="112" width="32" height="18" rx="3" fill="#5a7ab0"/>
+      <path d="M96 114 L82 136 M144 114 L156 132" stroke="#3f5f8f" stroke-width="10" stroke-linecap="round"/><circle cx="81" cy="138" r="6" fill="#f1c9a5"/><circle cx="157" cy="134" r="6" fill="#f1c9a5"/>
+      <circle cx="120" cy="80" r="22" fill="#f1c9a5"/><circle cx="112" cy="80" r="2.4" fill="#3a2414"/><circle cx="128" cy="80" r="2.4" fill="#3a2414"/><path d="M113 89 q7 6 14 0" stroke="#3a2414" stroke-width="2" fill="none" stroke-linecap="round"/>
+      <ellipse cx="106" cy="86" rx="4" ry="2.4" fill="#ff8a9a" opacity=".5"/><ellipse cx="134" cy="86" rx="4" ry="2.4" fill="#ff8a9a" opacity=".5"/></g>
+    <rect id="dark" width="240" height="170" rx="12" fill="#05040a" opacity=".72" style="transition:opacity .8s"/>
+    <path id="beamp" d="M128 62 L240 20 L240 110Z" fill="url(#beam)" opacity="0" style="transition:opacity .8s"/>
+    <g id="slothead"><path d="M96 70 Q96 50 120 50 Q144 50 144 70Z" fill="none" stroke="#ffd27a" stroke-width="2" stroke-dasharray="5 4"/><text x="90" y="56" text-anchor="end" font-size="11" fill="#ffd27a">帽子？</text></g>
+    <g id="gearhead" hidden><path d="M94 72 Q94 46 120 46 Q146 46 146 72Z" fill="#f2c230"/><rect x="90" y="69" width="60" height="6" rx="3" fill="#d9a520"/><path d="M120 46 v24" stroke="#d9a520" stroke-width="3"/></g>
+    <g id="slotlight"><circle cx="128" cy="62" r="9" fill="none" stroke="#ffd27a" stroke-width="2" stroke-dasharray="4 3"/><text x="160" y="46" font-size="11" fill="#ffd27a">燈？</text></g>
+    <g id="gearlight" hidden><circle cx="128" cy="62" r="7" fill="#fff3a0" stroke="#888" stroke-width="2"/></g>
+  </svg>
+  <div class="chips" id="gs">${GEAR.map((g,i)=>`<button class="chip gear" data-i="${i}"><svg viewBox="0 0 24 24" aria-hidden="true">${GICON[g[0]]}</svg>${g[0]}</button>`).join('')}</div>
+  <p class="msg" id="m"></p><button class="btn block" id="b" hidden>下一個任務</button></div>`;
+  const svg=el.querySelector('#mn'),m=el.querySelector('#m');
+  const wear=i=>{const [n,slot,ok,why]=GEAR[i],c=el.querySelector(`.gear[data-i="${i}"]`);
+    if(!ok){m.className='msg bad';m.textContent=n+'？'+why;shake(c);return}
+    if(on[slot])return;on[slot]=true;c.classList.add('done');c.disabled=true;
+    el.querySelector('#slot'+slot).setAttribute('hidden','');el.querySelector('#gear'+slot).removeAttribute('hidden');
+    if(slot==='light'){el.querySelector('#dark').setAttribute('opacity','.12');el.querySelector('#beamp').setAttribute('opacity','1')}
+    m.className='msg ok';
+    if(on.head&&on.light){m.textContent=why+' 裝備齊全，可以安全進坑道了！';el.querySelectorAll('.gear').forEach(x=>x.disabled=true);const b=el.querySelector('#b');b.hidden=false;b.onclick=next;b.focus()}
+    else m.textContent=why+(on.head?'還差一樣：坑道好黑，要用什麼照亮？':'還差一樣：頭上要戴什麼保護？')};
+  /* 拖：手指按住裝備移到礦工身上放開；只點一下就直接穿 */
+  el.querySelectorAll('.gear').forEach(c=>{let d=null;
+    c.addEventListener('pointerdown',e=>{if(c.disabled)return;d={x:e.clientX,y:e.clientY,moved:false};try{c.setPointerCapture(e.pointerId)}catch(_){}});
+    c.addEventListener('pointermove',e=>{if(!d)return;const dx=e.clientX-d.x,dy=e.clientY-d.y;if(!d.moved&&Math.hypot(dx,dy)<8)return;d.moved=true;c.classList.add('drag');c.style.transform=`translate(${dx}px,${dy}px)`});
+    const end=e=>{if(!d)return;const mv=d.moved;d=null;c.classList.remove('drag');c.style.transform='';
+      if(mv){const r=svg.getBoundingClientRect();if(e.clientX>=r.left&&e.clientX<=r.right&&e.clientY>=r.top&&e.clientY<=r.bottom)wear(+c.dataset.i);c.dataset.skip='1'}};
+    c.addEventListener('pointerup',end);c.addEventListener('pointercancel',()=>{d=null;c.classList.remove('drag');c.style.transform=''});
+    c.onclick=()=>{if(c.dataset.skip){delete c.dataset.skip;return}wear(+c.dataset.i)}});
+};const s5egg=(el,next)=>{
   if(S.steps>0){give('hat');el.innerHTML=`<div class="card"><span class="tag">彩蛋</span>${say('s5',`你們剛剛過橋走了 ${S.steps} 步？${S.steady!=null?(S.steady>=70?`穩定度 ${S.steady}，走得好穩，跟礦工一樣！`:`穩定度 ${S.steady}，橋有點晃喔，礦工走坑道可要穩穩的。`):''}我推煤車要走好幾倍那麼遠呢！送你們一張礦工帽貼圖。`,'surprised')}<button class="btn block" id="b">收下</button></div>`}
   else{el.innerHTML=`<div class="card"><span class="tag">彩蛋</span>${say('s5','偷偷告訴你：去吊橋起點找小澄，數一數過橋的步數，再回來找我會有驚喜喔。','thinking')}<button class="btn block" id="b">好</button></div>`}
   el.querySelector('#b').onclick=next;
