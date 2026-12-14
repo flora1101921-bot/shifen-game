@@ -850,7 +850,9 @@ const HUNT=[['粗粗的樹皮紋路','摸摸看！我的樹皮一片一片的，
   ['樹下的蕨類','那是我的好朋友！潮濕的山裡，蕨類長得特別好。',96,214,'左下角的地上綠綠的'],
   ['樹蔭下涼涼的風','夏天下課，學生最喜歡躲到我下面乘涼。',272,170,'右邊的樹蔭底下']];
 function huntArt(){
-  const leaf=(x,y,r)=>`<g transform="translate(${x} ${y}) rotate(${r})"><path d="M0 0 q-9 -10 0 -22 q9 12 0 22z" fill="#7cc456"/><path d="M0 0 q-16 -2 -20 -16 q14 -2 20 16z" fill="#5fae4c"/><path d="M0 0 q16 -2 20 -16 q-14 -2 -20 16z" fill="#5fae4c"/><path d="M0 0 v6" stroke="#4a7a30" stroke-width="2"/></g>`;
+  /* 三出複葉：三片小葉都用淺黃綠色加深色外框和葉脈，跟後面的樹冠分得開，數得出三片 */
+  const leaf=(x,y,r,s)=>{const one=a=>`<g transform="rotate(${a})"><path d="M0 -1 q-8 -9 0 -22 q8 13 0 22z" fill="#d4ee8a" stroke="#2f6a2a" stroke-width="1.3" stroke-linejoin="round"/><path d="M0 -3 v-16" stroke="#5a9a3a" stroke-width="1"/></g>`;
+    return `<g transform="translate(${x} ${y}) rotate(${r}) scale(${s||1})">${one(-58)}${one(58)}${one(0)}<path d="M0 0 v7" stroke="#2f6a2a" stroke-width="2" stroke-linecap="round"/></g>`};
   return `<defs><linearGradient id="hsky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#9fd3f0"/><stop offset="1" stop-color="#e9f6ff"/></linearGradient></defs>
   <rect width="320" height="240" fill="url(#hsky)"/><rect x="0" y="150" width="320" height="22" fill="#d9c49a"/><text x="40" y="166" font-size="10" fill="#8a6a3a" font-family="sans-serif">十分國小</text>
   <rect y="186" width="320" height="54" fill="#7cbf5a"/>
@@ -859,7 +861,7 @@ function huntArt(){
   <path d="M152 190 q4 -18 0 -34 M164 186 q-3 -20 2 -40 M158 150 q4 -14 0 -30 M168 128 q-3 -12 1 -26 M154 120 q3 -10 0 -22" stroke="#5a3a20" stroke-width="2.2" fill="none" stroke-linecap="round"/>
   <path d="M150 96 L80 80" stroke="#7a4e2c" stroke-width="6" stroke-linecap="round"/><path d="M172 92 L236 70" stroke="#7a4e2c" stroke-width="6" stroke-linecap="round"/>
   ${[[160,40,72,34,'#4f9a44'],[96,58,44,26,'#5fae4c'],[226,52,52,28,'#5fae4c'],[130,30,40,22,'#7cc456'],[196,26,40,22,'#7cc456']].map(([x,y,rx,ry,c])=>`<ellipse cx="${x}" cy="${y}" rx="${rx}" ry="${ry}" fill="${c}"/>`).join('')}
-  ${leaf(252,64,8)}${leaf(110,50,-20)}${leaf(190,36,14)}
+  ${leaf(252,64,8,1.25)}${leaf(110,50,-20,.85)}${leaf(190,36,14,.85)}
   <g transform="translate(74 76)"><ellipse cx="0" cy="0" rx="9" ry="7" fill="#c9653a"/><circle cx="7" cy="-5" r="5" fill="#c9653a"/><circle cx="8.5" cy="-6" r="1.2" fill="#222"/><path d="M12 -5 l5 1.5 -5 1.5z" fill="#f2b844"/><path d="M-8 -2 l-8 -4 2 6z" fill="#8a3e22"/><path d="M-2 7 v4 M2 7 v4" stroke="#6b4a2a" stroke-width="1.2"/></g>
   <path d="M150 196 q-16 6 -34 14 M172 196 q16 4 30 12 q6 2 12 -2 M160 200 q4 8 -2 16" stroke="#7a4e2c" stroke-width="6" fill="none" stroke-linecap="round"/>
   ${[[-30,1],[-10,1.1],[12,.95],[34,.85]].map(([r,s])=>`<g transform="translate(96 222) rotate(${r}) scale(${s})"><path d="M0 0 Q-2 -14 4 -26" stroke="#2f7a3a" stroke-width="2" fill="none"/>${[4,9,14,19].map(y=>`<path d="M${y/6} -${y} l-7 -3 M${y/6+1} -${y} l6 -4" stroke="#3f9a48" stroke-width="2.4" stroke-linecap="round"/>`).join('')}</g>`).join('')}
