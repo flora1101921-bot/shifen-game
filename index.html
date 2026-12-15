@@ -383,7 +383,7 @@ if(langStored()&&langStored()!==LANG){try{localStorage.setItem(LANGKEY,LANG)}cat
 /* ---------- 留言板 ----------
    GB_URL 填上 Google 試算表的 Apps Script 網址，留言就會大家共用（中英文版一起）。
    沒填或連不上時，留言只存在這支手機。 */
-const GB_URL='';
+const GB_URL='https://script.google.com/macros/s/AKfycbwfa5tW7ejN45cwACTyYMsU-QSLNjgSflkOHBQ-HhR4XRQh-5XBZIk5FxlK55nZ2QoJ/exec';
 const GBKEY='sfq-gb';
 const gbLocal=()=>{try{const a=JSON.parse(localStorage.getItem(GBKEY)||'[]');return Array.isArray(a)?a:[]}catch(e){return []}};
 async function gbLoad(){
@@ -1431,7 +1431,7 @@ function vPhoto(){
    b.onclick=async()=>{const v=t.value.trim();if(!v){m.className='msg bad';m.textContent='先寫一句話再送出喔。';shake(m);return}
      b.disabled=true;const ok=await gbSend(document.getElementById('gban').checked?'':S.team,v);if(!b.isConnected)return;
      m.className='msg '+(ok?'ok':'bad');m.textContent=ok?'留言送出了，謝謝你們！':'留言沒有送出去，等一下再試一次。';
-     if(ok){t.value='';S.gb=(S.gb||0)+1;save()}b.disabled=false;setTimeout(()=>gbFill(l,empty),ok&&GB_URL?1500:0)}}
+     if(ok){t.value='';S.gb=(S.gb||0)+1;save()}b.disabled=false;gbFill(l,empty)}}
   photoBooth(`${d.getFullYear()} 年 ${d.getMonth()+1} 月 ${d.getDate()} 日`);
 }
 /* 紀念照：能開鏡頭就即時把畫面畫進相框、倒數拍照；不能開（例如 claude.ai 的框架）就用檔案輸入叫出手機相機 */
