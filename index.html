@@ -300,12 +300,23 @@ body.inworld{overflow:hidden}
 .fern{cursor:pointer;transition:transform .3s;border-radius:12px}.fern.turn{transform:scaleX(0)}
 .fern:focus-visible{outline:3px solid var(--glow);outline-offset:2px}
 .blanks{display:flex;justify-content:center;gap:10px;margin:6px 0}
-.blank{width:58px;height:58px;border-radius:12px;border:2px dashed var(--glow);background:var(--sky);color:var(--ink);font:400 1.8rem/1 var(--f-display);cursor:pointer}
+.blank{min-width:58px;padding:0 6px;height:58px;border-radius:12px;border:2px dashed var(--glow);background:var(--sky);color:var(--ink);font:400 1.8rem/1 var(--f-display);cursor:pointer}
 .tiles{display:flex;flex-wrap:wrap;justify-content:center;gap:8px}
-.tile2{width:52px;height:52px;border-radius:12px;border:0;background:#f3e2b8;color:#3a2414;font:400 1.6rem/1 var(--f-display);cursor:pointer;box-shadow:0 3px 0 #b8935a}
+.tile2{min-width:52px;padding:0 8px;height:52px;border-radius:12px;border:0;background:#f3e2b8;color:#3a2414;font:400 1.6rem/1 var(--f-display);cursor:pointer;box-shadow:0 3px 0 #b8935a}
 .tile2:active{transform:translateY(2px);box-shadow:0 1px 0 #b8935a}
 .tile2:disabled,.blank:disabled{opacity:.6;cursor:default}
 .gear{display:inline-flex;align-items:center;gap:4px;touch-action:none;position:relative}.gear svg{width:24px;height:24px}.gear.drag{z-index:5;box-shadow:0 6px 14px #0008;transition:none}.gear:disabled{cursor:default}
+/* 選語言 */
+.langh{text-align:center;display:flex;flex-direction:column;gap:2px}.langh small,.langcard h2 small{display:block;font-size:.5em;color:var(--muted)}
+.langcard h2{text-align:center}.langcard h2 small{font-size:.65em}
+.langart{position:relative;height:220px;display:flex;justify-content:center;align-items:flex-end}
+.langart img{height:200px;filter:drop-shadow(0 0 24px #ffb54a99)}.langart .lme{position:absolute;right:12%;bottom:0;height:150px;filter:none}
+/* 留言板 */
+.gblist{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px}
+.gblist li{background:var(--sky);border:1px solid var(--line);border-radius:12px;padding:8px 12px}
+.gblist b{font-family:var(--f-display);font-weight:400;color:var(--glow)}.gblist .gbd{float:right;font-size:.78rem;color:var(--muted)}
+.gblist p{margin:2px 0 0;overflow-wrap:anywhere}
+.gb #gbl,.gbscroll{max-height:300px;overflow:auto}.gbh{margin-top:6px}.gbnote{margin-top:6px}
 /* RPG 對話框：畫面下方的對話框，角色全身圖站在框上（小望在右，其他角色在左） */
 .rpg{position:fixed;inset:0;z-index:60;display:flex;align-items:flex-end;justify-content:center;padding:0 12px calc(env(safe-area-inset-bottom,0px) + 14px);box-sizing:border-box;background:linear-gradient(transparent 40%,rgba(8,10,32,.7));cursor:pointer;animation:rpgfade .25s;-webkit-tap-highlight-color:transparent}
 .rpgwrap{position:relative;width:100%;max-width:540px}
@@ -357,6 +368,40 @@ body.inworld{overflow:hidden}
 
 <script>
 (function(){
+/* ---------- 語言 ----------
+   這個檔案是中文版；英文版 en.html 由建置時把文字換成英文產生，LANG 會變成 'en'。
+   第一次打開先選語言，選了就記在這支手機；選另一種語言會換到另一個檔案（進度共用）。 */
+const LANG='zh';
+const LANGKEY='sfq-lang';
+const LANGFILE={zh:'index.html',en:'en.html'};
+function langStored(){try{return localStorage.getItem(LANGKEY)}catch(e){return null}}
+function useLang(l){try{localStorage.setItem(LANGKEY,l)}catch(e){}if(l===LANG)return false;location.href=LANGFILE[l]+location.search;return true}
+const LANGBTN=LANG==='zh'?'English':'中文'; /* i18n-keep */
+if(langStored()&&langStored()!==LANG){try{localStorage.setItem(LANGKEY,LANG)}catch(e){}}
+
+/* ---------- 留言板 ----------
+   GB_URL 填上 Google 試算表的 Apps Script 網址，留言就會大家共用（中英文版一起）。
+   沒填或連不上時，留言只存在這支手機。 */
+const GB_URL='';
+const GBKEY='sfq-gb';
+const gbLocal=()=>{try{const a=JSON.parse(localStorage.getItem(GBKEY)||'[]');return Array.isArray(a)?a:[]}catch(e){return []}};
+async function gbLoad(){
+  const mine=gbLocal().slice().reverse();
+  if(!GB_URL)return {list:mine,shared:false};
+  try{const ac=new AbortController(),t=setTimeout(()=>ac.abort(),8000);const r=await fetch(GB_URL+(GB_URL.includes('?')?'&':'?')+'t='+Date.now(),{signal:ac.signal});clearTimeout(t);
+    const j=await r.json();const list=(j&&Array.isArray(j.list)?j.list:[]).filter(x=>x&&x.msg);
+    const seen=new Set(list.map(x=>x.name+'|'+x.msg));return {list:[...mine.filter(x=>Date.now()-x.t<10*60e3&&!seen.has(x.name+'|'+x.msg)),...list],shared:true}}
+  catch(e){return {list:mine,shared:false,err:true}}}
+async function gbSend(name,msg){
+  const item={t:Date.now(),name:String(name).slice(0,12),msg:String(msg).slice(0,60),lang:LANG};
+  const a=gbLocal();a.push(item);try{localStorage.setItem(GBKEY,JSON.stringify(a.slice(-30)))}catch(e){}
+  if(GB_URL){try{await fetch(GB_URL,{method:'POST',mode:'no-cors',body:JSON.stringify(item)})}catch(e){return false}}
+  return true}
+function gbDate(t){const d=new Date(+t);return isNaN(d)?'':`${d.getFullYear()}/${d.getMonth()+1}/${d.getDate()}`}
+function gbHTML(list,empty){return list.length?`<ul class="gblist">${list.slice(0,30).map(x=>`<li><b>${esc(x.name||'隊伍')}</b><span class="gbd">${gbDate(x.t)}</span><p>${esc(x.msg)}</p></li>`).join('')}</ul>`:`<p class="small muted">${empty}</p>`}
+/* 把留言清單放進某個框框；note 會說明是不是大家共用的 */
+async function gbFill(box,empty){if(!box)return;box.innerHTML='<p class="small muted">留言載入中…</p>';const r=await gbLoad();if(!box.isConnected)return;
+  box.innerHTML=gbHTML(r.list,empty)+(r.shared?'':`<p class="small muted gbnote">${r.err?'留言板暫時連不上，先顯示這支手機上的留言。':'目前是試玩版：留言只存在這支手機上。'}</p>`)}
 const CH={
   liang:{n:'天燈小望',g:'望',c:'var(--c-liang)'},
   s1:{n:'茄苳蕨寶',g:'蕨',c:'var(--c-jue)',place:'十分國小 · 校門口老樹',title:'百年樹語',light:'百年之光',
@@ -429,7 +474,7 @@ let S=fresh();
 function fresh(){return{team:'',tc:TEAMC[0],intro:false,lights:{},items:{},lantern:null,released:false,steps:0,steady:null,wish:'',finished:false}}
 try{const r=localStorage.getItem('sfq-v1');if(r)S=Object.assign(fresh(),JSON.parse(r))}catch(e){}
 function save(){try{localStorage.setItem('sfq-v1',JSON.stringify(S))}catch(e){}}
-let view=S.team?(S.intro||Object.keys(S.lights).length?'lobby':'intro'):'login', cur=null, stepIdx=0, bagTab='codex', resetArm=false, onLeave=null;
+let view=!langStored()?'lang':S.team?(S.intro||Object.keys(S.lights).length?'lobby':'intro'):'login', cur=null, stepIdx=0, bagTab='codex', resetArm=false, onLeave=null;
 const app=document.getElementById('app'), layer=document.getElementById('layer');
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const nLights=()=>IDS.filter(i=>S.lights[i]).length;
@@ -442,10 +487,22 @@ function shake(el){el.classList.remove('shake');void el.offsetWidth;el.classList
 function bagBtn(){return `<button class="btn bagbtn" id="bagbtn">背包<span>${nLights()}</span></button>`}
 function bindBag(){const b=document.getElementById('bagbtn');if(b)b.onclick=()=>go('bag')}
 
+/* ---------- 選語言（第一次打開時）：兩種語言並排，不翻譯 ---------- */
+/* i18n-keep-start */
+const LANGPAGE=`<h1 class="langh">十分・願起<small>Shifen: Rising Wishes</small></h1>
+  <div class="langart"><img src="chars/lantern.webp" alt=""><img class="lme" src="chars/liang_full.webp" alt=""></div>
+  <div class="card langcard"><h2>請選擇語言<small>Choose your language</small></h2>
+  <button class="btn block" data-l="zh">中文</button><button class="btn block" data-l="en">English</button></div>`;
+/* i18n-keep-end */
+function vLang(){
+  app.innerHTML=LANGPAGE;
+  app.querySelectorAll('[data-l]').forEach(b=>b.onclick=()=>{if(!useLang(b.dataset.l))go(S.team?(S.intro||Object.keys(S.lights).length?'lobby':'intro'):'login')});
+}
+
 /* ---------- 登入 ---------- */
 function vLogin(){
   app.innerHTML=`
-  <div class="tag">十分國小校門口 · QR Code 看板</div>
+  <div class="top"><div class="tag">十分國小校門口 · QR Code 看板</div><button class="linkbtn" id="langsw">${LANGBTN}</button></div>
   <h1>十分・願起</h1>
   <div class="hero" style="--c:var(--c-liang)">${photo('liang')}<div><div class="tag">主角・帶隊員</div><h2>天燈小望</h2><p class="small muted">拿著望遠鏡，幫大家找到十分的每一道光。</p></div></div>
   <div class="cast">${IDS.map(id=>`<img src="${PIC(id)}" alt="${CH[id].n}" style="--c:${CH[id].c}">`).join('')}<img src="${PIC('liang')}" alt="天燈小望" style="--c:var(--c-liang)"></div>
@@ -458,7 +515,10 @@ function vLogin(){
     <p class="msg bad" id="m"></p>
     <button class="btn block" id="go">建立隊伍</button>
   </div>
+  <div class="card gb"><h3>留言板</h3><p class="small muted">之前來玩的隊伍留下的話：</p><div id="gbl"></div></div>
   <p class="small muted">原型說明：實際活動中，掃描校門口看板就會打開這個畫面。進度只存在這支手機的瀏覽器裡。</p>`;
+  document.getElementById('langsw').onclick=()=>useLang(LANG==='zh'?'en':'zh');
+  gbFill(document.getElementById('gbl'),'還沒有留言，闖關成功後，你們可以當第一個留言的隊伍！');
   app.querySelectorAll('#tcs button').forEach(b=>b.onclick=()=>{S.tc=b.dataset.c;app.querySelectorAll('#tcs button').forEach(x=>x.classList.toggle('on',x===b))});
   document.getElementById('go').onclick=()=>{const t=document.getElementById('team').value.trim();if(!t){const m=document.getElementById('m');m.textContent='請先輸入隊伍名稱。';shake(m);return}S.team=t;save();go('intro')};
 }
@@ -581,7 +641,7 @@ function vLobby(){
     <div class="top"><h3 style="margin:0">直接選站</h3><button class="btn ghost" id="close">關閉</button></div>
     <div class="stlist">${IDS.map(id=>{const c=CH[id];return `<button class="st" data-st="${id}" style="--c:${c.c}"><img class="thumb" src="${PIC(id)}" alt=""><div><b>${c.n}：${c.title}</b><span>${c.place}</span></div><em class="${S.lights[id]?'got':''}" style="--c:${LC(id)}">${S.lights[id]?c.light:'未收集'}</em></button>`}).join('')}</div>
     <button class="btn block" id="end" ${n?'':'disabled'}>點亮天燈（結算）</button>
-    <div class="foot" style="gap:18px"><button class="linkbtn" id="story">看開場故事</button><button class="linkbtn" id="reset">${resetArm?'再按一次確定清除所有進度':'重新開始（測試用）'}</button></div>
+    <div class="foot" style="gap:18px;flex-wrap:wrap"><button class="linkbtn" id="story">看開場故事</button><button class="linkbtn" id="gbopen">留言板</button><button class="linkbtn" id="langsw">${LANGBTN}</button><button class="linkbtn" id="reset">${resetArm?'再按一次確定清除所有進度':'重新開始（測試用）'}</button></div>
   </div></div>
   ${bagBtn()}`;
   document.body.classList.add('inworld');
@@ -595,6 +655,8 @@ function vLobby(){
   walker();
   document.getElementById('end').onclick=()=>{sheetOpen=false;go('ending')};
   document.getElementById('story').onclick=()=>{sheetOpen=false;go('intro')};
+  document.getElementById('langsw').onclick=()=>useLang(LANG==='zh'?'en':'zh');
+  document.getElementById('gbopen').onclick=()=>{sheetOpen=false;sheet.hidden=true;modal(`<h2>留言板</h2><div id="gbm" class="gbscroll"></div><button class="btn block" id="ok">關閉</button>`);gbFill(document.getElementById('gbm'),'還沒有留言。闖關成功、拍完紀念照後就可以留言喔！')};
   document.getElementById('reset').onclick=()=>{if(!resetArm){resetArm=true;render();return}resetArm=false;sheetOpen=false;S=fresh();save();storyI=0;go('login')};
   bindBag();
 }
@@ -1356,8 +1418,18 @@ function vPhoto(){
     <div class="pick2" id="lv" hidden><button class="btn" id="snap">拍照</button><button class="btn ghost" id="flip">換鏡頭</button><button class="btn ghost" id="lx">關閉鏡頭</button></div>
     <div class="pick2" id="files"><label class="btn" id="camL"><span id="pt">拍照</span><input type="file" id="cam" accept="image/*" capture="user"></label><label class="btn ghost">選照片<input type="file" id="alb" accept="image/*"></label></div>
     <button class="btn block" id="psave" hidden>儲存紀念照</button><p class="msg" id="pm" role="status"></p>
-    <p class="small muted">照片只在你的裝置上合成，不會上傳。</p></div>`;
+    <p class="small muted">照片只在你的裝置上合成，不會上傳。</p></div>
+  <div class="card gb" id="gbw"><h3>留言板</h3><p class="small muted">留一句話給之後來十分玩的人吧！留言會和隊名一起出現在遊戲開頭。</p>
+    <textarea id="gbt" maxlength="60" placeholder="例如：天燈好漂亮，記得帶走垃圾喔！"></textarea>
+    <button class="btn block" id="gbs">送出留言</button><p class="msg" id="gbm" role="status"></p>
+    <h3 class="gbh">大家的留言</h3><div id="gbl"></div></div>`;
   document.getElementById('back').onclick=()=>go('ending');
+  {const t=document.getElementById('gbt'),b=document.getElementById('gbs'),m=document.getElementById('gbm'),l=document.getElementById('gbl'),empty='還沒有留言，你們是第一個！';
+   gbFill(l,empty);
+   b.onclick=async()=>{const v=t.value.trim();if(!v){m.className='msg bad';m.textContent='先寫一句話再送出喔。';shake(m);return}
+     b.disabled=true;const ok=await gbSend(S.team,v);if(!b.isConnected)return;
+     m.className='msg '+(ok?'ok':'bad');m.textContent=ok?'留言送出了，謝謝你們！':'留言沒有送出去，等一下再試一次。';
+     if(ok){t.value='';S.gb=(S.gb||0)+1;save()}b.disabled=false;setTimeout(()=>gbFill(l,empty),ok&&GB_URL?1500:0)}}
   photoBooth(`${d.getFullYear()} 年 ${d.getMonth()+1} 月 ${d.getDate()} 日`);
 }
 /* 紀念照：能開鏡頭就即時把畫面畫進相框、倒數拍照；不能開（例如 claude.ai 的框架）就用檔案輸入叫出手機相機 */
@@ -1435,7 +1507,8 @@ function photoBooth(ds){
     [-1,1].forEach(s=>{x.save();x.translate(CX,yc);x.rotate(s*(A-.012));x.translate(0,-R);x.fillStyle='#8f1f1c';x.beginPath();x.moveTo(-s*34,-38);x.lineTo(s*92,-34);x.lineTo(s*58,26);x.lineTo(s*92,86);x.lineTo(-s*34,86);x.closePath();x.fill();x.restore()});
     const arc=(r,w,c)=>{x.lineWidth=w;x.strokeStyle=c;x.beginPath();x.arc(CX,yc,r,ang(-A),ang(A));x.stroke()};
     x.save();x.shadowColor='#0008';x.shadowBlur=22;x.shadowOffsetY=8;arc(R,138,lg(200,0,880,0,['#c42d25','#ee5038','#c42d25']));x.restore();arc(R+56,5,'#ffd97a');arc(R-56,5,'#ffd97a');
-    [...'闖關成功！'].forEach((c,i)=>{x.save();x.translate(CX,yc);x.rotate((i-2)*.1+(i===4?-.006:0));x.translate(0,-R);x.font=`700 106px ${FONT}`;x.textAlign='center';x.textBaseline='middle';x.lineJoin='round';x.lineWidth=16;x.strokeStyle='#7a1714';x.strokeText(c,0,4);x.fillStyle=lg(0,-50,0,50,['#fffbe0','#ffd25e']);x.fillText(c,0,4);x.restore()});
+    const BAN=[...'闖關成功！'],bn=BAN.length,bs=bn<=5?.1:Math.min(.1,.5/(bn-1)),bf=bn<=5?106:Math.round(Math.min(96,bs*R*1.25));
+    BAN.forEach((c,i)=>{x.save();x.translate(CX,yc);x.rotate((i-(bn-1)/2)*bs+(c==='！'?-.006:0));x.translate(0,-R);x.font=`700 ${bf}px ${FONT}`;x.textAlign='center';x.textBaseline='middle';x.lineJoin='round';x.lineWidth=16;x.strokeStyle='#7a1714';x.strokeText(c,0,4);x.fillStyle=lg(0,-50,0,50,['#fffbe0','#ffd25e']);x.fillText(c,0,4);x.restore()});
     x=main};
   const draw=()=>{x.fillStyle='#1b2258';x.fillRect(0,0,W,H);
     if(stream&&video&&video.videoWidth){const vw=video.videoWidth,vh=video.videoHeight,s=Math.max(V.w/vw,V.h/vh),w=vw*s,h=vh*s;x.save();if(mirror){x.translate(W,0);x.scale(-1,1)}x.drawImage(video,CX-w/2,CY-h/2,w,h);x.restore()}
@@ -1492,7 +1565,7 @@ function photoBooth(ds){
 function render(){
   layer.innerHTML='';
   if(view==='photo'&&!(nLights()===5&&S.finished))view='ending';
-  ({login:vLogin,intro:vIntro,lobby:vLobby,station:vStation,bag:vBag,ending:vEnding,photo:vPhoto}[view]||vLobby)();
+  ({lang:vLang,login:vLogin,intro:vIntro,lobby:vLobby,station:vStation,bag:vBag,ending:vEnding,photo:vPhoto}[view]||vLobby)();
 }
 const PUZZLE='chars/s3_puzzle.webp?v=3';
 render();

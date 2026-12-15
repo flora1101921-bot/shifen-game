@@ -1,0 +1,1579 @@
+<!doctype html><html lang="en"><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body><title>Shifen: Rising Wishes (Game Prototype)</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Huninn&family=Noto+Sans+TC:wght@400;500;700&display=swap">
+<style>
+/* Layout: 單欄手機遊戲畫面（最寬 480px）。底色是十分的黃昏：上方紫粉色晚霞、下方暖橘天燈光，刻意單一主題。 */
+:root{
+  color-scheme:dark;
+  --sky:#2b3374; --sky2:#6a4f9e; --card:#38418a; --card2:#444e9b; --ink:#fbf7ef; --muted:#d0d3f0; --line:#6670b8;
+  --glow:#ffb54a; --ok:#6fd38a; --bad:#ff8a7a;
+  --c-liang:#ff7a5c; --c-jue:#6fc07f; --c-wang:#f2b844; --c-blue:#76a6ff; --c-cheng:#4fd0d6; --c-yong:#c9a27e;
+  --f-display:"Huninn","jf open 粉圓","Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif;
+  --f-body:"Noto Sans TC","PingFang TC","Microsoft JhengHei",system-ui,sans-serif;
+}
+html,body{min-height:100%}
+body{background:radial-gradient(90% 40% at 50% 100%,#e0735a66,transparent 70%) fixed,linear-gradient(180deg,var(--sky2) 0%,#43448a 35%,var(--sky) 75%) fixed,var(--sky);color:var(--ink);font-family:var(--f-body);font-size:16px;line-height:1.7}
+#app{max-width:480px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:20px 110px;display:flex;flex-direction:column;gap:18px}
+h1,h2,h3{font-family:var(--f-display);font-weight:400;margin:0;line-height:1.3;text-wrap:balance}
+h1{font-size:2.3rem} h2{font-size:1.5rem} h3{font-size:1.15rem}
+p{margin:0}
+.muted{color:var(--muted)} .small{font-size:.88rem}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px;display:flex;flex-direction:column;gap:12px}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.btn{font:inherit;font-family:var(--f-display);font-size:1.05rem;border:0;border-radius:14px;padding:12px 18px;background:var(--glow);color:#2a1a05;cursor:pointer;min-height:48px}
+.btn:disabled{opacity:.4;cursor:default}
+.btn.ghost{background:transparent;color:var(--ink);border:1px solid var(--line)}
+.btn.block{width:100%}
+.btn:focus-visible,.chip:focus-visible,.node:focus-visible,input:focus-visible,textarea:focus-visible,.slot:focus-visible,.tile:focus-visible{outline:3px solid var(--glow);outline-offset:2px}
+input[type=text],input[type=number],textarea{font:inherit;width:100%;box-sizing:border-box;background:var(--sky);color:var(--ink);border:1px solid var(--line);border-radius:12px;padding:10px 12px}
+textarea{min-height:80px;resize:vertical}
+.chip{font:inherit;font-size:.95rem;border:1px solid var(--line);background:var(--card2);color:var(--ink);border-radius:999px;padding:8px 14px;cursor:pointer}
+.chip.on{background:var(--glow);color:#2a1a05;border-color:var(--glow)}
+.chip.done{background:var(--ok);color:#0d2a15;border-color:var(--ok)}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.avatar{flex:none;width:44px;height:44px;border-radius:50%;display:grid;place-items:center;font-family:var(--f-display);font-size:1.2rem;color:#1b1b1b;background:var(--c)}
+.avatar.fa{width:58px;height:58px;background:color-mix(in srgb,var(--c) 28%,var(--card2));position:relative;border:2px solid var(--c);box-sizing:border-box}
+.avatar.fa.big{width:76px;height:76px}
+.avatar.fa.sm{width:40px;height:40px}
+.fx{width:100%;height:100%;display:block;position:relative}
+.fx img{width:100%;height:100%;display:block;border-radius:50%;object-fit:cover;object-position:center 20%}
+.exb{position:absolute;right:-6px;top:-6px;width:40%;height:40%;min-width:16px;min-height:16px;border-radius:50%;display:grid;place-items:center;font:700 .8rem/1 var(--f-display,sans-serif);color:#fff;box-shadow:0 1px 3px #0006}
+.avatar.fa.big .exb{font-size:1.05rem}.avatar.fa.sm .exb{font-size:.62rem}
+.ex-happy .exb{background:#f2b844}.ex-proud .exb{background:#ff7a5c}.ex-surprised .exb{background:#e8553e}.ex-thinking .exb{background:#4a86e0}.ex-worried .exb{background:#6f7fa8}
+.ex-happy img{animation:bob 2.4s ease-in-out infinite}
+.ex-proud img{animation:bob 1.2s ease-in-out infinite}
+.ex-surprised img{animation:jolt .5s ease-out}
+.ex-thinking img{transform:rotate(-8deg)}
+.ex-worried img{filter:saturate(.75) brightness(.92);animation:shiver 2.6s ease-in-out infinite}
+@keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-3px)}}
+@keyframes jolt{0%{transform:translateY(0) scale(1)}35%{transform:translateY(-6px) scale(1.06)}100%{transform:none}}
+@keyframes shiver{0%,90%,100%{transform:none}93%{transform:translateX(-2px)}96%{transform:translateX(2px)}}
+@media (prefers-reduced-motion:reduce){.fx img{animation:none!important}}
+.fxpop{animation:pop .45s ease-out}
+.photo{display:block;width:100%;aspect-ratio:4/3;object-fit:cover;object-position:center 25%;border-radius:16px;border:2px solid var(--c);background:var(--card2)}
+.photo.cut{object-fit:contain;object-position:center bottom;padding-top:8px;box-sizing:border-box;background:radial-gradient(circle at 50% 60%,color-mix(in srgb,var(--c) 30%,transparent),var(--card2) 70%)}
+.thumb{flex:none;width:46px;height:46px;border-radius:50%;object-fit:cover;object-position:center 20%;border:2px solid var(--c);background:var(--card2)}
+.hero{display:grid;grid-template-columns:110px 1fr;gap:14px;align-items:center}
+.hero .photo{aspect-ratio:1;border-radius:18px}
+.cast{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px}
+.cast img{width:100%;min-width:0;box-sizing:border-box;aspect-ratio:1;border-radius:50%;object-fit:cover;object-position:center 20%;border:2px solid var(--c)}
+.cast img.off{filter:grayscale(1) brightness(.5);border-color:var(--line)}
+.story-who{display:flex;gap:10px;align-items:center}
+.say{display:flex;gap:12px;align-items:flex-start}
+.bubble{background:var(--card2);border-radius:4px 16px 16px 16px;padding:10px 14px;font-family:var(--f-display);font-size:1.02rem;min-width:0}
+.tale{border-left:3px solid var(--c);padding:2px 0 2px 12px;font-size:.93rem;color:var(--muted)}
+.tale b{color:var(--c);font-weight:700}
+.msg{font-size:.95rem;min-height:1.4em}
+.msg.ok{color:var(--ok)} .msg.bad{color:var(--bad)}
+.shake{animation:shake .35s}
+@keyframes shake{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+.top{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.top .team{font-family:var(--f-display);font-size:1.15rem}
+.lightbar{display:flex;gap:6px}
+.lightbar i{width:14px;height:14px;border-radius:50%;background:var(--line)}
+.lightbar i.lit{background:var(--c);box-shadow:0 0 10px var(--c)}
+/* 全螢幕十分世界（大廳） */
+body.inworld{overflow:hidden}
+.world{position:fixed;inset:0;z-index:5;overflow:hidden;background:#3e7357;touch-action:none;user-select:none;-webkit-user-select:none;cursor:pointer;-webkit-tap-highlight-color:transparent}
+#wmap{position:absolute;left:0;top:0;will-change:transform}
+#wmap>svg,.mapimg{position:absolute;left:0;top:0;display:block;pointer-events:none;-webkit-user-drag:none}
+.mlab{font-size:7px;font-weight:700;fill:#fff;paint-order:stroke;stroke:#1f2a4a;stroke-width:2px;stroke-linejoin:round;pointer-events:none}
+.mlab.sm{font-size:6px;font-weight:600;stroke-width:1.6px;opacity:.92}
+.trail{fill:none;stroke:#e9d6b0;stroke-width:5;stroke-linecap:round;opacity:.55}
+.npc{position:absolute;width:0;height:0;border:0;background:none;padding:0;cursor:pointer;color:inherit}
+.npc .pad{position:absolute;left:-54px;top:-22px;width:108px;height:44px;border-radius:50%;border:3px dashed #ffffffb0;background:radial-gradient(closest-side,color-mix(in srgb,var(--c) 40%,transparent),transparent)}
+.npc.lit .pad{border:3px solid var(--c);box-shadow:0 0 18px var(--c),inset 0 0 12px var(--c)}
+.npc img{position:absolute;left:-44px;bottom:4px;width:88px;height:auto;filter:drop-shadow(0 4px 6px #0006);pointer-events:none}
+.npc b{position:absolute;top:26px;left:0;transform:translateX(-50%);white-space:nowrap;font-size:.85rem;color:#fff;background:#1d2350cc;border:1px solid var(--c);border-radius:999px;padding:1px 10px;pointer-events:none}
+.npc.arrive .pad{animation:ping .7s ease-out}
+@keyframes ping{from{transform:scale(1.5);opacity:.2}to{transform:none;opacity:1}}
+/* 天燈廣場的天燈：--k 從 0（灰暗）到 1（全亮），每道光加 0.2 */
+.lamp{position:absolute;width:0;height:0;pointer-events:none}
+.lamp .halo{position:absolute;left:-130px;top:-230px;width:260px;height:260px;border-radius:50%;background:radial-gradient(closest-side,#fff2c4 0%,#ffcf6a 30%,#ffb54a66 55%,transparent 75%);opacity:calc(var(--k)*.95);transform:scale(calc(.45 + var(--k)*.75));transition:opacity 2s ease-out,transform 2s ease-out}
+.lamp .lshadow{position:absolute;left:-34px;top:-8px;width:68px;height:16px;border-radius:50%;background:#0005}
+.lamp .lbox{position:absolute;left:-58px;bottom:34px;width:116px;animation:lampbob 3.2s ease-in-out infinite alternate}
+.lamp .lbox img{display:block;width:100%;height:auto}
+.lamp .base{filter:grayscale(1) brightness(.5) contrast(.9)}
+.lamp .lit{position:absolute;inset:0;clip-path:inset(var(--fill) 0 0 0);filter:drop-shadow(0 0 calc(var(--k)*20px) #ffb54a);transition:clip-path 2s ease-out}
+.lamp b{position:absolute;top:8px;left:0;transform:translateX(-50%);white-space:nowrap;font-size:.85rem;color:#2b3374;background:#ffe9b8;border-radius:999px;padding:1px 10px;box-shadow:0 0 calc(var(--k)*14px) #ffb54a}
+.lamp.glow::after{content:"";position:absolute;left:-80px;top:-190px;width:160px;height:160px;border-radius:50%;border:4px solid #ffe14d;animation:lampburst 1.4s ease-out forwards}
+.lamp.full .lit{animation:lampflick 1.6s ease-in-out infinite alternate}
+@keyframes lampbob{from{transform:translateY(0)}to{transform:translateY(-10px)}}
+@keyframes lampflick{to{filter:brightness(1.15) drop-shadow(0 0 30px #ffcf6a)}}
+@keyframes lampburst{from{transform:scale(.4);opacity:1}to{transform:scale(2.2);opacity:0}}
+@media (prefers-reduced-motion:reduce){.lamp .lbox,.lamp.full .lit,.lamp.glow::after{animation:none}}.me{position:absolute;width:0;height:0;pointer-events:none}
+.me .glow{position:absolute;left:-70px;top:-90px;width:140px;height:140px;border-radius:50%;background:radial-gradient(closest-side,#ffd27a55,transparent)}
+.me .shadow{position:absolute;left:-22px;top:-7px;width:44px;height:14px;border-radius:50%;background:#0006}
+.me .mew{position:absolute;left:-36px;bottom:2px;width:72px}
+.me .mew.flip{transform:scaleX(-1)}
+.me img{display:block;width:100%;height:auto;transform-origin:50% 100%;filter:drop-shadow(0 3px 4px #0005)}
+.me.walk img{animation:waddle .3s ease-in-out infinite alternate}
+@keyframes waddle{from{transform:translateY(0) rotate(-4deg)}to{transform:translateY(-6px) rotate(4deg)}}
+.mebub{position:absolute;bottom:118px;left:0;transform:translateX(-50%);width:min(240px,70vw);margin:0;background:#fbf7ef;color:#2b3374;border-radius:14px;padding:8px 12px;font-size:.88rem;line-height:1.45;box-shadow:0 4px 14px #0005;transition:opacity .4s}
+.mebub::after{content:"";position:absolute;left:50%;bottom:-7px;margin-left:-7px;border:7px solid transparent;border-bottom:0;border-top-color:#fbf7ef}
+.mebub.off{opacity:0}
+.hud{position:absolute;z-index:2000;margin:0}
+.hud.top{top:calc(env(safe-area-inset-top,0px) + 10px);left:12px;right:12px;display:flex;justify-content:space-between;align-items:flex-start;gap:8px}
+.hright{display:flex;gap:8px;align-items:center}
+.hpill{background:#1d2350d0;border:1px solid #ffffff2e;border-radius:14px;padding:6px 12px;color:var(--ink);box-shadow:0 4px 14px #0004}
+.hpill .team{font-family:var(--f-display);font-size:1.05rem}
+.lightbar.hpill{padding:10px 12px}
+.hbtn{background:#1d2350d0;min-width:44px;min-height:44px;padding:0 12px;font-size:1.1rem}
+.guide{top:calc(env(safe-area-inset-top,0px) + 72px);left:12px;display:flex;flex-direction:column;gap:8px;max-width:min(300px,calc(100% - 60px))}
+.guide .grow{display:flex;gap:10px;align-items:center}
+.guide b{display:block;font-size:.9rem;font-weight:600;color:#ffe9b8}
+.guide span{font-size:.82rem;color:var(--muted)}
+#needle{transition:transform .3s}
+.hchip{background:color-mix(in srgb,var(--glow) 22%,#1d2350e6);border:1px solid var(--glow);border-radius:14px;padding:8px 12px;display:flex;flex-direction:column;gap:6px;font-size:.85rem}
+.track{position:absolute;z-index:2000;right:14px;top:calc(env(safe-area-inset-top,0px) + 140px);height:min(42vh,320px);width:14px;display:flex;flex-direction:column;justify-content:space-between;align-items:center}
+.track::before{content:"";position:absolute;top:6px;bottom:6px;left:50%;border-left:1px dashed #ffffff70}
+.track i{position:relative;width:12px;height:12px;border-radius:50%;background:#1d2350;border:2px solid #ffffff90}
+.track i.lit{background:var(--c);border-color:#fff;box-shadow:0 0 10px var(--c)}
+.track i.lt{width:16px;height:16px;--c:#ffb54a}
+.hint{bottom:calc(env(safe-area-inset-bottom,0px) + 24px);left:12px;max-width:calc(100% - 150px);font-size:.8rem;color:#fff;background:#1d2350c0;border-radius:999px;padding:6px 14px;pointer-events:none}
+.wask{position:absolute;z-index:2001;left:50%;bottom:calc(env(safe-area-inset-bottom,0px) + 80px);transform:translateX(-50%);width:min(380px,calc(100% - 32px));box-sizing:border-box;background:#1d2350f2;border:2px solid var(--c);border-radius:18px;padding:12px 14px;display:flex;gap:12px;align-items:center;box-shadow:0 0 24px color-mix(in srgb,var(--c) 50%,transparent),0 8px 24px #0007;cursor:default;animation:askin .3s ease-out}
+.wask[hidden]{display:none}
+.wask img{width:72px;height:auto;flex:none}
+.wask>div{flex:1;min-width:0}
+.wask b{font-family:var(--f-display);font-weight:400;font-size:1.1rem;color:#fff}
+.wask p{margin:4px 0 10px;font-size:.9rem;color:var(--muted)}
+.wask .row{display:flex;gap:8px}
+.wask .row .btn{flex:1}
+@keyframes askin{from{opacity:0;transform:translate(-50%,12px)}to{opacity:1;transform:translateX(-50%)}}
+.sheet{position:fixed;inset:0;z-index:3000;background:#0008;display:flex;align-items:flex-end;justify-content:center}
+.sheet[hidden]{display:none}
+.sheetin{background:var(--sky);width:min(560px,100%);max-height:85vh;overflow:auto;border-radius:20px 20px 0 0;padding:16px 16px calc(env(safe-area-inset-bottom,0px) + 20px);display:flex;flex-direction:column;gap:12px}
+@media (prefers-reduced-motion:reduce){.me.walk img,.npc.arrive .pad{animation:none}}
+.node{cursor:pointer}
+.node circle.ring{fill:none;stroke:var(--line);stroke-width:2}
+.node.lit circle.ring{stroke:var(--c);stroke-width:3;filter:drop-shadow(0 0 6px var(--c))}
+.stlist{display:flex;flex-direction:column;gap:8px}
+.st{display:flex;gap:12px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px 12px;cursor:pointer;color:var(--ink);font:inherit;text-align:left;width:100%}
+.st .avatar{width:38px;height:38px;font-size:1rem}
+.st div{flex:1;min-width:0}
+.st b{font-family:var(--f-display);font-weight:400;display:block}
+.st span{font-size:.85rem;color:var(--muted)}
+.st em{font-style:normal;font-size:.8rem;padding:2px 8px;border-radius:999px;border:1px solid var(--line);color:var(--muted);white-space:nowrap}
+.st em.got{background:var(--c);color:#1b1b1b;border-color:var(--c)}
+.banner{background:color-mix(in srgb,var(--glow) 18%,var(--card));border:1px solid var(--glow);border-radius:14px;padding:12px 14px;display:flex;flex-direction:column;gap:8px}
+.bagbtn{position:fixed;right:max(16px,calc(env(safe-area-inset-right,0px) + 16px));bottom:calc(env(safe-area-inset-bottom,0px) + 18px);z-index:20;border-radius:999px;padding:12px 18px;box-shadow:0 6px 24px rgba(0,0,0,.45)}
+.bagbtn span{display:inline-grid;place-items:center;min-width:22px;height:22px;border-radius:11px;background:#2a1a05;color:var(--glow);font-size:.8rem;margin-left:6px;font-family:var(--f-body)}
+.overlay{position:fixed;inset:0;z-index:30;background:rgba(8,10,22,.78);display:grid;place-items:center;padding:20px max(16px,env(safe-area-inset-left,0px)) 20px max(16px,env(safe-area-inset-right,0px))}
+.modal{background:var(--card);border:1px solid var(--line);border-radius:22px;padding:22px;max-width:400px;width:100%;box-sizing:border-box;display:flex;flex-direction:column;gap:14px;text-align:center;max-height:90vh;overflow:auto}
+.orb{display:inline-block;width:72px;height:72px;border-radius:50%;margin:0 auto;background:radial-gradient(circle at 35% 35%,#fff 0%,var(--c) 45%,color-mix(in srgb,var(--c) 40%,#000) 100%);box-shadow:0 0 30px var(--c),0 0 60px color-mix(in srgb,var(--c) 50%,transparent)}
+.orb.pop{animation:pop .8s ease-out}
+@keyframes pop{0%{transform:scale(.2);opacity:0}70%{transform:scale(1.15);opacity:1}100%{transform:scale(1)}}
+.tabs{display:flex;gap:8px}
+.slots{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.slot{font:inherit;color:var(--ink);background:var(--card2);border:1px solid var(--line);border-radius:16px;aspect-ratio:1;max-width:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;font-size:.8rem;cursor:pointer;padding:6px}
+.slot .orb{width:38px;height:38px;box-shadow:0 0 14px var(--c)}
+/* 十分之光：五道光的顏色混在一起的彩色光球 */
+.orb.rainbow{background:radial-gradient(circle at 35% 32%,#fff 0%,#fff0 32%),radial-gradient(circle at 28% 65%,#ffe14d 0%,#ffe14d00 48%),radial-gradient(circle at 75% 30%,#ff5a4e 0%,#ff5a4e00 52%),radial-gradient(circle at 72% 75%,#76a6ff 0%,#76a6ff00 52%),radial-gradient(circle at 30% 25%,#6fc07f 0%,#6fc07f00 50%),radial-gradient(circle at 50% 95%,#c9a27e 0%,#c9a27e00 45%),#ffb54a;box-shadow:0 0 12px #ff5a4e99,0 0 22px #76a6ff88,0 0 30px #ffe14d66}
+.slot.got{padding:2px}
+.fadein{animation:fadein .8s ease-out}
+@keyframes fadein{from{opacity:0;transform:scale(1.04)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){.fadein{animation:none}}
+.limg{display:block;width:100%;height:auto;filter:drop-shadow(0 2px 6px #0004)}
+.limg.big{width:220px;max-width:80%;margin:0 auto}
+.limg.pop{animation:pop .8s ease-out}
+.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.slot.lock{color:var(--muted)}
+.slot.lock .orb{background:var(--line);box-shadow:none}
+.items{display:flex;flex-direction:column;gap:8px}
+.item{display:flex;justify-content:space-between;gap:10px;background:var(--card2);border-radius:12px;padding:10px 12px;font-size:.95rem}
+.item span:last-child{color:var(--muted);font-size:.85rem;text-align:right}
+.story{min-height:220px}
+.dots{display:flex;gap:6px;justify-content:center}
+.dots i{width:8px;height:8px;border-radius:50%;background:var(--line)}
+.dots i.on{background:var(--glow)}
+/* 立體天燈（老街：撐開＋放金紙）。--o 0＝摺平、1＝撐開；--r 旋轉角度 */
+[hidden]{display:none!important}
+.l4wrap{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:center}
+.l4d{position:relative;height:290px;overflow:hidden;perspective:620px;touch-action:none;user-select:none;-webkit-user-select:none;cursor:grab;border-radius:14px;background:radial-gradient(70% 60% at 50% 45%,#ffd27a22,transparent)}
+.l4d:focus-visible{outline:3px solid var(--glow)}
+.l4tilt{position:absolute;left:50%;top:30px;width:0;height:160px;transform-style:preserve-3d;transform:translateY(var(--fy,0px)) scale(var(--z,1)) rotateX(var(--tx,14deg))}
+.l4rot{position:absolute;inset:0;transform-style:preserve-3d;transform:rotateY(var(--r,-25deg));--o:0}
+.l4body{position:absolute;inset:0;transform-style:preserve-3d}
+.l4f{position:absolute;left:-60px;top:0;width:120px;height:160px;transform-origin:50% 0;clip-path:polygon(0 14%,5% 5%,16% 0,84% 0,95% 5%,100% 14%,82% 100%,18% 100%);background:linear-gradient(90deg,#0000 48%,#e0a35b55 50%,#0000 52%),linear-gradient(180deg,var(--p),#ffcf86 70%,#ffb35a);box-shadow:inset 0 0 0 2px #e0a35b;display:grid;place-items:center;
+  transform:rotateY(calc(var(--i)*90deg)) translateZ(calc(3px + var(--o)*55px)) rotateX(calc(var(--o)*-7.2deg))}
+.l4f b{color:#ff8a3d;font-size:30px;opacity:calc(.3 + var(--o)*.7)}
+.l4top{position:absolute;left:-48px;top:-48px;width:96px;height:96px;border-radius:18px;background:#ffe9c4;box-shadow:inset 0 0 0 2px #e0a35b;transform:rotateX(90deg) scale(calc(.06 + var(--o)*.88))}
+/* 竹框（大圓輪）、合十底座（四片手掌）、金紙（插在手指縫裡，上下兩層） */
+.l4wheel{position:absolute;left:-117px;top:29px;width:234px;height:234px;max-width:none;transform:translateY(50px) rotateX(90deg) scale(.07);opacity:0;transition:transform .6s,opacity .3s}
+.l4d.framed .l4wheel{transform:rotateX(90deg) scale(.3333);opacity:1}
+.l4hands{position:absolute;left:0;top:74px;width:0;height:70px;transform-style:preserve-3d;transform:translateY(-70px);transition:transform .6s}.l4hands .wing,.l4hands .foot{opacity:0;transition:opacity .3s}
+.l4d.handed .l4hands{transform:none}.l4d.handed .wing,.l4d.handed .foot{opacity:1}
+.l4hands .wing{position:absolute;left:0;top:0;width:102px;height:210px;max-width:none;transform-origin:0 0;transform:rotateY(calc(45deg + var(--i)*90deg)) scale(.3333)}.l4hands .wing.alt{filter:brightness(.8)}
+.l4hands .foot{position:absolute;left:-17px;top:52px;width:34px;height:34px;box-sizing:border-box;border:3px solid #dcb67c;border-radius:50%;transform:rotateX(90deg)}
+.l4sheet{position:absolute;transform-origin:50% 0;opacity:0;--dy:-45px;transition:transform .6s,opacity .25s;background:linear-gradient(180deg,#c9883a 0 36%,#a8321f 36% 50%,#c4642c 50% 78%,#a8321f 78% 88%,#c9883a 88%);box-shadow:inset 0 0 0 1px #9c6a2b}
+.l4sheet.hi{left:-15px;top:6px;width:30px;height:27px;clip-path:polygon(0 0,100% 0,84% 100%,16% 100%);transform:rotateY(calc(var(--i)*90deg)) translateZ(10.5px) translateY(var(--dy)) rotateX(-10deg)}
+.l4sheet.lo{left:-23px;top:27px;width:46px;height:22px;clip-path:polygon(0 0,100% 0,84% 100%,16% 100%);transform:rotateY(calc(var(--i)*90deg)) translateZ(19.5px) translateY(var(--dy)) rotateX(-22deg)}
+.l4sheet.in{opacity:1;--dy:0px}
+.l4f,.l4top{transition:opacity .5s}
+.l4d.framed .l4f,.l4d.framed .l4top{opacity:.22}.l4d.fueled .l4f,.l4d.fueled .l4top{opacity:.3}
+.l4body.anim .l4f,.l4body.anim .l4top{transition:transform .5s ease-out}.l4tilt.anim,.l4tilt.anim .l4rot{transition:transform .45s ease-out}
+.l4ctl{position:absolute;right:6px;top:6px;display:flex;flex-direction:column;gap:4px;opacity:.35;pointer-events:none;transition:opacity .3s}
+.l4d.opened .l4ctl{opacity:1;pointer-events:auto}
+.l4ctl button{width:30px;height:28px;border:0;border-radius:8px;background:#ffffff22;color:#ffe9b8;font:inherit;font-size:.9rem;cursor:pointer;padding:0}
+.l4ctl button:hover,.l4ctl button:focus-visible{background:#ffffff44}
+.l4hint{position:absolute;left:0;right:0;bottom:4px;margin:0;text-align:center;font-size:.85rem;color:#ffe9b8;animation:hintb 1.2s ease-in-out infinite alternate;pointer-events:none}
+@keyframes hintb{to{transform:translateY(-5px)}}
+.l4tray{display:flex;flex-direction:column;align-items:center;gap:8px}
+.partp{width:76px;height:82px;border:0;border-radius:10px;padding:4px 0;cursor:grab;touch-action:none;background:#fff3dc;box-shadow:inset 0 0 0 2px #c99a55,0 4px 10px #0005;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;color:#5a3a14;font:inherit;font-size:.85rem;font-weight:700;position:relative;transition:transform .25s,opacity .3s}
+.partp svg{width:50px;height:50px;pointer-events:none}
+.partp.pick{box-shadow:inset 0 0 0 2px #c99a55,0 0 0 4px var(--glow),0 0 18px var(--glow)}
+.partp.drag{z-index:30;transition:none;cursor:grabbing}
+.partp.used{opacity:.25}
+@media (prefers-reduced-motion:reduce){.l4hint{animation:none}}
+.face{display:flex;flex-direction:column;gap:6px;background:var(--card2);border-radius:12px;padding:10px}
+.sw{display:flex;flex-wrap:wrap;gap:6px}
+.sw button{width:34px;height:34px;border-radius:50%;border:2px solid transparent;cursor:pointer;background:var(--s)}
+.sw button.on{border-color:var(--ink);box-shadow:0 0 0 2px var(--sky)}
+.lt-img{display:block;width:110px;margin:0 auto 10px;filter:drop-shadow(0 0 10px #ffb54a88)}
+.lantern-prev{display:flex;gap:6px;justify-content:center}
+.lantern-prev span{width:52px;height:64px;clip-path:polygon(0 0,100% 0,85% 100%,15% 100%);background:var(--s);display:grid;place-items:center;font-size:.7rem;color:#1b1b1b;text-align:center;padding:4px;box-sizing:border-box;overflow:hidden}
+.puzzle{position:relative;display:grid;grid-template-columns:repeat(3,1fr);gap:3px;max-width:480px;width:100%;margin:0 auto}
+.tile{aspect-ratio:4/3;max-width:100%;border:0;padding:0;border-radius:6px;cursor:pointer;background-size:300% 200%;outline-offset:-3px}
+.tile.sel{outline:3px solid var(--glow)}
+.bins{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.bin{font:inherit;color:var(--ink);background:var(--card2);border:1px dashed var(--line);border-radius:12px;padding:8px;min-height:110px;display:flex;flex-direction:column;gap:6px;align-items:stretch;cursor:pointer}
+.bin b{font-family:var(--f-display);font-weight:400;font-size:.95rem;text-align:center}
+.bin .chip{font-size:.8rem;padding:4px 8px}
+.pic{width:100%;height:auto;display:block;border-radius:12px}
+.pov{position:relative;border-radius:16px;overflow:hidden;background:#0e1330}
+.pov svg{display:block;width:100%;height:auto}
+.tale-card{border-left:4px solid var(--c)}
+.tale-card h3{color:var(--c)}
+.nudge{animation:nudge .14s}
+.pov.push{overflow:hidden;border-radius:12px}.pov.push .pic{border-radius:0;transform-origin:50% 36%;transition:transform .25s ease-out}
+@media (prefers-reduced-motion:reduce){.pov.push .pic{transition:none}}
+@keyframes nudge{50%{transform:translateY(-6px)}}
+.lt{transform-box:fill-box;transform-origin:center;filter:drop-shadow(0 0 10px #ffb54a)}
+.lt.fly{animation:fly2 4s ease-in forwards}
+@keyframes fly2{to{transform:translate(0,-200px) scale(.3);opacity:.9}}
+#train{transform-box:fill-box;transform-origin:center bottom;opacity:0}
+#train.go{animation:tr2 3s ease-in forwards}
+@keyframes tr2{0%{opacity:0;transform:scale(.5)}30%{opacity:1}100%{opacity:1;transform:scale(1.8)}}
+.bar{height:10px;background:var(--card2);border-radius:5px;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--c-yong);width:0}
+.bigtap{font-size:1.6rem;min-height:96px}
+.count{font-family:var(--f-display);font-size:3rem;text-align:center;line-height:1}
+.scene{touch-action:none;user-select:none;-webkit-user-select:none}
+.cert{background:linear-gradient(160deg,var(--card2),var(--card));border:2px solid var(--glow);border-radius:20px;padding:22px 18px;text-align:center;display:flex;flex-direction:column;gap:10px}
+/* 闖關成功＋紀念照 */
+.win{position:relative;overflow:hidden}
+.win>*{position:relative}
+.win h1.ok{font-size:clamp(2.3rem,11vw,3.4rem);line-height:1.1;color:#ffe08a;text-shadow:0 0 22px #ffb54acc,0 3px 0 #b5452a;animation:pop .8s ease-out both}
+.winfly{position:absolute!important;inset:0;pointer-events:none}
+.winfly img{position:absolute;bottom:-70px;width:34px;opacity:.75;animation:winup linear infinite}
+@keyframes winup{to{transform:translateY(-900px) rotate(6deg);opacity:.2}}
+.team6{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px 6px;margin:0;padding:0}
+.team6 figure{margin:0;display:flex;flex-direction:column;align-items:center;gap:4px;animation:pop .6s ease-out both;animation-delay:calc(.4s + var(--i)*.18s)}
+.team6 img{height:132px;max-width:100%;object-fit:contain;filter:drop-shadow(0 0 10px var(--c));animation:bob 2.2s ease-in-out infinite;animation-delay:calc(var(--i)*-.35s)}
+.team6 figcaption{font-size:.85rem;font-weight:700;background:#0005;border-radius:99px;padding:2px 10px}
+.shot canvas{display:block;width:100%;max-width:420px;margin:0 auto;border-radius:14px;touch-action:pan-y}
+.shot.has canvas{touch-action:none;cursor:grab}
+.shot .pick2{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:10px}
+.shot video{position:absolute;width:1px;height:1px;opacity:0;pointer-events:none}
+.shot label.btn{position:relative;margin:0;cursor:pointer;display:grid;place-items:center}
+.shot label.btn input{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer}
+.shot label.btn:focus-within{outline:3px solid var(--glow);outline-offset:2px}
+.shot input[type=range]{width:100%;accent-color:var(--glow)}
+.saveimg{width:100%;max-height:62vh;object-fit:contain;border-radius:10px;-webkit-touch-callout:default;user-select:auto}
+@media (prefers-reduced-motion:reduce){.winfly{display:none}.win h1.ok,.team6 figure,.team6 img{animation:none}}
+.cert .orbs{display:flex;justify-content:center;gap:8px}
+.cert .orbs i{width:22px;height:22px;border-radius:50%;background:var(--c);box-shadow:0 0 12px var(--c)}
+.cert .orbs i.off{background:var(--line);box-shadow:none}
+.tag{display:inline-block;font-size:.75rem;letter-spacing:.08em;color:var(--muted)}
+.foot{display:flex;justify-content:center}
+.linkbtn{font:inherit;background:none;border:0;color:var(--muted);text-decoration:underline;cursor:pointer;font-size:.85rem}
+.hunt{border-radius:12px;overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none}
+.hunt svg{display:block;cursor:grab;touch-action:none}
+.hmark{fill:none;stroke:#ffd27a;stroke-width:3;stroke-dasharray:6 4;animation:hspin 1.6s ease-out}
+@keyframes hspin{from{r:4;opacity:0}to{opacity:1}}
+.hslots{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.hslot{font:inherit;font-size:.9rem;min-height:44px;border-radius:12px;border:1px dashed var(--line);background:var(--card2);color:var(--muted);cursor:pointer;padding:6px}
+.hslot.got{border:1px solid var(--ok);background:color-mix(in srgb,var(--ok) 25%,var(--card2));color:var(--ink);cursor:default}
+.qsvg{display:block;width:100%;height:auto;border-radius:12px;touch-action:manipulation}
+#rg .ring{transition:stroke .3s,stroke-width .3s}#rg .ring.lit{stroke:#ff7a2c;stroke-width:3.5}
+.fern{cursor:pointer;transition:transform .3s;border-radius:12px}.fern.turn{transform:scaleX(0)}
+.fern:focus-visible{outline:3px solid var(--glow);outline-offset:2px}
+.blanks{display:flex;justify-content:center;gap:10px;margin:6px 0}
+.blank{min-width:58px;padding:0 6px;height:58px;border-radius:12px;border:2px dashed var(--glow);background:var(--sky);color:var(--ink);font:400 1.8rem/1 var(--f-display);cursor:pointer}
+.tiles{display:flex;flex-wrap:wrap;justify-content:center;gap:8px}
+.tile2{min-width:52px;padding:0 8px;height:52px;border-radius:12px;border:0;background:#f3e2b8;color:#3a2414;font:400 1.6rem/1 var(--f-display);cursor:pointer;box-shadow:0 3px 0 #b8935a}
+.tile2:active{transform:translateY(2px);box-shadow:0 1px 0 #b8935a}
+.tile2:disabled,.blank:disabled{opacity:.6;cursor:default}
+.gear{display:inline-flex;align-items:center;gap:4px;touch-action:none;position:relative}.gear svg{width:24px;height:24px}.gear.drag{z-index:5;box-shadow:0 6px 14px #0008;transition:none}.gear:disabled{cursor:default}
+/* 選語言 */
+.langh{text-align:center;display:flex;flex-direction:column;gap:2px}.langh small,.langcard h2 small{display:block;font-size:.5em;color:var(--muted)}
+.langcard h2{text-align:center}.langcard h2 small{font-size:.65em}
+.langart{position:relative;height:220px;display:flex;justify-content:center;align-items:flex-end}
+.langart img{height:200px;filter:drop-shadow(0 0 24px #ffb54a99)}.langart .lme{position:absolute;right:12%;bottom:0;height:150px;filter:none}
+/* 留言板 */
+.gblist{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px}
+.gblist li{background:var(--sky);border:1px solid var(--line);border-radius:12px;padding:8px 12px}
+.gblist b{font-family:var(--f-display);font-weight:400;color:var(--glow)}.gblist .gbd{float:right;font-size:.78rem;color:var(--muted)}
+.gblist p{margin:2px 0 0;overflow-wrap:anywhere}
+.gb #gbl,.gbscroll{max-height:300px;overflow:auto}.gbh{margin-top:6px}.gbnote{margin-top:6px}
+/* RPG 對話框：畫面下方的對話框，角色全身圖站在框上（小望在右，其他角色在左） */
+.rpg{position:fixed;inset:0;z-index:60;display:flex;align-items:flex-end;justify-content:center;padding:0 12px calc(env(safe-area-inset-bottom,0px) + 14px);box-sizing:border-box;background:linear-gradient(transparent 40%,rgba(8,10,32,.7));cursor:pointer;animation:rpgfade .25s;-webkit-tap-highlight-color:transparent}
+.rpgwrap{position:relative;width:100%;max-width:540px}
+.rpgpic{position:absolute;bottom:calc(100% - 22px);left:4px;height:min(32vh,240px);max-width:46%;object-fit:contain;object-position:bottom;filter:drop-shadow(0 8px 12px rgba(0,0,0,.55));pointer-events:none;transform-origin:50% 100%}
+.rpg.right .rpgpic{left:auto;right:4px}
+.rpgpic.in{animation:rpgin .3s ease-out}
+.rpgpic.ex-surprised{animation:jolt .5s ease-out}
+.rpgpic.ex-proud{animation:bob 1.2s ease-in-out infinite}
+.rpgpic.ex-worried{filter:saturate(.75) brightness(.9) drop-shadow(0 8px 12px rgba(0,0,0,.55))}
+.rpgpic.ex-thinking{transform:rotate(-4deg)}
+.rpgbox{position:relative;background:linear-gradient(#262a63f2,#1b1e4cf2);border:3px solid var(--c);border-radius:18px;padding:24px 18px 20px;box-shadow:0 0 0 4px #0b0d2a88,0 12px 30px rgba(0,0,0,.5)}
+.rpgname{position:absolute;top:-17px;left:16px;background:var(--c);color:#1d1530;font:700 1rem/1 var(--f-display);padding:8px 16px;border-radius:999px;box-shadow:0 2px 6px #0007}
+.rpg.right .rpgname{left:auto;right:16px}
+.rpgex{position:absolute;top:-14px;right:18px;width:28px;height:28px;border-radius:50%;display:grid;place-items:center;font:700 .9rem/1 var(--f-display);color:#fff;box-shadow:0 1px 3px #0006}
+.rpg.right .rpgex{right:auto;left:18px}
+.rpgex.ex-happy{background:#f2b844}.rpgex.ex-proud{background:#ff7a5c}.rpgex.ex-surprised{background:#e8553e}.rpgex.ex-thinking{background:#4a86e0}.rpgex.ex-worried{background:#6f7fa8}
+.rpgtext{margin:0;font-family:var(--f-display);font-size:1.12rem;line-height:1.75;min-height:3.5em;color:var(--ink)}
+.rpgnext{position:absolute;right:16px;bottom:6px;color:var(--c);font-size:.9rem;animation:hintb .6s ease-in-out infinite alternate}
+.rpgtitle{display:block;font:700 .95rem/1.4 var(--f-display);color:var(--c);margin-bottom:4px}
+.rpg.tale .rpgbox{border-left-width:8px}
+.rpg.narr .rpgbox{border-style:dashed;text-align:center}
+.rpg.narr .rpgtext{color:#ffe7b0}
+.rpgskip{position:fixed;top:calc(env(safe-area-inset-top,0px) + 12px);right:12px;min-height:40px;padding:6px 14px;font-size:.9rem;background:#1b1e4ccc;z-index:61}
+@keyframes rpgfade{from{opacity:0}}
+@keyframes rpgin{from{opacity:0;transform:translateY(18px) scale(.94)}}
+/* 序章：夜晚的天燈廣場，大天燈熄滅 → 望遠鏡找到五道光 */
+.intro{position:relative;height:min(50vh,400px);border-radius:22px;overflow:hidden;border:1px solid var(--line);background:radial-gradient(60% 40% at 50% 100%,#e0735a44,transparent 70%),linear-gradient(#0b0f2e,#272b62 70%,#43386f)}
+.istars{position:absolute;inset:0;background-image:radial-gradient(1.6px 1.6px at 8% 14%,#fff,transparent),radial-gradient(1.2px 1.2px at 22% 32%,#fff,transparent),radial-gradient(1.8px 1.8px at 38% 9%,#fff,transparent),radial-gradient(1.2px 1.2px at 60% 22%,#fff,transparent),radial-gradient(1.6px 1.6px at 76% 12%,#fff,transparent),radial-gradient(1.2px 1.2px at 90% 30%,#fff,transparent),radial-gradient(1.4px 1.4px at 14% 50%,#fffb,transparent),radial-gradient(1.4px 1.4px at 86% 54%,#fffb,transparent)}
+.ihills{position:absolute;left:0;bottom:0;width:100%;height:32%}
+.ilamp{position:absolute;left:50%;top:42%;width:30%;transform:translate(-50%,-50%);transition:filter 1.2s}
+.ilamp img{position:relative;width:100%;display:block;animation:lampbob 3s ease-in-out infinite alternate}
+.ihalo{position:absolute;inset:-45%;border-radius:50%;background:radial-gradient(#ffcf6a99,transparent 62%);transition:opacity 1.2s}
+.intro:not([data-fx=lit]) .ilamp{filter:grayscale(1) brightness(.42)}
+.intro:not([data-fx=lit]) .ihalo{opacity:0}
+.intro[data-fx=hope] .ilamp{filter:grayscale(.4) brightness(.72)}
+.intro[data-fx=hope] .ihalo{opacity:.3}
+.iorbs i{position:absolute;left:calc(50% + var(--x));top:calc(42% + var(--y));width:18px;height:18px;margin:-9px;border-radius:50%;background:var(--c);box-shadow:0 0 16px 5px var(--c);opacity:0;transform:scale(.2);transition:opacity .8s calc(var(--i)*.2s),transform .8s calc(var(--i)*.2s)}
+.intro[data-fx=orbs] .iorbs i,.intro[data-fx=hope] .iorbs i{opacity:1;transform:none}
+.intro[data-fx=hope] .iorbs i{animation:orbtw 1.4s ease-in-out infinite alternate}
+@keyframes orbtw{to{opacity:.5;transform:scale(.8)}}
+.ime{position:absolute;left:3%;bottom:2%;height:48%;opacity:0;transform:translateY(24px);transition:opacity .6s,transform .6s;filter:drop-shadow(0 6px 10px #0008)}
+.intro:not([data-fx=lit]) .ime{opacity:1;transform:none}
+.intro[data-fx=look] .ime{transform:rotate(-6deg)}
+@media (prefers-reduced-motion:reduce){*{animation-duration:.01ms!important;transition:none!important}}
+</style>
+
+<div id="app" aria-live="polite"></div>
+<div id="layer"></div>
+
+<script>
+(function(){
+/* ---------- 語言 ----------
+   這個檔案是中文版；英文版 en.html 由建置時把文字換成英文產生，LANG 會變成 'en'。
+   第一次打開先選語言，選了就記在這支手機；選另一種語言會換到另一個檔案（進度共用）。 */
+const LANG='en';
+const LANGKEY='sfq-lang';
+const LANGFILE={zh:'index.html',en:'en.html'};
+function langStored(){try{return localStorage.getItem(LANGKEY)}catch(e){return null}}
+function useLang(l){try{localStorage.setItem(LANGKEY,l)}catch(e){}if(l===LANG)return false;location.href=LANGFILE[l]+location.search;return true}
+const LANGBTN=LANG==='zh'?'English':'中文'; /* i18n-keep */
+if(langStored()&&langStored()!==LANG){try{localStorage.setItem(LANGKEY,LANG)}catch(e){}}
+
+/* ---------- 留言板 ----------
+   GB_URL 填上 Google 試算表的 Apps Script 網址，留言就會大家共用（中英文版一起）。
+   沒填或連不上時，留言只存在這支手機。 */
+const GB_URL='';
+const GBKEY='sfq-gb';
+const gbLocal=()=>{try{const a=JSON.parse(localStorage.getItem(GBKEY)||'[]');return Array.isArray(a)?a:[]}catch(e){return []}};
+async function gbLoad(){
+  const mine=gbLocal().slice().reverse();
+  if(!GB_URL)return {list:mine,shared:false};
+  try{const ac=new AbortController(),t=setTimeout(()=>ac.abort(),8000);const r=await fetch(GB_URL+(GB_URL.includes('?')?'&':'?')+'t='+Date.now(),{signal:ac.signal});clearTimeout(t);
+    const j=await r.json();const list=(j&&Array.isArray(j.list)?j.list:[]).filter(x=>x&&x.msg);
+    const seen=new Set(list.map(x=>x.name+'|'+x.msg));return {list:[...mine.filter(x=>Date.now()-x.t<10*60e3&&!seen.has(x.name+'|'+x.msg)),...list],shared:true}}
+  catch(e){return {list:mine,shared:false,err:true}}}
+async function gbSend(name,msg){
+  const item={t:Date.now(),name:String(name).slice(0,12),msg:String(msg).slice(0,60),lang:LANG};
+  const a=gbLocal();a.push(item);try{localStorage.setItem(GBKEY,JSON.stringify(a.slice(-30)))}catch(e){}
+  if(GB_URL){try{await fetch(GB_URL,{method:'POST',mode:'no-cors',body:JSON.stringify(item)})}catch(e){return false}}
+  return true}
+function gbDate(t){const d=new Date(+t);return isNaN(d)?'':`${d.getFullYear()}/${d.getMonth()+1}/${d.getDate()}`}
+function gbHTML(list,empty){return list.length?`<ul class="gblist">${list.slice(0,30).map(x=>`<li><b>${esc(x.name||'Team')}</b><span class="gbd">${gbDate(x.t)}</span><p>${esc(x.msg)}</p></li>`).join('')}</ul>`:`<p class="small muted">${empty}</p>`}
+/* 把留言清單放進某個框框；note 會說明是不是大家共用的 */
+async function gbFill(box,empty){if(!box)return;box.innerHTML='<p class="small muted">Loading messages…</p>';const r=await gbLoad();if(!box.isConnected)return;
+  box.innerHTML=gbHTML(r.list,empty)+(r.shared?'':`<p class="small muted gbnote">${r.err?'Can’t reach the message board right now. Showing messages saved on this phone.':'Demo mode: messages are saved only on this phone.'}</p>`)}
+const CH={
+  liang:{n:'Hope',g:'H',c:'var(--c-liang)'},
+  s1:{n:'Fernie',g:'F',c:'var(--c-jue)',place:'Shifen Elementary · Old Tree at the Gate',title:'Whispers of a 100-Year-Old Tree',light:'Light of 100 Years',
+      quote:'I’ve watched children grow up for generations. This light is for the next hundred years.',
+      say:'I’ve watched class after class of students grow up here. I’m hiding lots of secrets. Will you walk around me and look for them?',
+      story:[['The name “Shifen”','Shifen used to be called “Shifen Liao”. One story says ten families came here long ago to farm the land together and shared the harvest equally. “Shi fen” means “ten shares”. Just like your team on this quest, the light belongs to everyone.']]},
+  s2:{n:'Bella',g:'B',c:'var(--c-wang)',place:'Shifen Old Street',title:'Eco Lantern Workshop',light:'Light of Peace',lc:'#ff5a4e',
+      quote:'Sky lanterns were always meant to say “we’re safe”. They should keep the forest safe too.',
+      say:'Sky lanterns look beautiful in the sky, but the wire and plastic that fall down stay in the mountains. Let’s make a lantern that is kind to nature! Don’t release it yet. When all five lights are back, we’ll release it together at Lantern Square.',
+      story:[['The lantern of peace','Long ago, bandits often came to the Pingxi hills, and villagers hid in the mountains. When the danger passed, the people in the village released sky lanterns to tell their families, “It’s safe now, come home!” That’s why sky lanterns are also called lanterns of peace.']]},
+  s3:{n:'Little Blue',g:'L',c:'var(--c-blue)',place:'Shifen Station · Pingxi Line',title:'Memories of an Old Train Car',light:'Light of the Railway',
+      quote:'I used to carry coal. Now I carry everyone’s wishes.',
+      say:'Toot toot! Long ago, my cars didn’t carry visitors. They carried load after load of black coal. My old photo is torn. Help me remember what my cars used to carry!',
+      story:[['A railway built for coal','The Pingxi Line opened in 1921 to carry coal out of the mountains. After the mines closed one by one, the little train started carrying villagers and visitors instead.'],['A train through Old Street','The shops on Shifen Old Street sit right beside the tracks, and the train rolls slowly past their doors. As soon as it’s gone, everyone steps back onto the tracks to write wishes and release lanterns.']]},
+  s4:{n:'Misty',g:'M',c:'var(--c-cheng)',place:'Jing’an Bridge · Near End',title:'Listen to the River',light:'Light of the Bridge',lc:'#ffe14d',
+      quote:'Where the river falls, the sun paints a rainbow.',
+      say:'The river under your feet is the Keelung River. Not far downstream, it becomes my home, Shifen Waterfall. On sunny days, there’s often a rainbow in front of the falls!',
+      story:[['Taiwan’s Niagara Falls','Shifen Waterfall is a curtain waterfall. The Keelung River pours down like a wide curtain, so people call it “Taiwan’s Niagara Falls”. On sunny days, you can often see a rainbow in the mist.']]},
+  s5:{n:'Rocky',g:'R',c:'var(--c-yong)',place:'Jing’an Bridge · Far End',title:'The Great Coal Push',light:'Light of the Mine',
+      quote:'No matter how dark the tunnel, the miner’s headlamp keeps shining.',
+      say:'The Pingxi hills used to be full of coal mines. Miners pushed the coal out of the tunnels, and Little Blue carried it away. My coal cart is stuck on the other side of the bridge. Help me push it across!',
+      story:[['From coal town to lantern town','When mining was busy, miners went into the tunnels every day wearing helmets and headlamps. After the mines closed, Shifen changed from a “coal town” into a “lantern town”.']]}
+};
+const IDS=['s1','s2','s3','s4','s5'];
+/* 海報裁出的角色原圖（角色卡、圖鑑、證書用） */
+/* 有新角色圖（去背 webp）的角色放這裡；full 是全身圖，用在大張照片 */
+const ART=Object.fromEntries(['liang','s1','s2','s3','s4','s5'].map(id=>[id,{pic:`chars/${id}.webp`,full:`chars/${id}_full.webp`}]));
+/* 專屬表情圖：有的話頭貼直接換成這張（proud＝答對） */
+ART.s3.ex={proud:'chars/s3_proud.webp'};
+const LC=id=>CH[id].lc||CH[id].c; /* 光的顏色（沒設定就用角色色） */
+const LIMG=id=>`chars/light_${id}.webp`; /* 光的徽章圖（含名字牌） */
+const PIC=id=>ART[id]?ART[id].pic:`chars/${id}.jpg`;
+const photo=(id,cls)=>ART[id]&&ART[id].full&&!cls?`<img src="${ART[id].full}" alt="${CH[id].n}" class="photo cut" style="--c:${CH[id].c}">`:`<img src="${PIC(id)}" alt="${CH[id].n}" class="${cls||'photo'}" style="--c:${CH[id].c}">`;
+/* 向量表情頭像：仿海報造型簡化，五種表情 happy / proud / surprised / thinking / worried */
+function face(ex,cx,cy,ink){
+  ink=ink||'#3a2414';const L=cx-12,R=cx+12,y=cy;let s=`<ellipse cx="${cx-18}" cy="${y+6}" rx="5" ry="3" fill="#ff8a9a" opacity=".55"/><ellipse cx="${cx+18}" cy="${y+6}" rx="5" ry="3" fill="#ff8a9a" opacity=".55"/>`;
+  const arc=x=>`<path d="M${x-5} ${y} q5 -6 10 0" stroke="${ink}" stroke-width="2.6" fill="none" stroke-linecap="round"/>`;
+  const dot=(x,r)=>`<circle cx="${x}" cy="${y-1}" r="${r}" fill="${ink}"/><circle cx="${x+1}" cy="${y-2}" r="${r/3}" fill="#fff"/>`;
+  if(ex==='happy')s+=arc(L)+arc(R)+`<path d="M${cx-8} ${y+7} q8 11 16 0z" fill="#b8323a"/>`;
+  else if(ex==='proud')s+=arc(L)+arc(R)+`<path d="M${cx-11} ${y+6} q11 15 22 0z" fill="#b8323a"/><path d="M${cx-6} ${y+11} q6 4 12 0" fill="#ff8a7a"/><path d="M${cx+27} ${y-22} l2 5 5 2 -5 2 -2 5 -2 -5 -5 -2 5 -2z" fill="#ffd36a"/>`;
+  else if(ex==='surprised')s+=dot(L,3.6)+dot(R,3.6)+`<path d="M${L-5} ${y-9} q5 -4 10 0 M${R-5} ${y-9} q5 -4 10 0" stroke="${ink}" stroke-width="2" fill="none" stroke-linecap="round"/><ellipse cx="${cx}" cy="${y+11}" rx="4" ry="5" fill="#b8323a"/>`;
+  else if(ex==='thinking')s+=dot(L,3.2)+`<path d="M${R-5} ${y-1} h10" stroke="${ink}" stroke-width="2.6" stroke-linecap="round"/><path d="M${R-5} ${y-9} l10 -2" stroke="${ink}" stroke-width="2" stroke-linecap="round"/><path d="M${cx-3} ${y+11} q5 -3 9 1" stroke="${ink}" stroke-width="2.4" fill="none" stroke-linecap="round"/><text x="${cx+27}" y="${y-14}" font-size="16" font-weight="bold" fill="#ffd36a" font-family="sans-serif">?</text>`;
+  else if(ex==='worried')s+=dot(L,3)+dot(R,3)+`<path d="M${L-5} ${y-7} l9 -3 M${R+5} ${y-7} l-9 -3" stroke="${ink}" stroke-width="2.2" stroke-linecap="round"/><path d="M${cx-7} ${y+12} q3.5 -4 7 0 q3.5 4 7 0" stroke="${ink}" stroke-width="2.2" fill="none" stroke-linecap="round"/><path d="M${cx+26} ${y-12} q-4 6 0 8 q4 -2 0 -8z" fill="#8fd0ff"/>`;
+  return s;
+}
+const star=(x,y,r,c)=>`<path d="M${x} ${y-r} L${x+r*.3} ${y-r*.3} L${x+r} ${y-r*.2} L${x+r*.45} ${y+r*.25} L${x+r*.6} ${y+r} L${x} ${y+r*.6} L${x-r*.6} ${y+r} L${x-r*.45} ${y+r*.25} L${x-r} ${y-r*.2} L${x-r*.3} ${y-r*.3}Z" fill="${c}"/>`;
+const SKIN2='#fbd9b8';
+const KID=(hat,extra,ex)=>`<circle cx="22" cy="72" r="0"/>${extra.back||''}<circle cx="50" cy="66" r="27" fill="${SKIN2}"/><path d="M23 62 Q24 42 50 42 Q76 42 77 62 Q70 52 50 54 Q30 52 23 62Z" fill="#5a3a22"/>${hat}${face(ex,50,70)}`;
+const AV={
+  liang:ex=>KID(`<path d="M16 48 Q12 2 50 2 Q88 2 84 48Z" fill="#f07a3a"/><path d="M26 34 Q26 10 50 8 Q38 20 36 40Z" fill="#f9b04a" opacity=".8"/>${star(64,20,6,'#ffe27a')}${star(40,30,4,'#ffe27a')}<rect x="13" y="42" width="74" height="12" rx="6" fill="#f2c230"/>`,{},ex),
+  s2:ex=>KID(`<path d="M18 48 Q14 4 50 4 Q86 4 82 48Z" fill="#f29bbb"/><path d="M28 36 Q28 12 50 10 Q40 22 38 40Z" fill="#fbc7d8" opacity=".8"/><circle cx="50" cy="30" r="4" fill="#f2a000"/>${[0,72,144,216,288].map(a=>`<circle cx="${50+7*Math.cos(a*Math.PI/180)}" cy="${30+7*Math.sin(a*Math.PI/180)}" r="4.5" fill="#ffd34a"/>`).join('')}<circle cx="50" cy="30" r="3" fill="#f2a000"/><rect x="15" y="42" width="70" height="12" rx="6" fill="#f2c230"/>`,{back:`<circle cx="21" cy="78" r="10" fill="#6b4226"/><circle cx="79" cy="78" r="10" fill="#6b4226"/>`},ex),
+  s5:ex=>KID(`<path d="M20 52 Q18 12 50 12 Q82 12 80 52Z" fill="#9a5a32"/><path d="M30 40 Q30 20 48 16 Q38 28 37 44Z" fill="#c07a48" opacity=".7"/><rect x="14" y="46" width="72" height="10" rx="5" fill="#7a4424"/><circle cx="50" cy="28" r="10" fill="#fff3a0" stroke="#5a3a22" stroke-width="4"/><circle cx="50" cy="28" r="16" fill="#fff3a0" opacity=".25"/>`,{},ex),
+  s3:ex=>`<rect x="10" y="24" width="80" height="66" rx="14" fill="#2f6fd6"/><rect x="14" y="28" width="72" height="16" rx="8" fill="#5b95ea"/><ellipse cx="50" cy="58" rx="30" ry="22" fill="#dbe9fb" stroke="#f2c230" stroke-width="3"/><rect x="10" y="78" width="80" height="12" fill="#1f3f8f"/>${[0,1,2,3,4].map(i=>`<path d="M${12+i*17} 90 l8 -12 h8 l-8 12z" fill="#f2c230"/>`).join('')}<path d="M20 16 Q50 -2 80 16 L76 24 H24Z" fill="#1f3f8f"/><rect x="24" y="20" width="52" height="5" rx="2" fill="#f2c230"/><circle cx="50" cy="18" r="12" fill="#fff3a0" stroke="#f2c230" stroke-width="4"/><circle cx="50" cy="18" r="20" fill="#fff3a0" opacity=".25"/>${face(ex,50,56)}`,
+  s1:ex=>`<rect x="22" y="36" width="56" height="58" rx="24" fill="#e9b56a"/><path d="M30 46 q4 30 0 44 M70 46 q-4 30 0 44" stroke="#c98d48" stroke-width="2" fill="none"/>${[[20,30,16,'#5fae4c'],[50,18,20,'#7cc456'],[80,30,16,'#5fae4c'],[34,22,14,'#8fd060'],[66,22,14,'#8fd060'],[50,36,12,'#5fae4c']].map(([x,y,r,c])=>`<ellipse cx="${x}" cy="${y}" rx="${r}" ry="${r*.75}" fill="${c}"/>`).join('')}<path d="M24 98 q10 -18 26 -10 q16 -8 26 10z" fill="#3f8a4c"/>${face(ex,50,62)}`,
+  s4:ex=>`<path d="M14 92 Q4 60 18 34 Q30 6 50 8 Q72 6 84 32 Q98 60 86 92Z" fill="#7cc0ee"/><path d="M20 40 q-8 20 2 40 M80 40 q8 20 -2 40" stroke="#b9e2fb" stroke-width="5" fill="none" stroke-linecap="round"/><ellipse cx="50" cy="60" rx="25" ry="26" fill="#cfeafc"/>${[0,72,144,216,288].map(a=>`<circle cx="${74+6*Math.cos(a*Math.PI/180)}" cy="${24+6*Math.sin(a*Math.PI/180)}" r="4" fill="#ffd34a"/>`).join('')}<circle cx="74" cy="24" r="3" fill="#f2a000"/><path d="M14 94 q9 -10 18 0 q9 -10 18 0 q9 -10 18 0 q9 -10 18 0" stroke="#fff" stroke-width="4" fill="none"/>${face(ex,50,62,'#1f3e6e')}`
+};
+/* 頭貼：用角色圖，依劇情加上情緒小徽章與動作（開心♪、得意★、驚訝！、思考？、擔心…） */
+const EXB={happy:'♪',proud:'★',surprised:'!',thinking:'?',worried:'…'};
+const avatarSVG=(id,ex)=>{ex=EXB[ex]?ex:'happy';const own=ART[id]&&ART[id].ex&&ART[id].ex[ex];return `<span class="fx ex-${ex}" aria-hidden="true"><img src="${own||PIC(id)}" alt="">${own?'':`<b class="exb">${EXB[ex]}</b>`}</span>`};
+const ITEMS={
+  card_s1:['Fernie character card','Shifen Elementary'],card_s2:['Bella character card','Shifen Old Street'],card_s3:['Little Blue character card','Shifen Station'],card_s4:['Misty character card','Jing’an Bridge · Near End'],card_s5:['Rocky character card','Jing’an Bridge · Far End'],
+  lantern:['Team lantern (not released yet)','Release it at Lantern Square when all five lights are back'],flown:['Released lantern','Released together with the Great Lantern at Lantern Square'],
+  ticket:['Old train ticket','Car number 1921'],steps:['Bridge steps','Visit Rocky for a surprise'],frame:['Rainbow frame','A frame for your certificate'],
+  coal:['Lump of coal','Picked up while pushing the cart'],hat:['Miner’s helmet sticker','Rocky’s step-count surprise'],capsule:['Tree time capsule','A note for students 100 years from now']
+};
+const COLORS=[['Red','#e8553e','Health & safety'],['Yellow','#f2c230','Wealth & luck'],['Orange','#f08a2c','Love'],['Pink','#f29bbb','Happiness'],['Purple','#9a6ad0','Good grades'],['Blue','#4a86e0','Career success'],['Green','#4fae64','Growing up healthy'],['White','#f1efe8','A bright future']];
+const TEAMC=['#ff7a5c','#f2b844','#6fc07f','#4fd0d6','#76a6ff','#c49bf0'];
+
+let S=fresh();
+function fresh(){return{team:'',tc:TEAMC[0],intro:false,lights:{},items:{},lantern:null,released:false,steps:0,steady:null,wish:'',finished:false}}
+try{const r=localStorage.getItem('sfq-v1');if(r)S=Object.assign(fresh(),JSON.parse(r))}catch(e){}
+function save(){try{localStorage.setItem('sfq-v1',JSON.stringify(S))}catch(e){}}
+let view=!langStored()?'lang':S.team?(S.intro||Object.keys(S.lights).length?'lobby':'intro'):'login', cur=null, stepIdx=0, bagTab='codex', resetArm=false, onLeave=null;
+const app=document.getElementById('app'), layer=document.getElementById('layer');
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const nLights=()=>IDS.filter(i=>S.lights[i]).length;
+function go(v){closeTalk();if(onLeave){const f=onLeave;onLeave=null;f()}view=v;render();window.scrollTo(0,0)}
+function give(k,v){S.items[k]=v===undefined?true:v;save()}
+function say(id,text,ex){const c=CH[id];return `<div class="say" style="--c:${c.c}"><div class="avatar fa">${avatarSVG(id,ex)}</div><p class="bubble">${esc(text)}</p></div>`}
+/* 關卡頁上方的角色會隨答題換表情 */
+function setFace(ex){const h=document.getElementById('hf');if(!h||!cur)return;if(h.dataset.ex===ex)return;h.dataset.ex=ex;h.innerHTML=avatarSVG(cur,ex);const s=h.firstChild;s.classList.add('fxpop')}
+function shake(el){el.classList.remove('shake');void el.offsetWidth;el.classList.add('shake')}
+function bagBtn(){return `<button class="btn bagbtn" id="bagbtn">Bag<span>${nLights()}</span></button>`}
+function bindBag(){const b=document.getElementById('bagbtn');if(b)b.onclick=()=>go('bag')}
+
+/* ---------- 選語言（第一次打開時）：兩種語言並排，不翻譯 ---------- */
+/* i18n-keep-start */
+const LANGPAGE=`<h1 class="langh">十分・願起<small>Shifen: Rising Wishes</small></h1>
+  <div class="langart"><img src="chars/lantern.webp" alt=""><img class="lme" src="chars/liang_full.webp" alt=""></div>
+  <div class="card langcard"><h2>請選擇語言<small>Choose your language</small></h2>
+  <button class="btn block" data-l="zh">中文</button><button class="btn block" data-l="en">English</button></div>`;
+/* i18n-keep-end */
+function vLang(){
+  app.innerHTML=LANGPAGE;
+  app.querySelectorAll('[data-l]').forEach(b=>b.onclick=()=>{if(!useLang(b.dataset.l))go(S.team?(S.intro||Object.keys(S.lights).length?'lobby':'intro'):'login')});
+}
+
+/* ---------- 登入 ---------- */
+function vLogin(){
+  app.innerHTML=`
+  <div class="top"><div class="tag">Shifen Elementary gate · QR code sign</div><button class="linkbtn" id="langsw">${LANGBTN}</button></div>
+  <h1>Shifen: Rising Wishes</h1>
+  <div class="hero" style="--c:var(--c-liang)">${photo('liang')}<div><div class="tag">Hero · Team guide</div><h2>Hope</h2><p class="small muted">With a telescope, Hope helps everyone find every light in Shifen.</p></div></div>
+  <div class="cast">${IDS.map(id=>`<img src="${PIC(id)}" alt="${CH[id].n}" style="--c:${CH[id].c}">`).join('')}<img src="${PIC('liang')}" alt="Hope" style="--c:var(--c-liang)"></div>
+  ${say('liang','Welcome to Shifen! I’m Hope. Five friends are each guarding a light, and you can visit them in any order. First, give your team a name!','proud')}
+  <div class="card">
+    <label for="team">Team name</label>
+    <input type="text" id="team" maxlength="12" placeholder="e.g. The Shifen Stars" value="${esc(S.team)}">
+    <span>Team color</span>
+    <div class="sw" id="tcs">${TEAMC.map(c=>`<button style="--s:${c}" data-c="${c}" class="${c===S.tc?'on':''}" aria-label="Team color"></button>`).join('')}</div>
+    <p class="msg bad" id="m"></p>
+    <button class="btn block" id="go">Create team</button>
+  </div>
+  <div class="card gb"><h3>Message board</h3><p class="small muted">Notes from teams who played before you:</p><div id="gbl"></div></div>
+  <p class="small muted">Prototype note: at the real event, scanning the sign at the school gate opens this page. Your progress is saved only in this phone’s browser.</p>`;
+  document.getElementById('langsw').onclick=()=>useLang(LANG==='zh'?'en':'zh');
+  gbFill(document.getElementById('gbl'),'No messages yet. Finish the quest and your team can be the first to leave one!');
+  app.querySelectorAll('#tcs button').forEach(b=>b.onclick=()=>{S.tc=b.dataset.c;app.querySelectorAll('#tcs button').forEach(x=>x.classList.toggle('on',x===b))});
+  document.getElementById('go').onclick=()=>{const t=document.getElementById('team').value.trim();if(!t){const m=document.getElementById('m');m.textContent='Please enter a team name first.';shake(m);return}S.team=t;save();go('intro')};
+}
+
+/* ---------- 第一人稱插圖 ---------- */
+const SKIN='#f1c9a5';
+function svgWrap(label,inner,id){return `<svg viewBox="0 0 320 200" class="pic" ${id?`id="${id}"`:''} role="img" aria-label="${label}" xmlns="http://www.w3.org/2000/svg">${inner}</svg>`}
+function grad(id,a,b){return `<defs><linearGradient id="${id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${a}"/><stop offset="1" stop-color="${b}"/></linearGradient></defs><rect width="320" height="200" fill="url(#${id})"/>`}
+/* 自己的手：袖子是隊伍代表色 */
+function hand(x,y,f,r){return `<g transform="translate(${x} ${y}) rotate(${r||0}) scale(${f} 1)"><path d="M-17 64 L-13 4 L13 4 L19 64Z" style="fill:${S.tc}"/><rect x="-14" y="0" width="28" height="7" rx="3" fill="#f3f0e8" opacity=".75"/><ellipse cx="0" cy="-8" rx="14" ry="12" fill="${SKIN}"/><path d="M-9 -15 v-9 M-2 -17 v-10 M5 -16 v-9" stroke="${SKIN}" stroke-width="6" stroke-linecap="round"/><path d="M-13 -6 q-9 -4 -8 -12" stroke="${SKIN}" stroke-width="6" stroke-linecap="round" fill="none"/></g>`}
+/* 透視橫線：鐵道枕木、橋板。off 增加 = 往自己這邊移動 */
+function persp(fl,fr,fy,nl,nr,ny,N,off,col){let s='';for(let k=0;k<N;k++){const t=(((k+off)%N)+N)%N/N,u=t*t,y=fy+(ny-fy)*u;s+=`<line x1="${(fl+(nl-fl)*u).toFixed(1)}" y1="${y.toFixed(1)}" x2="${(fr+(nr-fr)*u).toFixed(1)}" y2="${y.toFixed(1)}" stroke="${col}" stroke-width="${(.6+3*u).toFixed(2)}"/>`}return s}
+/* 天燈圖（使用者提供）。放飛與結局畫面雙手捧著的就是這盞 */
+const LANTERN='chars/lantern.webp';
+function lanternG(){return `<g id="lt" class="lt"><image href="${LANTERN}" x="106" y="56" width="108" height="122"/></g>`}
+function skyLanterns(pts){return pts.map(([x,y,s])=>`<path d="M-6 -8 L6 -8 L4 8 L-4 8Z" fill="#ffcf7a" transform="translate(${x} ${y}) scale(${s||1})" style="filter:drop-shadow(0 0 4px #ffb54a)"/>`).join('')}
+function bridgeInner(off){
+  const cab=(t)=>{const a=(1-t)**2,b=2*(1-t)*t,c=t*t;return [a*36+b*110+c*151,a*14+b*90+c*96]};
+  const hang=[.12,.26,.4,.54,.68,.82].map(t=>{const [bx,by]=cab(t),rx=30+120*t,ry=168-66*t;return `<line x1="${bx.toFixed(1)}" y1="${by.toFixed(1)}" x2="${rx.toFixed(1)}" y2="${ry.toFixed(1)}"/><line x1="${(320-bx).toFixed(1)}" y1="${by.toFixed(1)}" x2="${(320-rx).toFixed(1)}" y2="${ry.toFixed(1)}"/>`}).join('');
+  return grad('g4','#a8d4ee','#e8f4f8')+`
+  <path d="M0 98 L60 58 L120 90 L170 52 L230 86 L290 60 L320 72 L320 120 L0 120Z" fill="#4f8a5c"/>
+  <rect y="104" width="320" height="96" fill="#5aa3c8"/>
+  <path d="M10 130 q10 -4 20 0 M260 150 q12 -4 24 0 M40 176 q12 -4 24 0 M280 120 q8 -3 16 0" stroke="#d6eef8" stroke-width="2" fill="none"/>
+  <path d="M70 200 L152 104 L168 104 L250 200Z" fill="#a07e56"/>
+  <g id="pl">${persp(152,168,104,70,250,200,14,off,'#6b4f32')}</g>
+  <rect x="146" y="86" width="4" height="18" fill="#b8322a"/><rect x="170" y="86" width="4" height="18" fill="#b8322a"/>
+  <g stroke="#555" stroke-width="1.2">${hang}</g>
+  <path d="M30 168 L150 102 M290 168 L170 102" stroke="#e8e1d0" stroke-width="3"/>
+  <path d="M36 14 Q110 90 151 96 M284 14 Q210 90 169 96" stroke="#3a3a3a" stroke-width="3" fill="none"/>
+  <rect x="14" y="0" width="22" height="200" fill="#b8322a"/><rect x="284" y="0" width="22" height="200" fill="#b8322a"/>`}
+const farT=p=>{const s=1+p*1.8;return `translate(160 104) scale(${s.toFixed(3)}) translate(-160 -104)`};
+function s5Inner(p){return bridgeInner(p*6)+`
+  <g id="far" transform="${farT(p)}"><path d="M126 104 Q160 66 194 104Z" fill="#3f6e48"/><path d="M152 104 L152 94 Q160 86 168 94 L168 104Z" fill="#2a2018"/><text x="160" y="84" text-anchor="middle" font-size="7" fill="#1b1b1b" font-family="sans-serif">Far side</text></g>
+  <g id="hands"><path d="M40 200 L70 150 L250 150 L280 200Z" fill="#7a5a3a"/><path d="M70 150 L250 150 L244 160 L76 160Z" fill="#9a7a52"/><path d="M80 152 Q100 126 126 148 Q152 122 182 148 Q212 124 240 152Z" fill="#1d1d1d"/>${hand(92,176,1,20)}${hand(228,176,-1,-20)}</g>`}
+const SCENE={
+  s1:()=>`<img src="chars/s1_scene.webp" class="pic" alt="Your view: standing in front of the old Bishop Wood tree at the Shifen Elementary gate, with Fernie peeking out from behind it">`,
+  s2:()=>`<img src="chars/s2_scene.webp" class="pic" alt="Your view: Shifen Old Street at night, holding a glowing red star lantern, with lanterns filling the sky">`,
+  s3:()=>`<img src="chars/s3_scene.webp" class="pic" alt="Your view: on the Shifen Station platform holding a Pingxi Line ticket, as Little Blue the train pulls in smiling">`,
+  s4:()=>`<img src="chars/s4_scene.webp" class="pic" alt="Your view: at sunset at the start of Jing’an Suspension Bridge, the wooden deck leading to the far side, a mine entrance on the left">`,
+  s5:()=>`<img src="chars/s5_scene.webp" class="pic" alt="Your view: on Jing’an Suspension Bridge at sunset, pushing a cart full of coal toward the far side">`
+};
+
+/* ---------- 大廳：十分地圖（主角走到站點就觸發關卡） ---------- */
+/* 十分地圖（chars/map.webp，1024×1536）。座標單位 = 圖片像素 ÷ 3.2，整張圖是 320×480 單位 */
+const MAPU=v=>v/3.2;
+const POS={s1:[780,252],s2:[730,432],s3:[150,458],s4:[228,812],s5:[600,1300]};
+for(const k in POS)POS[k]=POS[k].map(MAPU);
+const HOME=[465,632].map(MAPU);      /* 天燈廣場：出發點 */
+const RIV=[[0,1010],[250,1000],[450,975],[650,950],[850,925],[1024,905]].map(p=>p.map(MAPU)); /* 基隆河中線 */
+const riverY=x=>{for(let i=1;i<RIV.length;i++){const [x0,y0]=RIV[i-1],[x1,y1]=RIV[i];if(x<=x1)return y0+(y1-y0)*(x-x0)/(x1-x0)}return RIV[RIV.length-1][1]};
+const BR=[[322,858],[598,1098]].map(p=>p.map(MAPU));      /* 靜安吊橋兩端（北岸、南岸） */
+const BLOCK=[[600,70,850,205],[830,95,995,228],[25,245,325,372],[575,312,1015,404],[575,460,1015,552],[760,1105,1024,1335],[888,670,1024,960]].map(r=>r.map(MAPU)); /* 校舍、老樹、車站、老街兩排店、礦坑、瀑布岩壁 */
+const segD=(p,a,b)=>{const dx=b[0]-a[0],dy=b[1]-a[1],t=Math.max(0,Math.min(1,((p[0]-a[0])*dx+(p[1]-a[1])*dy)/(dx*dx+dy*dy)));return Math.hypot(p[0]-a[0]-t*dx,p[1]-a[1]-t*dy)};
+const onBridge=p=>segD(p,BR[0],BR[1])<12; /* 橋面寬度約等於圖上的吊橋 */
+const walkable=p=>p[0]>=12&&p[0]<=308&&p[1]>=44&&p[1]<=462&&(onBridge(p)||(Math.abs(p[1]-riverY(p[0]))>27&&!BLOCK.some(([x0,y0,x1,y1])=>p[0]>x0&&p[0]<x1&&p[1]>y0&&p[1]<y1)));
+/* 找路：在 5 單位的格子上走 A*，再把路線拉直；點到不能走的地方，就走到離它最近能站的位置 */
+const GC=5,GW=Math.ceil(320/GC),GH=Math.ceil(480/GC);
+let GRID=null;
+function grid(){if(!GRID){GRID=new Uint8Array(GW*GH);for(let j=0;j<GH;j++)for(let i=0;i<GW;i++)GRID[j*GW+i]=walkable([i*GC+GC/2,j*GC+GC/2])?1:0}return GRID}
+const clear=(a,b)=>{const d=Math.hypot(b[0]-a[0],b[1]-a[1]),n=Math.ceil(d/1.5);for(let k=1;k<=n;k++){const t=k/n;if(!walkable([a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t]))return false}return true};
+function nearCell(i,j){const G=grid();if(i>=0&&j>=0&&i<GW&&j<GH&&G[j*GW+i])return [i,j];
+  for(let r=1;r<40;r++)for(let dj=-r;dj<=r;dj++)for(let di=-r;di<=r;di++){if(Math.max(Math.abs(di),Math.abs(dj))!==r)continue;const a=i+di,b=j+dj;if(a>=0&&b>=0&&a<GW&&b<GH&&G[b*GW+a])return [a,b]}return null}
+function findPath(from,to){
+  if(clear(from,to))return [to];
+  const G=grid(),s=nearCell(Math.floor(from[0]/GC),Math.floor(from[1]/GC)),e=nearCell(Math.floor(to[0]/GC),Math.floor(to[1]/GC));if(!s||!e)return [];
+  const goal=walkable(to)?to:[e[0]*GC+GC/2,e[1]*GC+GC/2];
+  const N=GW*GH,gs=new Float32Array(N).fill(1e9),prev=new Int32Array(N).fill(-1),closed=new Uint8Array(N),open=[];
+  const si=s[1]*GW+s[0],ei=e[1]*GW+e[0];gs[si]=0;open.push([0,si]);
+  const h=k=>{const dx=Math.abs(k%GW-e[0]),dy=Math.abs((k/GW|0)-e[1]);return Math.max(dx,dy)+.414*Math.min(dx,dy)};
+  while(open.length){let bi=0;for(let k=1;k<open.length;k++)if(open[k][0]<open[bi][0])bi=k;const [,c]=open.splice(bi,1)[0];
+    if(c===ei)break;if(closed[c])continue;closed[c]=1;const ci=c%GW,cj=c/GW|0;
+    for(let dj=-1;dj<=1;dj++)for(let di=-1;di<=1;di++){if(!di&&!dj)continue;const a=ci+di,b=cj+dj;if(a<0||b<0||a>=GW||b>=GH)continue;const k=b*GW+a;
+      if(!G[k]||closed[k]||(di&&dj&&(!G[cj*GW+a]||!G[b*GW+ci]))||!clear([ci*GC+GC/2,cj*GC+GC/2],[a*GC+GC/2,b*GC+GC/2]))continue;const ng=gs[c]+(di&&dj?1.414:1);
+      if(ng<gs[k]){gs[k]=ng;prev[k]=c;open.push([ng+h(k),k])}}}
+  if(prev[ei]<0&&ei!==si)return [];
+  const pts=[goal];for(let k=prev[ei];k>=0&&k!==si;k=prev[k])pts.unshift([k%GW*GC+GC/2,(k/GW|0)*GC+GC/2]);
+  const out=[];let cur=from,i=0;while(i<pts.length){let j=pts.length-1;while(j>i&&!clear(cur,pts[j]))j--;out.push(pts[j]);cur=pts[j];i=j+1}
+  return out}
+const TRIG=17;                       /* 走進這個距離就到站 */
+let lobbyStop=null;
+/* 全螢幕十分世界：鏡頭跟著小望走。座標沿用地圖單位（320×360），畫面放大 K 倍 */
+const K=3,WW=320*K,WH=480*K;
+/* 天燈由下往上亮：第 1 道光點亮火焰和燈口，之後每道光往上亮一格，5 道光全亮（燈身約在圖的上方 66%） */
+const LFILL=n=>n<=0?'100%':n>=5?'0%':(66*(1-n/5)).toFixed(1)+'%';
+const DIRS=['east','southeast','south','southwest','west','northwest','north','northeast'];
+let sheetOpen=false;
+function vLobby(){
+  const n=nLights();
+  let banner='';
+  if(S.lantern&&!S.released){
+    banner=`<div class="hchip warm"><b>Lantern waiting</b><span>${n===5?'All five lights are back! Walk to Lantern Square to release your lantern.':'Your lantern from Bella’s workshop is in your bag. Release it at Lantern Square once all five lights are back.'}</span></div>`;
+  }
+  const hello=n===0?`${S.team}, come explore Shifen with me! Hold or tap the screen and I’ll walk there. Reach a friend and their quest begins!`
+    :n<5?`${n} ${n===1?'light':'lights'} collected! Follow the guide in the top left to find the next friend.`:'All five lights are here! Go back to Lantern Square and light the lantern!';
+  /* 天燈：每拿到一道光亮一階；剛過關回來時，從上一階慢慢亮到這一階 */
+  const shown=typeof S.lampN==='number'?Math.min(S.lampN,n):n,up=n>shown;
+  const greet=up?(n<5?`The lantern got brighter! ${5-n} more ${5-n===1?'light':'lights'} to go.`:'All five lights are back and the lantern is glowing! Walk to Lantern Square to light it!'):hello;
+  app.innerHTML=`<div id="world" class="world" aria-label="Map of Shifen: hold or tap to make Hope walk there. Reach a friend to start their quest">
+    <div id="wmap" style="width:${WW}px;height:${WH}px">
+      <img class="mapimg" src="chars/map.webp" alt="" width="${WW}" height="${WH}" draggable="false">
+      <div class="lamp ${up?'up':''} ${n===5&&!up?'full':''} ${shown===0?'zero':''}" id="lamp" style="left:${HOME[0]*K}px;top:${HOME[1]*K}px;z-index:${Math.round(HOME[1])};--k:${(shown/5).toFixed(2)};--fill:${LFILL(shown)}"><i class="halo"></i><i class="lshadow"></i><div class="lbox"><img class="base" src="${LANTERN}" alt=""><img class="lit" src="${LANTERN}" alt="Lantern: ${n} / 5 lit"></div><b>${n} / 5</b></div>
+      ${IDS.map(id=>{const [x,y]=POS[id],c=CH[id];return `<button class="npc ${S.lights[id]?'lit':''}" data-node="${id}" style="left:${x*K}px;top:${y*K}px;z-index:${Math.round(y)};--c:${LC(id)}" aria-label="Walk to ${c.place} to find ${c.n}"><i class="pad"></i><img src="${ART[id].full}" alt=""><b>${S.lights[id]?'✓ ':''}${c.place.split(' · ')[0]}</b></button>`}).join('')}
+      <div id="me" class="me"><i class="glow"></i><i class="shadow"></i><div class="mew" id="mew"><img src="${ART.liang.full}" alt="Hope (you)"></div><p class="mebub" id="mebub">${esc(greet)}</p></div>
+    </div>
+    <div class="hud top">
+      <div class="hpill"><div class="tag">Game lobby</div><div class="team" style="color:${S.tc}">${esc(S.team)}</div></div>
+      <div class="hright"><div class="lightbar hpill" aria-label="${n} lights collected">${IDS.map(id=>`<i style="--c:${LC(id)}" class="${S.lights[id]?'lit':''}"></i>`).join('')}</div>
+        <button class="btn ghost hbtn" id="menu" aria-label="Stations and settings">☰</button></div>
+    </div>
+    <div class="hud guide">
+      <div class="hpill grow"><svg viewBox="0 0 24 24" width="30" height="30" aria-hidden="true"><circle cx="12" cy="12" r="10.5" fill="none" stroke="#ffd27a" stroke-width="1.5"/><g id="needle"><path d="M12 4 L15 12 L12 11 L9 12Z" fill="#ffd27a"/><path d="M12 20 L15 12 L12 13 L9 12Z" fill="#ffd27a55"/></g></svg>
+        <div><b id="gt">Guide</b><span id="gs"></span></div></div>
+      ${banner}
+    </div>
+    <div class="track" aria-hidden="true">${IDS.map(id=>`<i style="--c:${LC(id)}" class="${S.lights[id]?'lit':''}"></i>`).join('')}<i class="lt ${n===5?'lit':''}"></i></div>
+    <p class="hud hint">Arrow keys or WASD to walk · Shift to run · or hold/tap the screen</p>
+    <div id="ask" class="wask" role="dialog" aria-live="polite" hidden></div>
+  </div>
+  <div class="sheet" id="sheet" ${sheetOpen?'':'hidden'}><div class="sheetin">
+    <div class="top"><h3 style="margin:0">Choose a station</h3><button class="btn ghost" id="close">Close</button></div>
+    <div class="stlist">${IDS.map(id=>{const c=CH[id];return `<button class="st" data-st="${id}" style="--c:${c.c}"><img class="thumb" src="${PIC(id)}" alt=""><div><b>${c.n}: ${c.title}</b><span>${c.place}</span></div><em class="${S.lights[id]?'got':''}" style="--c:${LC(id)}">${S.lights[id]?c.light:'Not yet'}</em></button>`}).join('')}</div>
+    <button class="btn block" id="end" ${n?'':'disabled'}>Light the lantern (finish)</button>
+    <div class="foot" style="gap:18px;flex-wrap:wrap"><button class="linkbtn" id="story">Watch the opening story</button><button class="linkbtn" id="gbopen">Message board</button><button class="linkbtn" id="langsw">${LANGBTN}</button><button class="linkbtn" id="reset">${resetArm?'Tap again to erase all progress':'Start over (for testing)'}</button></div>
+  </div></div>
+  ${bagBtn()}`;
+  document.body.classList.add('inworld');
+  const sheet=document.getElementById('sheet');
+  document.getElementById('menu').onclick=()=>{sheetOpen=true;sheet.hidden=false};
+  document.getElementById('close').onclick=()=>{sheetOpen=false;sheet.hidden=true};
+  sheet.onclick=e=>{if(e.target===sheet){sheetOpen=false;sheet.hidden=true}};
+  app.querySelectorAll('[data-st]').forEach(el=>{el.onclick=()=>{sheetOpen=false;S.pos=[POS[el.dataset.st][0],POS[el.dataset.st][1]];save();openStation(el.dataset.st)}});
+  if(up)setTimeout(()=>{const l=document.getElementById('lamp');if(l){l.style.setProperty('--k',(n/5).toFixed(2));l.style.setProperty('--fill',LFILL(n));l.classList.remove('zero');if(n===5)setTimeout(()=>l.classList.add('full'),2000);l.classList.add('glow')}},800);
+  S.lampN=n;save();
+  walker();
+  document.getElementById('end').onclick=()=>{sheetOpen=false;go('ending')};
+  document.getElementById('story').onclick=()=>{sheetOpen=false;go('intro')};
+  document.getElementById('langsw').onclick=()=>useLang(LANG==='zh'?'en':'zh');
+  document.getElementById('gbopen').onclick=()=>{sheetOpen=false;sheet.hidden=true;modal(`<h2>Message board</h2><div id="gbm" class="gbscroll"></div><button class="btn block" id="ok">Close</button>`);gbFill(document.getElementById('gbm'),'No messages yet. Finish the quest and take your team photo, then you can leave one!')};
+  document.getElementById('reset').onclick=()=>{if(!resetArm){resetArm=true;render();return}resetArm=false;sheetOpen=false;S=fresh();save();storyI=0;go('login')};
+  bindBag();
+}
+
+/* 小望走路：按住畫面朝手指走、點一下走過去（要過河會自動走吊橋）、方向鍵／WASD，Shift 快步；走進站點的光圈就觸發關卡 */
+function walker(){
+  if(lobbyStop)lobbyStop();
+  const world=document.getElementById('world'),wmap=document.getElementById('wmap'),me=document.getElementById('me'),mew=document.getElementById('mew'),bub=document.getElementById('mebub');
+  let p=(S.pos&&walkable(S.pos))?[S.pos[0],S.pos[1]]:[HOME[0],HOME[1]+50],way=[],keys=new Set(),tm=0,last=0,busy=false,face=-1,saveT=0,hold=false,fast=false,cx=null,cy=null,alive=true;
+  const n5=nLights()===5;
+  const inside=new Set(IDS.filter(id=>Math.hypot(p[0]-POS[id][0],p[1]-POS[id][1])<TRIG+6));
+  if(Math.hypot(p[0]-HOME[0],p[1]-HOME[1])<20)inside.add('home');
+  const bubT=setTimeout(()=>bub.classList.add('off'),6500);
+  const toWorld=(x,y)=>{const r=wmap.getBoundingClientRect();return [(x-r.left)/K,(y-r.top)/K]};
+  let planT=0,goal=null,retry=0;
+  const plan=(t,throttle)=>{const now=performance.now();if(throttle&&now-planT<120)return;planT=now;
+    goal=[Math.max(12,Math.min(308,t[0])),Math.max(44,Math.min(462,t[1]))];retry=0;way=findPath(p,goal)};
+  const tryMove=(dx,dy)=>{const n=[p[0]+dx,p[1]+dy];if(walkable(n)){p=n;return true}
+    if(walkable([p[0]+dx,p[1]])){p=[p[0]+dx,p[1]];return true}if(walkable([p[0],p[1]+dy])){p=[p[0],p[1]+dy];return true}return false};
+  /* 走到站點先問要不要闖關；選「先不要」就留在原地，可以繼續走 */
+  const ask=document.getElementById('ask');
+  const arriveAt=id=>{busy=true;hold=false;way=[];keys.clear();S.pos=[p[0],p[1]];save();draw(false);
+    const home=id==='home',c=CH[id];
+    const nd=home?null:wmap.querySelector(`[data-node="${id}"]`);if(nd)nd.classList.add('arrive');
+    ask.style.setProperty('--c',home?'#ffb54a':LC(id));
+    ask.innerHTML=home?`<b>Back at Lantern Square!</b><p>All five lights are here. Light the lantern now?</p><div class="row"><button class="btn" id="askgo">Light it!</button><button class="btn ghost" id="askno">Keep exploring</button></div>`
+      :`${nd?`<img src="${ART[id].full}" alt="">`:''}<div><b>You made it! ${c.place.split(' · ')[0]}</b><p>${c.n}: ${c.title}. Start this quest?</p><div class="row"><button class="btn" id="askgo">Start quest</button><button class="btn ghost" id="askno">Not now</button></div></div>`;
+    ask.hidden=false;
+    document.getElementById('askgo').onclick=()=>{ask.hidden=true;if(home)go('ending');else openStation(id)};
+    document.getElementById('askno').onclick=()=>{ask.hidden=true;if(nd)nd.classList.remove('arrive');busy=false;last=0};
+    document.getElementById('askgo').focus()};
+  const triggers=id=>id==='home'?n5:!S.lights[id]; /* 已經闖過的關卡不再觸發 */
+  /* 指引：最近一位還沒拿到光的夥伴；五道光都到齊就指向天燈廣場 */
+  const guide=()=>{let tid=null,tp=HOME,best=1e9;
+    if(!n5)for(const id of IDS){if(S.lights[id])continue;const d=Math.hypot(POS[id][0]-p[0],POS[id][1]-p[1]);if(d<best){best=d;tid=id;tp=POS[id]}}
+    const dx=tp[0]-p[0],dy=tp[1]-p[1],d=Math.hypot(dx,dy),a=Math.atan2(dy,dx);
+    const name=tid?`${CH[tid].n} · ${CH[tid].place.split(' · ')[0]}`:'Lantern Square';
+    document.getElementById('gt').textContent=tid||n5?`Guide: ${name}`:'All five stations done! Replay any one you like';
+    document.getElementById('gs').textContent=(tid||n5)?(d<TRIG+4?'Right here!':`Head ${DIRS[((Math.round(a/(Math.PI/4))%8)+8)%8]} · about ${Math.max(1,Math.round(d/4))} steps`):'';
+    document.getElementById('needle').setAttribute('transform',`rotate(${(a*180/Math.PI+90).toFixed(0)} 12 12)`)};
+  /* 天燈剛變亮：鏡頭先停在天燈上一會兒，再回到小望身上（一動就馬上回來） */
+  let focusT=document.querySelector('#lamp.up')?performance.now()+3000:0;
+  const cam=snap=>{const vw=world.clientWidth,vh=world.clientHeight,f=focusT&&performance.now()<focusT,fx=f?HOME[0]:p[0],fy=f?HOME[1]-14:p[1];
+    const tx=WW<=vw?-(vw-WW)/2:Math.max(0,Math.min(WW-vw,fx*K-vw/2)),ty=WH<=vh?-(vh-WH)/2:Math.max(0,Math.min(WH-vh,fy*K-vh*.55));
+    if(!f&&focusT){focusT=0;snap=false}
+    if(snap||cx===null){cx=tx;cy=ty}else{cx+=(tx-cx)*.18;cy+=(ty-cy)*.18}
+    wmap.style.transform=`translate(${(-cx).toFixed(1)}px,${(-cy).toFixed(1)}px)`};
+  const draw=moving=>{me.style.left=(p[0]*K).toFixed(1)+'px';me.style.top=(p[1]*K).toFixed(1)+'px';me.style.zIndex=Math.round(p[1])+1;
+    mew.classList.toggle('flip',face>0);me.classList.toggle('walk',!!moving)};
+  /* 依實際經過的時間移動，切成小步檢查，才不會一步跨過站點 */
+  const frame=()=>{tm=0;if(!alive)return;const ts=performance.now(),dt=Math.min(.5,(ts-(last||ts))/1000);last=ts;
+    let moving=false;
+    if(!busy){let budget=(fast||keys.has('f')?120:72)*dt;
+      while(budget>0){const sp=Math.min(2,budget);budget-=sp;let mv=false;
+        if(keys.size&&[...keys].some(k=>k!=='f')){way=[];let dx=(keys.has('r')?1:0)-(keys.has('l')?1:0),dy=(keys.has('d')?1:0)-(keys.has('u')?1:0);const L=Math.hypot(dx,dy)||1;
+          if(dx||dy){if(dx)face=dx>0?1:-1;mv=tryMove(dx/L*sp,dy/L*sp)}}
+        else if(way.length){const t=way[0],dx=t[0]-p[0],dy=t[1]-p[1],d=Math.hypot(dx,dy);
+          if(Math.abs(dx)>.5)face=dx>0?1:-1;
+          if(d<=sp){p=[t[0],t[1]];way.shift();mv=true}else if(tryMove(dx/d*sp,dy/d*sp))mv=true;else if(goal&&retry<3){retry++;way=findPath(p,goal);mv=way.length>0}else way=[]}
+        if(!mv)break;moving=true;
+        let hit=null;
+        for(const id of IDS){const d=Math.hypot(p[0]-POS[id][0],p[1]-POS[id][1]);if(d<TRIG){if(!inside.has(id)){inside.add(id);if(triggers(id))hit=id}}else if(d>TRIG+6)inside.delete(id)}
+        if(n5){const d=Math.hypot(p[0]-HOME[0],p[1]-HOME[1]);if(d<14){if(!inside.has('home')){inside.add('home');hit='home'}}else if(d>22)inside.delete('home')}
+        if(hit){draw(false);cam();arriveAt(hit);break}}
+      if(moving){bub.classList.add('off');if(ts-saveT>1000){saveT=ts;S.pos=[p[0],p[1]];save()}}
+      else if(last&&!way.length){S.pos=[p[0],p[1]]}}
+    if(!busy)draw(moving);cam();guide();
+    tm=setTimeout(frame,16)};
+  world.addEventListener('pointerdown',e=>{if(busy||e.target.closest('.hud,.hchip,.track,#menu,.wask'))return;focusT=0;
+    const nd=e.target.closest('[data-node]');if(nd){const id=nd.dataset.node;if(triggers(id)&&Math.hypot(p[0]-POS[id][0],p[1]-POS[id][1])<TRIG+6)arriveAt(id);else plan(POS[id]);return}
+    hold=true;fast=e.shiftKey;try{world.setPointerCapture(e.pointerId)}catch(_){}plan(toWorld(e.clientX,e.clientY))});
+  world.addEventListener('pointermove',e=>{if(hold&&!busy)plan(toWorld(e.clientX,e.clientY),true)});
+  const up=()=>{hold=false};world.addEventListener('pointerup',up);world.addEventListener('pointercancel',up);
+  wmap.querySelectorAll('[data-node]').forEach(nd=>nd.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();if(!busy){const id=nd.dataset.node;if(triggers(id)&&Math.hypot(p[0]-POS[id][0],p[1]-POS[id][1])<TRIG+6)arriveAt(id);else plan(POS[id])}}});
+  const KM={ArrowUp:'u',ArrowDown:'d',ArrowLeft:'l',ArrowRight:'r',w:'u',s:'d',a:'l',d:'r',W:'u',S:'d',A:'l',D:'r',Shift:'f'};
+  const typing=()=>/INPUT|TEXTAREA|SELECT/.test(document.activeElement&&document.activeElement.tagName)||!document.getElementById('sheet').hidden;
+  const kd=e=>{const k=KM[e.key];if(!k||busy||typing())return;focusT=0;if(k!=='f')e.preventDefault();keys.add(k)};
+  const ku=e=>{const k=KM[e.key];if(k)keys.delete(k)};
+  const blur=()=>{keys.clear();hold=false};
+  window.addEventListener('keydown',kd);window.addEventListener('keyup',ku);window.addEventListener('blur',blur);
+  draw(false);cam(true);guide();frame();
+  lobbyStop=()=>{alive=false;clearTimeout(tm);clearTimeout(bubT);busy=true;window.removeEventListener('keydown',kd);window.removeEventListener('keyup',ku);window.removeEventListener('blur',blur);
+    S.pos=[p[0],p[1]];save();document.body.classList.remove('inworld');lobbyStop=null};
+  onLeave=lobbyStop;
+}
+
+/* ---------- 關卡框架 ---------- */
+function openStation(id){cur=id;stepIdx=0;go('station')}
+function vStation(){
+  const c=CH[cur];
+  app.innerHTML=`
+  <div class="top"><button class="btn ghost" id="back">Lobby</button><div class="tag" style="text-align:right">${c.place}</div></div>
+  <div style="--c:${c.c}" class="row"><div class="avatar fa big" id="hf"></div><div style="flex:1;min-width:0"><div class="tag">${c.n}</div><h2>${c.title}</h2></div></div>
+  <div id="stage" style="--c:${c.c};display:flex;flex-direction:column;gap:14px"></div>`;
+  document.getElementById('back').onclick=()=>go('lobby');
+  const stg=document.getElementById('stage');
+  /* 答對 → 得意，答錯 → 驚訝／擔心 */
+  let bad=0;
+  new MutationObserver(ms=>{let el=null;for(const m of ms){const t=m.target.nodeType===1?m.target:m.target.parentElement;const e=t&&t.closest&&t.closest('.msg');if(e)el=e}
+    if(!el||!el.textContent.trim())return;
+    if(el.classList.contains('ok')){bad=0;setFace('proud')}else if(el.classList.contains('bad')){bad++;setFace(bad>1?'worried':'surprised')}})
+    .observe(stg,{subtree:true,attributes:true,attributeFilter:['class'],childList:true,characterData:true});
+  runStep();
+}
+const ARRIVE_EX={s1:'happy',s2:'thinking',s3:'worried',s4:'happy',s5:'worried'};
+const STORY_EX={s1:['proud'],s2:['worried'],s3:['thinking','happy'],s4:['surprised'],s5:['proud']};
+function runStep(){
+  const st=document.getElementById('stage');const steps=STEPS[cur];
+  if(stepIdx>=steps.length){award(cur);return}
+  steps[stepIdx](st,()=>{stepIdx++;runStep();window.scrollTo(0,0)});
+  const tag=st.querySelector('.tag');
+  setFace(stepIdx===0?ARRIVE_EX[cur]:tag&&tag.textContent.startsWith('Puzzle')?'thinking':'happy');
+}
+/* 到站對話：開場幾句 → 十分小故事 → 角色說明任務 → 邀請闖關 */
+function hiLines(id){const c=CH[id],hi=DIALOG[id].hi,n=c.story.length;
+  return [...hi.slice(0,-1),
+    ...c.story.map(([t,b],i)=>[id,b,STORY_EX[id][i],'',`${c.n}’s Shifen story${n>1?` ${i+1} / ${n}`:''} | ${t}`]),
+    ...(DIALOG[id].noSay?[]:[[id,c.say,ARRIVE_EX[id]]]),hi[hi.length-1]]}
+function arrive(id){return (el,next)=>{
+  const done=S.lights[id],c=CH[id];
+  el.innerHTML=`<div class="pov">${SCENE[id]()}</div>
+
+  ${done?`<p class="small muted">You already have the ${CH[id].light}. You can play again.</p>`:''}
+  <div class="row"><button class="btn" id="here" style="flex:1">I’m here, start!</button><button class="btn ghost" id="replay">Hear it again</button></div><p class="small muted">In this prototype, just tap the button. The full version could use the phone’s location to check you’ve arrived.</p>`;
+  el.querySelector('#here').onclick=next;
+  el.querySelector('#replay').onclick=()=>talk(hiLines(id));
+  talk(hiLines(id));
+}}
+function award(id){
+  const first=!S.lights[id];S.lights[id]=true;give('card_'+id);save();
+  const c=CH[id];
+  setFace('proud');
+  talk(DIALOG[id].bye,()=>modal(`<div class="tag">${first?'You collected a light':'Lit up again'}</div><img class="limg big pop" src="${LIMG(id)}" alt="${c.light}"><h2>${c.light}</h2><p class="bubble" style="text-align:left">${esc(c.quote)}</p><p class="small muted">Added to your Light Book. ${c.n}’s character card is in your bag.</p><button class="btn block" id="ok">Put it in the bag</button>`,()=>go('lobby')));
+}
+function modal(html,onOk){
+  layer.innerHTML=`<div class="overlay" role="dialog" aria-modal="true"><div class="modal">${html}</div></div>`;
+  const ok=layer.querySelector('#ok');if(ok){ok.focus();ok.onclick=()=>{layer.innerHTML='';onOk&&onOk()}}
+}
+let toastT;
+function toast(t){clearTimeout(toastT);let el=document.getElementById('toast');if(!el){el=document.createElement('div');el.id='toast';el.style.cssText='position:fixed;left:50%;transform:translateX(-50%);bottom:calc(env(safe-area-inset-bottom,0px) + 84px);z-index:40;background:var(--card2);border:1px solid var(--glow);color:var(--ink);padding:10px 16px;border-radius:14px;max-width:min(420px,calc(100% - 32px));font-size:.95rem;box-sizing:border-box';document.body.appendChild(el)}el.textContent=t;el.hidden=false;toastT=setTimeout(()=>el.hidden=true,4200)}
+
+/* ---------- RPG 對話框 ----------
+   每句是 [說話的人, 台詞, 表情, 場景效果]；說話的人留空 = 旁白，{team} 會換成隊名。
+   點畫面或按 Enter／空白鍵：字還在跑就一次顯示完，跑完就換下一句；「跳過」直接結束。 */
+const talkBox=document.createElement('div');talkBox.id='talk';document.body.appendChild(talkBox);
+let talkEnd=null,talkStep=null,talkTyping=null;
+function closeTalk(){clearInterval(talkTyping);talkTyping=null;talkBox.innerHTML='';talkEnd=talkStep=null;document.removeEventListener('keydown',talkKey,true)}
+function talkKey(e){if(!talkEnd)return;if(e.key==='Enter'||e.key===' '){e.preventDefault();e.stopPropagation();talkStep()}else if(e.key==='Escape'){e.preventDefault();talkEnd()}}
+function talk(lines,done,onFx){
+  closeTalk();
+  if(!lines||!lines.length){if(done)done();return}
+  let i=-1,full='';
+  talkBox.innerHTML=`<div class="rpg" role="dialog" aria-label="Conversation"><button class="btn ghost rpgskip" type="button">Skip</button><div class="rpgwrap"><img class="rpgpic" alt=""><div class="rpgbox"><span class="rpgname"></span><b class="rpgex" aria-hidden="true"></b><span class="rpgtitle"></span><p class="rpgtext" aria-live="polite"></p><span class="rpgnext" aria-hidden="true">▼</span></div></div></div>`;
+  const R=talkBox.firstChild,pic=R.querySelector('.rpgpic'),nm=R.querySelector('.rpgname'),exb=R.querySelector('.rpgex'),tx=R.querySelector('.rpgtext'),tt=R.querySelector('.rpgtitle'),nx=R.querySelector('.rpgnext');
+  const end=()=>{closeTalk();if(done)done()};
+  const show=()=>{
+    const [who,raw,ex,fx,title]=lines[i],c=who&&CH[who];tt.textContent=title||'';tt.hidden=!title;R.classList.toggle('tale',!!title);full=raw.replace(/\{team\}/g,S.team||'friends');
+    if(fx&&onFx)onFx(fx);
+    R.classList.toggle('narr',!c);R.classList.toggle('right',who==='liang');R.style.setProperty('--c',c?c.c:'#ffd27a');
+    nm.textContent=c?c.n:'';nm.hidden=!c;
+    const e=EXB[ex]?ex:'happy';exb.className='rpgex ex-'+e;exb.textContent=EXB[e];exb.hidden=!c;
+    if(c){const same=pic.dataset.who===who;pic.dataset.who=who;pic.src=ART[who].full;pic.alt=c.n;pic.hidden=false;pic.className='rpgpic ex-'+e;if(!same){void pic.offsetWidth;pic.classList.add('in')}}else{pic.hidden=true;pic.dataset.who=''}
+    const ch=[...full];let k=0;tx.textContent='';nx.hidden=true;
+    talkTyping=setInterval(()=>{k++;tx.textContent=ch.slice(0,k).join('');if(k>=ch.length){clearInterval(talkTyping);talkTyping=null;nx.hidden=false}},30)};
+  const step=()=>{if(talkTyping){clearInterval(talkTyping);talkTyping=null;tx.textContent=full;nx.hidden=false;return}
+    i++;if(i>=lines.length){end();return}show()};
+  talkEnd=end;talkStep=step;
+  R.addEventListener('click',step);
+  R.querySelector('.rpgskip').onclick=e=>{e.stopPropagation();end()};
+  document.addEventListener('keydown',talkKey,true);
+  step();
+}
+/* 各站的對話：hi = 到站時，bye = 過關時（之後才出現收集到光的畫面）。liang = 主角天燈小望 */
+const DIALOG={
+  s1:{hi:[['liang','What a huge Bishop Wood tree! The first light in my telescope is twinkling in these branches.','surprised'],
+      ['s1','Ho ho, it’s Hope! And you brought new friends? I’m Fernie. I’ve stood at the gate of Shifen Elementary for more than a hundred years.','happy'],
+      ['liang','Fernie, the Great Lantern’s light is gone. Do you have one of the lights?','thinking'],
+      ['s1','The Light of 100 Years is right here with me. But I’m a little worried. Do children today still remember this old tree?','worried'],
+      ['s1','{team}, do three quests with me. When you finish, the light will come to you all by itself.','proud']],
+    bye:[['s1','There’s a new note in my tree hollow. I’ll keep it safe for a hundred years.','proud'],
+      ['liang','Fernie’s light is getting brighter!','surprised'],
+      ['s1','Off you go with the Light of 100 Years. Your next friend is waiting.','happy']]},
+  s2:{noSay:1,hi:[['s2','Oh no… wire from a fallen lantern got tangled around a little bird again…','worried'],
+      ['liang','Bella! Why do you look so worried?','surprised'],
+      ['s2','Hope, everyone loves sky lanterns, but lanterns that aren’t eco-friendly leave trash in the mountains. How can the Light of Peace shine like that?','thinking'],
+      ['liang','Then let’s make a lantern that’s kind to nature!','proud'],
+      ['s2','Great idea! {team}, let’s pick materials and build a lantern together. Keep it in your bag, and when all five lights are back, we’ll release it at Lantern Square!','happy']],
+    bye:[['s2','Bamboo, cotton paper and gold paper all go back to nature. That’s a true lantern of peace!','proud'],
+      ['liang','Our lantern is in the bag. We’ll release it at Lantern Square at the end.','happy'],
+      ['s2','The Light of Peace is yours now. Have a safe trip!','happy']]},
+  s3:{noSay:1,hi:[['s3','Toot… toot… I think I forgot something very important…','worried'],
+      ['liang','Little Blue, what’s wrong?','surprised'],
+      ['s3','My old photo is torn. What did my cars carry long ago? I can’t remember…','thinking'],
+      ['liang','Don’t worry! {team} will help you get your memories back.','proud'],
+      ['s3','Thank you! When my memories come back, the Light of the Railway will shine again.','happy']],
+    bye:[['s3','Toot toot! I remember now. I used to carry coal, and now I carry everyone’s smiles!','proud'],
+      ['liang','The Light of the Railway is back!','surprised'],
+      ['s3','Next time you ride the Pingxi Line, wave to me!','happy']]},
+  s4:{hi:[['s4','Splish splash! Welcome to Jing’an Suspension Bridge. I’m Misty the waterfall.','happy'],
+      ['liang','Misty, do you have the Light of the Bridge?','thinking'],
+      ['s4','I do. But it’s shy. Only people who listen quietly to the river and cross the bridge steadily can see it.','thinking'],
+      ['s4','{team}, are you ready to close your eyes and hear what the Keelung River is saying?','surprised']],
+    bye:[['s4','You walked so steadily! The Light of the Bridge followed you all the way across!','proud'],
+      ['liang','The river sounds so lovely.','happy'],
+      ['s4','Come visit me at Shifen Waterfall downstream. On a sunny day you might see a rainbow!','happy']]},
+  s5:{hi:[['s5','Heave… ho… it won’t budge!','worried'],
+      ['liang','Rocky! Is your coal cart stuck?','surprised'],
+      ['s5','Miners used to push carts like this many times a day. I’ve pushed once and I’m already tired.','worried'],
+      ['s5','You came just in time! {team}, let’s push together. The Light of the Mine is hidden deep in the tunnel.','proud']],
+    bye:[['s5','We made it! You’re even stronger than the old miners!','proud'],
+      ['liang','The Light of the Mine is so warm, like a miner’s headlamp.','happy'],
+      ['s5','Remember, Shifen used to be a coal town. Take this light and keep going!','happy']]}
+};
+/* 最後一幕：五位夥伴把光交回來 */
+const FINALE=[['liang','All five lights… they’re all back!','surprised'],
+  ['s1','The Light of 100 Years, for the next hundred years.','proud'],['s2','The Light of Peace, to keep the forest safe too.','happy'],['s3','The Light of the Railway, carrying everyone’s wishes.','proud'],
+  ['s4','The Light of the Bridge, flowing far away with the river.','happy'],['s5','The Light of the Mine, shining in the darkest places.','proud'],
+  ['liang','{team}, thank you! The Great Lantern is waking up. Write your team’s wish, and let’s send our lantern into the sky together!','proud']];
+
+/* ---------- 序章：主角是誰、為什麼要闖關 ---------- */
+const PROLOGUE=[
+  ['','Shifen is the home of sky lanterns. Every Lantern Festival, the Great Shifen Lantern rises over Lantern Square, sending peace to every home in the hills.','','lit'],
+  ['','But this year, just before the Lantern Festival, the Great Lantern suddenly went dark.','','dark'],
+  ['liang','How could this happen… the Great Lantern has no light at all!','worried','dark'],
+  ['liang','Oh, I forgot to introduce myself! I’m Hope, and I grew up right here at Lantern Square. My telescope can see lights very, very far away.','happy','look'],
+  ['','Hope raises the telescope and looks out over the Shifen valley…','','look'],
+  ['liang','Found them! Five tiny lights, scattered across five places in Shifen!','surprised','orbs'],
+  ['liang','The Light of 100 Years, the Light of Peace, the Light of the Railway, the Light of the Bridge and the Light of the Mine. The Great Lantern’s light split into five and ran away!','thinking','orbs'],
+  ['liang','Grandpa said that when people forget Shifen’s old stories, the lights slip away one by one.','worried','orbs'],
+  ['liang','A friend guards each light. To bring a light back, we have to listen to their story and finish their quest.','thinking','orbs'],
+  ['liang','But I can’t do it alone…','worried','orbs'],
+  ['liang','{team}, will you join my team and help me find all five lights?','proud','hope']];
+const PROLOGUE2=[
+  ['liang','Hooray! Collect all five lights and come back to Lantern Square, and the Great Lantern will shine again.','proud','hope'],
+  ['liang','Then we’ll send the lantern we made into the sky, so Shifen’s peace can fly to every home again!','happy','hope'],
+  ['liang','Hold the screen and I’ll walk there. Reach a friend and their quest begins. Let’s go!','happy','hope']];
+function vIntro(){
+  const O=[[-36,-26],[-22,16],[0,-40],[22,18],[36,-22]];
+  app.innerHTML=`<div class="tag">Prologue</div><h1>The Great Lantern Goes Dark</h1>
+  <div class="intro" id="isc" data-fx="lit" role="img" aria-label="Lantern Square at night, with the Great Shifen Lantern">
+    <i class="istars"></i><svg class="ihills" viewBox="0 0 320 100" preserveAspectRatio="none" aria-hidden="true"><path d="M0 60 L50 30 L110 52 L170 20 L230 50 L290 28 L320 40 V100 H0Z" fill="#1a1838"/><path d="M0 84 L60 66 L130 80 L200 62 L260 78 L320 66 V100 H0Z" fill="#110f26"/></svg>
+    <div class="ilamp"><i class="ihalo"></i><img src="${LANTERN}" alt=""></div>
+    <div class="iorbs">${IDS.map((id,i)=>`<i style="--c:${LC(id)};--i:${i};--x:${O[i][0]}%;--y:${O[i][1]}%"></i>`).join('')}</div>
+    <img class="ime" src="${ART.liang.full}" alt="">
+  </div>
+  <div class="card" id="iend" hidden>
+    <p>Our hero <b>Hope</b> needs your help: visit five places in Shifen and bring back the Great Lantern’s five lights.</p>
+    <button class="btn block" id="introGo">We’re in! Let’s find the lights</button>
+    <button class="linkbtn" id="introAgain">Watch again</button></div>`;
+  const sc=document.getElementById('isc'),endB=document.getElementById('iend'),fx=f=>{sc.dataset.fx=f};
+  const play=()=>{endB.hidden=true;fx('lit');talk(PROLOGUE,()=>{fx('hope');endB.hidden=false;document.getElementById('introGo').focus()},fx)};
+  document.getElementById('introAgain').onclick=play;
+  document.getElementById('introGo').onclick=()=>talk(PROLOGUE2,()=>{S.intro=true;save();go('lobby')},fx);
+  play();
+}
+
+/* ---------- 第一關 蕨寶 ---------- */
+/* 體驗：老樹尋寶。天黑了，老樹是暗的；拖著放大鏡（手電筒）照，照到藏著的東西就找到了，找到的會一直亮著。
+   找到 3 樣就能過關。下面的格子點一下會給提示。座標是插圖（320×240）裡的位置 */
+const HUNT=[['Rough bark','Feel it! My bark is flaky, full of wrinkles that grew slowly over a hundred years.',150,120,'Right in the middle of the trunk'],
+  ['Leaves in threes','My leaves always grow in groups of three. Pick one up and count!',254,62,'Look at the branch tips in the top right'],
+  ['Roots above ground','My roots grip the soil so I don’t fall over in typhoons.',196,206,'Look near the bottom of the trunk'],
+  ['A bird in the tree','Lots of little animals live on me. I’m their apartment building!',68,66,'Who’s resting on the left branches?'],
+  ['Ferns under the tree','That’s my best friend! Ferns grow really well in the damp mountains.',68,196,'Something green on the ground, bottom left'],
+  ['Cool breeze in the shade','In summer, students love to cool off under me after class.',276,176,'In the shade on the right']];
+/* 老樹插圖（chars/s1_hunt.webp，4:3）；HUNT 的座標是這張圖縮成 320×240 時的位置 */
+const HUNTIMG='chars/s1_hunt.webp';
+function huntArt(){return `<image href="${HUNTIMG}" x="0" y="0" width="320" height="240" preserveAspectRatio="xMidYMid slice"/>`}const s1hunt=(el,next)=>{
+  const got=new Set(),R=40;let lx=160,ly=200;
+  el.innerHTML=`<div class="card"><span class="tag">Activity</span><h3>Old Tree Treasure Hunt</h3>
+  <p>It’s getting dark and the old tree is hard to see. <b>Drag the magnifier with your finger</b> to shine a light. When it lands on something hidden, you’ve found it! Find 3 things to pass.</p>
+  <div class="hunt"><svg viewBox="0 0 320 240" class="pic" id="hsv" role="application" aria-label="Picture of the old Bishop Wood tree. Drag the magnifier to search, or move it with the arrow keys" tabindex="0" xmlns="http://www.w3.org/2000/svg">
+    ${huntArt()}
+    <defs><radialGradient id="hlg"><stop offset=".72" stop-color="#000"/><stop offset="1" stop-color="#fff"/></radialGradient>
+    <mask id="hmask" maskUnits="userSpaceOnUse" x="0" y="0" width="320" height="240"><rect width="320" height="240" fill="#fff"/><g id="hholes"></g><circle id="hlc" r="${R}" fill="url(#hlg)"/></mask></defs>
+    <rect width="320" height="240" fill="#0b0e2a" opacity=".93" mask="url(#hmask)"/>
+    <g id="hmarks"></g>
+    <g id="hlens" style="pointer-events:none"><circle r="${R}" fill="none" stroke="#ffd27a" stroke-width="4"/><circle r="${R+3}" fill="none" stroke="#7a4e2c" stroke-width="2"/><path d="M${R*.72} ${R*.72} l20 20" stroke="#7a4e2c" stroke-width="9" stroke-linecap="round"/></g>
+    <text id="hhint" x="160" y="120" text-anchor="middle" font-size="15" fill="#ffe7b0" font-family="Huninn,sans-serif" style="pointer-events:none">Press and drag to search</text>
+  </svg></div>
+  <div class="hslots">${HUNT.map((h,i)=>`<button class="hslot" data-i="${i}" aria-label="Item ${i+1}, not found yet. Tap for a hint">?</button>`).join('')}</div>
+  <div id="rep"></div><p class="msg" id="m">Found 0 / 6</p><button class="btn block" id="b" disabled>Done searching</button></div>`;
+  const svg=el.querySelector('#hsv'),lc=el.querySelector('#hlc'),lens=el.querySelector('#hlens'),m=el.querySelector('#m'),b=el.querySelector('#b'),rep=el.querySelector('#rep'),ns='http://www.w3.org/2000/svg';
+  const place=()=>{lc.setAttribute('cx',lx);lc.setAttribute('cy',ly);lens.setAttribute('transform',`translate(${lx} ${ly})`)};
+  const found=i=>{got.add(i);const [n,line,x,y]=HUNT[i];
+    const hole=document.createElementNS(ns,'circle');hole.setAttribute('cx',x);hole.setAttribute('cy',y);hole.setAttribute('r',26);hole.setAttribute('fill','url(#hlg)');el.querySelector('#hholes').appendChild(hole);
+    const mk=document.createElementNS(ns,'circle');mk.setAttribute('cx',x);mk.setAttribute('cy',y);mk.setAttribute('r',22);mk.setAttribute('class','hmark');el.querySelector('#hmarks').appendChild(mk);
+    const s=el.querySelector(`.hslot[data-i="${i}"]`);s.textContent=n;s.classList.add('got');s.setAttribute('aria-label',n+', found');
+    rep.innerHTML=say('s1',line,'proud');
+    m.className='msg ok';m.textContent=got.size===HUNT.length?'You found all six! Fernie says you’re the sharpest little detectives around.':`Found ${got.size} / 6${got.size<3?`. Find ${3-got.size} more to pass`:'. You can move on, or keep looking'}`;
+    b.disabled=got.size<3};
+  const check=()=>HUNT.forEach(([,,x,y],i)=>{if(!got.has(i)&&Math.hypot(x-lx,y-ly)<R*.6)found(i)});
+  const toSvg=e=>{const p=svg.createSVGPoint();p.x=e.clientX;p.y=e.clientY;return p.matrixTransform(svg.getScreenCTM().inverse())};
+  let drag=false;
+  const move=e=>{const p=toSvg(e);lx=Math.max(0,Math.min(320,p.x));ly=Math.max(0,Math.min(240,p.y-18));place();check()}; /* 放大鏡在手指上方一點，才不會被手指擋住 */
+  svg.addEventListener('pointerdown',e=>{drag=true;el.querySelector('#hhint').style.display='none';try{svg.setPointerCapture(e.pointerId)}catch(_){}move(e);e.preventDefault()});
+  svg.addEventListener('pointermove',e=>{if(drag)move(e)});
+  const up=()=>{drag=false};svg.addEventListener('pointerup',up);svg.addEventListener('pointercancel',up);
+  svg.addEventListener('keydown',e=>{const d={ArrowUp:[0,-12],ArrowDown:[0,12],ArrowLeft:[-12,0],ArrowRight:[12,0]}[e.key];if(!d)return;e.preventDefault();el.querySelector('#hhint').style.display='none';
+    lx=Math.max(0,Math.min(320,lx+d[0]));ly=Math.max(0,Math.min(240,ly+d[1]));place();check()});
+  el.querySelectorAll('.hslot').forEach(s=>s.onclick=()=>{const i=+s.dataset.i;if(got.has(i))return;rep.innerHTML=say('s1','Hint: '+HUNT[i][4],'thinking')});
+  b.onclick=next;place();
+};
+/* 解謎：蕨寶考考你，三題都要動手做：
+   1 拼出茄苳葉（點葉柄長小葉，拼成一組）2 樹樁的祕密（在樹樁上點出看得出年紀的地方）3 翻開蕨葉（看背面的小點點，用字卡拼出名字） */
+const s1quiz=(el,next)=>{
+  let q=0;const ns='http://www.w3.org/2000/svg';
+  const card=(title,body)=>`<div class="card"><span class="tag">Puzzle</span><h3>Fernie’s Quiz ${q+1} / 3: ${title}</h3>${body}<p class="msg" id="m"></p><button class="btn block" id="b" hidden>${q<2?'Next question':'Next quest'}</button></div>`;
+  const win=t=>{const m=el.querySelector('#m'),b=el.querySelector('#b');m.className='msg ok';m.textContent=t;b.hidden=false;b.focus()};
+  const bad=t=>{const m=el.querySelector('#m');m.className='msg bad';m.textContent=t;shake(m)};
+  /* 1 拼出茄苳葉 */
+  const qLeaf=()=>{let n=1,tries=0;
+    el.innerHTML=card('Build a Bishop Wood leaf',`<p>How many leaflets grow together on one Bishop Wood leaf? <b>Tap the stalk</b> to grow a leaflet, and <b>tap a leaflet</b> to remove it. When it looks right, tap “That’s it!”.</p>
+    <svg viewBox="0 0 200 160" class="pic qsvg" id="lf" role="img" aria-label="A Bishop Wood leaf stalk"><rect width="200" height="160" rx="12" fill="#24305e"/>
+      <g id="lfs"></g><path d="M100 152 L100 96" stroke="#7a9a42" stroke-width="8" stroke-linecap="round"/><circle id="node" cx="100" cy="112" r="26" fill="transparent" style="cursor:pointer"/></svg>
+    <div class="row"><button class="btn ghost" id="add" style="flex:1">+ Add one</button><button class="btn ghost" id="sub" style="flex:1">− Remove one</button></div>
+    <p class="small muted" id="cnt" style="text-align:center"></p><button class="btn block" id="ok">That’s it!</button>`);
+    const g=el.querySelector('#lfs'),cnt=el.querySelector('#cnt');
+    const draw=()=>{const sp=n>1?Math.min(62,160/(n-1)):0;g.innerHTML=Array.from({length:n},(_,k)=>{const a=(k-(n-1)/2)*sp;
+      return `<g transform="translate(100 96) rotate(${a.toFixed(1)})" data-k="${k}" style="cursor:pointer"><path d="M0 0 q-17 -20 0 -58 q17 38 0 58z" fill="#d4ee8a" stroke="#2f6a2a" stroke-width="2.4"/><path d="M0 -4 v-46" stroke="#5a9a3a" stroke-width="1.6"/></g>`}).join('');
+      cnt.textContent=`Leaflets: ${n}`};
+    const add=()=>{if(n<6){n++;draw()}},sub=()=>{if(n>1){n--;draw()}};
+    el.querySelector('#node').onclick=add;el.querySelector('#add').onclick=add;el.querySelector('#sub').onclick=sub;
+    g.addEventListener('click',e=>{if(e.target.closest('[data-k]'))sub()});
+    el.querySelector('#ok').onclick=()=>{if(n===3){for(const s of ['#add','#sub','#ok'])el.querySelector(s).hidden=true;el.querySelector('#node').onclick=null;g.style.pointerEvents='none';
+        win('Correct! Three leaflets on one stalk is called a “trifoliate leaf”.');return}
+      tries++;bad((n<3?'Not quite enough. ':'A few too many. ')+(tries>1?'In the treasure hunt, how many leaves were in the big group at the top right?':'Think about the leaves you just saw.'))};
+    draw()};
+  /* 2 樹樁的祕密：點樹皮、年輪或小樹芽，點對年輪會一圈一圈亮起來 */
+  const qRing=()=>{
+    const rings=[60,50,40,30,20,10];
+    el.innerHTML=card('The Stump’s Secret',`<p>How old is this tree? <b>Tap the part of the stump that shows the tree’s age</b>.</p>
+    <svg viewBox="0 0 220 160" class="pic qsvg" id="rg" role="img" aria-label="A cut tree stump with a small sprout growing beside it"><rect width="220" height="160" rx="12" fill="#24305e"/>
+      <rect y="128" width="220" height="32" fill="#3d5a3a"/>
+      <g data-r="bark" style="cursor:pointer"><path d="M30 70 V122 Q110 150 190 122 V70Z" fill="#7a4e2c"/><path d="M50 84 v34 M80 90 v38 M140 90 v38 M170 84 v34" stroke="#5a3a20" stroke-width="3"/><ellipse cx="110" cy="70" rx="80" ry="38" fill="#8a5a34"/></g>
+      <g data-r="ring" style="cursor:pointer"><ellipse cx="110" cy="70" rx="68" ry="31" fill="#e9c98f"/>${rings.map((r,i)=>`<ellipse class="ring" data-i="${i}" cx="110" cy="70" rx="${r}" ry="${(r*31/68).toFixed(1)}" fill="none" stroke="#b07a42" stroke-width="2"/>`).join('')}<circle cx="110" cy="70" r="3" fill="#b07a42"/></g>
+      <g data-r="leaf" style="cursor:pointer"><path d="M196 130 q-2 -20 4 -34" stroke="#4a7a30" stroke-width="3" fill="none"/><path d="M200 100 q-16 -6 -18 -20 q16 2 18 20z M200 104 q14 -10 14 -24 q-14 6 -14 24z" fill="#7cc456"/></g>
+      <text id="age" x="110" y="74" text-anchor="middle" font-size="18" font-weight="bold" fill="#5a3a20" font-family="Huninn,sans-serif"></text></svg>`);
+    const svg=el.querySelector('#rg');let done=false;
+    svg.addEventListener('click',e=>{if(done)return;const r=e.target.closest('[data-r]');if(!r)return;const k=r.dataset.r;
+      if(k==='bark'){bad('Bark is like a coat that protects the tree, but it can’t tell you its age. Look for the circles on the stump.');return}
+      if(k==='leaf'){bad('The little sprout is brand new. It can’t tell you how old the big tree was.');return}
+      done=true;const rs=[...svg.querySelectorAll('.ring')].reverse(),age=svg.querySelector('#age');
+      rs.forEach((c,i)=>setTimeout(()=>{c.classList.add('lit');age.textContent=i+1},250+i*350));
+      setTimeout(()=>win(`Correct! These are “tree rings”. A tree grows one new ring every year. This stump has ${rs.length} rings, so it was ${rs.length} years old. Fernie has more than a hundred!`),250+rs.length*350)})};
+  /* 3 翻開蕨葉：先翻到背面看孢子囊，再用字卡拼出「孢子」 */
+  const frond=back=>{let s='<path d="M100 150 Q98 80 104 12" stroke="#2f7a3a" stroke-width="4" fill="none"/>';
+    for(let i=0;i<9;i++){const y=140-i*14,L=46-i*4.4,x=100+i*.4;for(const d of [-1,1]){
+      s+=`<ellipse cx="${(x+d*L/2).toFixed(1)}" cy="${y-3}" rx="${(L/2).toFixed(1)}" ry="6.5" fill="${back?'#9ccf6a':'#4fae54'}" transform="rotate(${d*-12} ${x} ${y})"/>`;
+      if(back)for(let j=1;j<=Math.max(1,Math.round(L/12));j++)s+=`<circle cx="${(x+d*j*10).toFixed(1)}" cy="${y-1}" r="2.4" fill="#8a4a22" transform="rotate(${d*-12} ${x} ${y})"/>`}}
+    return s};
+  const qFern=()=>{
+    const TILES=['SEE','SPO','FRU','RES','IT','DS'];let pick=[],tries=0,flipped=false;
+    el.innerHTML=card('Flip the Fern',`<p>How do ferns make baby ferns? First <b>tap the fern leaf to flip it over</b> and see what’s underneath.</p>
+    <div class="fern" id="fn" role="button" tabindex="0" aria-label="Fern leaf. Tap to flip it over"><svg viewBox="0 0 200 160" class="pic qsvg"><rect width="200" height="160" rx="12" fill="#24305e"/><g id="fg">${frond(false)}</g><text id="ft" x="100" y="154" text-anchor="middle" font-size="11" fill="#ffe7b0" font-family="Huninn,sans-serif">Top side</text></svg></div>
+    <div id="spell" hidden><p>The little brown dots underneath hold the fern’s babies! What are they called? <b>Tap the cards to spell the word</b>:</p>
+      <div class="blanks"><button class="blank" data-b="0" aria-label="First part">&nbsp;</button><button class="blank" data-b="1" aria-label="Second part">&nbsp;</button></div>
+      <div class="tiles">${TILES.map(t=>`<button class="tile2" data-t="${t}">${t}</button>`).join('')}</div></div>`);
+    const fn=el.querySelector('#fn'),sp=el.querySelector('#spell');
+    const flip=()=>{if(flipped)return;flipped=true;fn.classList.add('turn');
+      setTimeout(()=>{el.querySelector('#fg').innerHTML=frond(true);el.querySelector('#ft').textContent='Underside: lots of dots!';fn.classList.remove('turn');fn.setAttribute('aria-label','Underside of the fern leaf, covered in little brown dots');sp.hidden=false},300)};
+    fn.onclick=flip;fn.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();flip()}};
+    const show=()=>el.querySelectorAll('.blank').forEach((b,i)=>b.textContent=pick[i]||' ');
+    el.querySelectorAll('.blank').forEach(b=>b.onclick=()=>{pick.splice(+b.dataset.b,1);show()});
+    el.querySelectorAll('.tile2').forEach(t=>t.onclick=()=>{if(pick.length>=2||!el.querySelector('#b').hidden)return;pick.push(t.dataset.t);show();
+      if(pick.length<2)return;const w=pick.join('');
+      if(w==='SPORES'){el.querySelectorAll('.tile2,.blank').forEach(x=>x.disabled=true);win('Correct! Ferns have no flowers and no seeds. The dots under the leaf are spore cases full of spores. When spores float to a damp place, they grow into new ferns.');return}
+      tries++;bad(w==='SEEDS'?'Ferns have no flowers, so they have no seeds. Try again!':tries>1?'Hint: the word starts with “SPO”.':'Not that one. Try again!');setTimeout(()=>{pick=[];show()},700)})};
+  const steps=[qLeaf,qRing,qFern];
+  const go=()=>{steps[q]();el.querySelector('#b').onclick=()=>{q++;if(q<steps.length){go();window.scrollTo(0,0)}else next()}};
+  go();
+};const s1cap=(el,next)=>{
+  el.innerHTML=`<div class="card"><span class="tag">Activity</span><h3>A Note for 100 Years from Now</h3><p>Write a message for future students and put it in Fernie’s tree-hollow time capsule.</p>
+  <textarea id="t" maxlength="80" placeholder="e.g. Please take good care of this old tree!"></textarea><div class="row"><button class="btn" id="b" style="flex:1">Put it in the tree</button><button class="btn ghost" id="sk">Skip</button></div></div>`;
+  el.querySelector('#b').onclick=()=>{const t=el.querySelector('#t').value.trim();if(t)give('capsule',t);next()};
+  el.querySelector('#sk').onclick=next;
+};
+
+/* ---------- 第二關 靚靚 ---------- */
+const MATS=[['Bamboo frame',1],['Biodegradable cotton paper',1],['Gold paper (fuel)',1],['Wire',0],['Plastic bag',0],['Synthetic cloth',0]];
+const s2mat=(el,next)=>{
+  const sel=new Set();
+  el.innerHTML=`<div class="card"><span class="tag">Puzzle</span><h3>Pick the Materials</h3><p>Choose the materials for an eco-friendly sky lantern (more than one).</p>
+  <div class="chips" id="cs">${MATS.map((m,i)=>`<button class="chip" data-i="${i}">${m[0]}</button>`).join('')}</div><p class="msg" id="m"></p><button class="btn block" id="b">Check</button></div>`;
+  el.querySelectorAll('#cs .chip').forEach(c=>c.onclick=()=>{const i=+c.dataset.i;sel.has(i)?sel.delete(i):sel.add(i);c.classList.toggle('on')});
+  const m=el.querySelector('#m'),b=el.querySelector('#b');
+  b.onclick=()=>{const bad=[...sel].filter(i=>!MATS[i][1]),miss=MATS.filter((x,i)=>x[1]&&!sel.has(i));
+    if(!bad.length&&!miss.length){m.className='msg ok';m.textContent='All correct! Bamboo and cotton paper return to nature, and the gold paper is the fuel that makes the lantern fly.';b.textContent='Next quest';b.onclick=next;return}
+    m.className='msg bad';m.textContent=bad.length?`“${MATS[bad[0]][0]}” won’t break down in the mountains. Think again!`:'Something is missing. How will the lantern fly?';shake(m)};
+};
+/* 組裝立體天燈（照十分環保天燈的實物）：往上拉撐開燈身 → 放竹框 → 放像雙手合十的底座 → 把金紙插進手指縫（4 次，繞一圈）。
+   零件可以拖，也可以點一下零件再點天燈 */
+const WHEEL=`<svg class="l4wheel" viewBox="-100 -100 200 200" aria-hidden="true"><g fill="none" stroke="#ecd0a0"><circle r="95" stroke-width="8"/>${Array.from({length:12},(_,i)=>`<path d="M0 -40V-94" stroke-width="9" transform="rotate(${i*30})"/>`).join('')}</g><path fill="#ecd0a0" fill-rule="evenodd" d="M-46 0a46 46 0 1 0 92 0a46 46 0 1 0 -92 0Z${Array.from({length:8},(_,i)=>{const a=i*Math.PI/4,x=(32*Math.cos(a)).toFixed(1),y=(32*Math.sin(a)).toFixed(1);return `M${x-8} ${y}a8 8 0 1 0 16 0a8 8 0 1 0 -16 0Z`}).join('')}"/></svg>`;
+/* 一片手掌：靠中心一根長手指、外側一根短手指，手指中間有縫 */
+const WING=`<mask id="l4slit" maskUnits="userSpaceOnUse" x="0" y="0" width="68" height="140"><rect width="68" height="140" fill="#fff"/><g stroke="#000" stroke-width="5" stroke-linecap="round"><path d="M15 72L29 14"/><path d="M34 94L54 56"/></g></mask><g mask="url(#l4slit)"><path d="M0 74L14 64L32 92L40 100L26 136H0Z" fill="#e3bd82"/><g stroke="#e3bd82" stroke-width="15" stroke-linecap="round"><path d="M13 82L29 12"/><path d="M27 106L55 54"/></g></g>`;
+const HANDICON=`<svg viewBox="-70 0 140 142" aria-hidden="true"><g fill="none">${WING}<g transform="scale(-1 1)">${WING}</g></g><ellipse cy="134" rx="36" ry="6" fill="none" stroke="#b98a48" stroke-width="4"/></svg>`;
+const PAPERICON=`<svg viewBox="0 0 50 50" aria-hidden="true"><rect x="3" y="3" width="44" height="44" fill="#d9a458" stroke="#9c6a2b"/><rect x="11" y="11" width="28" height="28" fill="#e9b23a" stroke="#b8432c" stroke-width="5"/></svg>`;
+const s2order=(el,next)=>{
+  let open=0,rot=-25,tilt=14,zoom=1,fy=0,isOpen=false,picked=null,sheets=0;const has={frame:false,hands:false,gold:false},SHEETS=4;
+  const faces=['#ffe3b3','#ffc9a8','#ffe3b3','#ffc9a8'];
+  el.innerHTML=`<div class="card"><span class="tag">Activity</span><h3>Build the Lantern</h3>
+    <p>Bella gives you a folded lantern. <b>Press and pull the lantern upward</b> to open it. Then add the <b>bamboo ring</b>, the <b>base</b> shaped like praying hands, and finally slide the <b>gold paper</b> into the gaps between the fingers. Once it’s open, you can drag to turn it and zoom in or out.</p>
+    <div class="l4wrap">
+      <div class="l4d" id="l4d" role="button" tabindex="0" aria-label="Lantern (pull up to open, or drop in the bamboo ring, base and gold paper)">
+        <div class="l4tilt" id="l4tilt"><div class="l4rot" id="l4rot">
+          <div class="l4body" id="l4body">${faces.map((c,i)=>`<i class="l4f" style="--i:${i};--p:${c}"><b>★</b></i>`).join('')}<i class="l4top"></i></div>
+          ${WHEEL}
+          <div class="l4hands"><i class="foot"></i>${[0,1,2,3].map(i=>`<svg class="wing${i%2?' alt':''}" style="--i:${i}" viewBox="0 0 68 140" aria-hidden="true">${WING}</svg><i class="l4sheet hi" data-s="${i}" style="--i:${i}"></i><i class="l4sheet lo" data-s="${i}" style="--i:${i}"></i>`).join('')}</div>
+        </div></div>
+        <p class="l4hint" id="hint">↑ Pull up to open</p>
+        <div class="l4ctl" id="l4ctl"><button data-v="zi" aria-label="Zoom in">+</button><button data-v="zo" aria-label="Zoom out">−</button><button data-v="up" aria-label="Tilt up">▲</button><button data-v="dn" aria-label="Tilt down">▼</button><button data-v="lf" aria-label="Turn left">◀</button><button data-v="rt" aria-label="Turn right">▶</button><button data-v="rs" aria-label="Reset view">⟲</button></div>
+      </div>
+      <div class="l4tray">
+        <button class="partp" id="frame" aria-label="Bamboo ring (drag it into the lantern)">${WHEEL.replace('class="l4wheel" ','')}<span>Bamboo ring</span></button>
+        <button class="partp" id="hands" aria-label="Praying-hands base (place it in the middle of the ring)">${HANDICON}<span>Hands base</span></button>
+        <button class="partp" id="gold" aria-label="Gold paper (slide it between the fingers of the base)">${PAPERICON}<span id="gn">Gold paper ×4</span></button>
+      </div>
+    </div>
+    <button class="btn ghost block" id="open">Open the lantern</button>
+    <p class="msg" id="m"></p><button class="btn block" id="b" hidden>Next quest</button></div>`;
+  const box=el.querySelector('#l4d'),tiltEl=el.querySelector('#l4tilt'),rotEl=el.querySelector('#l4rot'),body=el.querySelector('#l4body'),hint=el.querySelector('#hint'),m=el.querySelector('#m');
+  const parts={frame:el.querySelector('#frame'),hands:el.querySelector('#hands'),gold:el.querySelector('#gold')};const NAME={frame:'bamboo ring',hands:'base',gold:'gold paper'};
+  const set=()=>{rotEl.style.setProperty('--o',open.toFixed(3));rotEl.style.setProperty('--r',rot.toFixed(1)+'deg');
+    tiltEl.style.setProperty('--tx',tilt.toFixed(1)+'deg');tiltEl.style.setProperty('--z',zoom.toFixed(2));tiltEl.style.setProperty('--fy',fy+'px');box.classList.toggle('opened',isOpen)};
+  const say=(t,ok)=>{m.className='msg '+(ok?'ok':'bad');m.textContent=t;if(!ok)shake(m)};
+  const unpick=()=>{picked=null;for(const p of Object.values(parts))p.classList.remove('pick')};
+  const nextHint=()=>{hint.textContent=!isOpen?'↑ Pull up to open':!has.frame?'Drag the bamboo ring into the lantern':!has.hands?'Put the base in the middle of the ring':!has.gold?`Slide gold paper between the fingers (${sheets} / ${SHEETS})`:''};
+  const anim=()=>{tiltEl.classList.add('anim');body.classList.add('anim');setTimeout(()=>{tiltEl.classList.remove('anim');body.classList.remove('anim')},600)};
+  const finishOpen=()=>{if(isOpen)return;isOpen=true;anim();open=1;set();nextHint();el.querySelector('#open').hidden=true;say('It’s open! First put in the round bamboo ring to hold the opening.',true)};
+  const place=k=>{unpick();if(has[k])return;
+    if(!isOpen){say(`The lantern isn’t open yet, so the ${NAME[k]} won’t fit! Press and pull the lantern up to open it first.`,false);return}
+    if(k==='hands'&&!has.frame){say('The base stands in the middle of the bamboo ring. Put the ring in first.',false);return}
+    if(k==='gold'&&!has.hands){say('The gold paper goes between the fingers of the base. Put the ring and the base in first.',false);return}
+    const used=()=>{has[k]=true;parts[k].classList.add('used');parts[k].disabled=true};
+    anim();tilt=-24;zoom=2.3;fy=-35; /* 靠近一點，從斜上方看燈裡面 */
+    if(k==='frame'){used();box.classList.add('framed');say('The bamboo ring is holding the opening! Now put the base in the middle of the ring.',true)}
+    else if(k==='hands'){used();box.classList.add('handed');say('The base is in place. Doesn’t it look like hands pressed together in a prayer? Slide gold paper into the finger gaps, all the way around.',true)}
+    else{box.querySelectorAll(`.l4sheet[data-s="${sheets}"]`).forEach(s=>s.classList.add('in'));rot=-25-90*sheets;sheets++;el.querySelector('#gn').textContent=sheets<SHEETS?`Gold paper ×${SHEETS-sheets}`:'Gold paper';
+      if(sheets<SHEETS)say(`${sheets} ${sheets===1?'side':'sides'} done. ${SHEETS-sheets} ${SHEETS-sheets===1?'gap is':'gaps are'} still empty.`,true);
+      else{used();box.classList.add('fueled');say('Gold paper on all four sides! The praying hands now hold everyone’s wishes. We’ll light it and let it go together at Lantern Square when all five lights are back.',true);const b=el.querySelector('#b');b.hidden=false;b.onclick=next}}
+    set();nextHint()};
+  /* 在天燈上拖：還沒撐開時往上＝撐開；撐開後上下＝翻轉、左右＝旋轉；兩指＝縮放 */
+  const pts=new Map();let drag=null,pinch=null;
+  const clampZ=z=>Math.max(.6,Math.min(2.6,z)),clampT=t=>Math.max(-50,Math.min(80,t));
+  box.addEventListener('pointerdown',e=>{if(e.target.closest('.l4ctl'))return;if(picked){place(picked);return}
+    pts.set(e.pointerId,[e.clientX,e.clientY]);try{box.setPointerCapture(e.pointerId)}catch(_){}
+    if(pts.size===2){const [p,q]=[...pts.values()];pinch={d:Math.hypot(p[0]-q[0],p[1]-q[1])||1,z:zoom};drag=null;return}
+    drag={x:e.clientX,y:e.clientY,o:open,r:rot,t:tilt}});
+  box.addEventListener('pointermove',e=>{if(!pts.has(e.pointerId))return;pts.set(e.pointerId,[e.clientX,e.clientY]);
+    if(pinch&&pts.size>=2){const [p,q]=[...pts.values()];zoom=clampZ(pinch.z*Math.hypot(p[0]-q[0],p[1]-q[1])/pinch.d);set();return}
+    if(!drag)return;const dx=e.clientX-drag.x,dy=e.clientY-drag.y;rot=drag.r+dx*.6;
+    if(!isOpen)open=Math.max(0,Math.min(1,drag.o-dy/120));else tilt=clampT(drag.t-dy*.45);set()});
+  const end=e=>{pts.delete(e.pointerId);if(pinch){if(pts.size<2)pinch=null;return}if(!drag)return;drag=null;
+    if(!isOpen){if(open>.55)finishOpen();else{anim();open=0;set()}}};
+  box.addEventListener('pointerup',end);box.addEventListener('pointercancel',end);
+  box.addEventListener('wheel',e=>{e.preventDefault();zoom=clampZ(zoom*(e.deltaY<0?1.1:1/1.1));set()},{passive:false});
+  el.querySelector('#l4ctl').onclick=e=>{const v=(e.target.closest('button')||{}).dataset;if(!v||!v.v)return;e.stopPropagation();anim();
+    ({zi:()=>zoom=clampZ(zoom+.2),zo:()=>zoom=clampZ(zoom-.2),up:()=>tilt=clampT(tilt+20),dn:()=>tilt=clampT(tilt-20),lf:()=>rot-=30,rt:()=>rot+=30,rs:()=>{rot=-25;tilt=14;zoom=1;fy=0}})[v.v]();set()};
+  box.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();if(picked)place(picked);else if(!isOpen)finishOpen()}
+    else if(e.key.startsWith('Arrow')&&isOpen){e.preventDefault();if(e.key==='ArrowLeft')rot-=15;if(e.key==='ArrowRight')rot+=15;if(e.key==='ArrowUp')tilt=clampT(tilt+10);if(e.key==='ArrowDown')tilt=clampT(tilt-10);set()}};
+  el.querySelector('#open').onclick=finishOpen;
+  box.onclick=e=>{if(e.detail===0&&picked)place(picked)};
+  /* 零件：拖到天燈上放開，或點一下再點天燈 */
+  for(const [k,btn] of Object.entries(parts)){let gd=null;
+    btn.addEventListener('pointerdown',e=>{if(has[k])return;e.preventDefault();gd={x:e.clientX,y:e.clientY,moved:false};try{btn.setPointerCapture(e.pointerId)}catch(_){}});
+    btn.addEventListener('pointermove',e=>{if(!gd)return;const dx=e.clientX-gd.x,dy=e.clientY-gd.y;if(Math.abs(dx)+Math.abs(dy)>6)gd.moved=true;if(gd.moved){btn.classList.add('drag');btn.style.transform=`translate(${dx}px,${dy}px) rotate(-8deg)`}});
+    btn.addEventListener('pointerup',e=>{if(!gd)return;const moved=gd.moved;gd=null;btn.classList.remove('drag');btn.style.transform='';
+      if(!moved){const was=picked===k;unpick();if(!was){picked=k;btn.classList.add('pick');hint.textContent=isOpen?'Tap the lantern to put it in':'↑ Pull up to open'}return}
+      const r=box.getBoundingClientRect();if(e.clientX>r.left&&e.clientX<r.right&&e.clientY>r.top&&e.clientY<r.bottom)place(k);else say(`Drag the ${NAME[k]} onto the lantern, then let go.`,false)});
+    btn.addEventListener('pointercancel',()=>{gd=null;btn.classList.remove('drag');btn.style.transform=''});
+    btn.onclick=e=>{if(e.detail===0){const was=picked===k;unpick();if(!was){picked=k;btn.classList.add('pick')}}}}; /* 鍵盤按 Enter 也能選起來 */
+  set();
+};
+const s2design=(el,next)=>{
+  const faces=S.lantern?S.lantern.map(f=>({...f})):[0,1,2,3].map(i=>({c:[0,1,4,6][i],w:''}));
+  const draw=()=>{
+    el.innerHTML=`<div class="card"><span class="tag">Activity</span><h3>Design Our Lantern</h3><p class="small muted">Pick a color for each side and write a wish. The color meanings are the ones commonly used on Old Street.</p>
+    <div class="lantern-prev">${faces.map(f=>`<span style="--s:${COLORS[f.c][1]}">${esc(f.w||COLORS[f.c][2])}</span>`).join('')}</div>
+    ${faces.map((f,i)=>`<div class="face"><b>Side ${i+1}: ${COLORS[f.c][0]} · ${COLORS[f.c][2]}</b>
+      <div class="sw">${COLORS.map((c,j)=>`<button style="--s:${c[1]}" data-f="${i}" data-c="${j}" class="${j===f.c?'on':''}" aria-label="${c[0]}: ${c[2]}"></button>`).join('')}</div>
+      <input type="text" id="w${i}" maxlength="24" placeholder="Write a wish (24 letters max)" value="${esc(f.w)}"></div>`).join('')}
+    <button class="btn block" id="b">Keep it in the bag for now</button></div>`;
+    el.querySelectorAll('.sw button').forEach(b=>b.onclick=()=>{faces.forEach((f,i)=>f.w=el.querySelector('#w'+i).value);faces[+b.dataset.f].c=+b.dataset.c;draw()});
+    el.querySelector('#b').onclick=()=>{faces.forEach((f,i)=>f.w=el.querySelector('#w'+i).value.trim());S.lantern=faces;S.released=false;delete S.items.flown;give('lantern');toast('Your lantern is in your bag! Release it at Lantern Square when all five lights are back.');next()};
+  };draw();
+};
+
+/* ---------- 第三關 藍寶寶 ---------- */
+function carSVG(kind,label){
+  const old=kind==='old';
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 160"><rect width="300" height="160" fill="${old?'#d9c9a8':'#cfe3f5'}"/>
+  <rect x="0" y="140" width="300" height="6" fill="#6b5a48"/><rect x="0" y="149" width="300" height="11" fill="#c9c2b2"/><rect x="0" y="149" width="300" height="3" fill="#f2c230"/>
+  ${old?'<path d="M45 52 Q75 18 108 52 Q140 14 172 52 Q205 20 238 52 Z" fill="#1d1d1d"/>':''}
+  <rect x="20" y="50" width="260" height="72" rx="8" fill="#355a9a"/>
+  <rect x="40" y="66" width="50" height="30" rx="4" fill="#e6eef6"/><rect x="120" y="66" width="50" height="30" rx="4" fill="#e6eef6"/><rect x="200" y="66" width="50" height="30" rx="4" fill="#e6eef6"/>
+  ${old?'<path d="M52 94 a13 13 0 0 1 26 0 z" fill="#e8b923"/><circle cx="65" cy="84" r="3" fill="#fff8b0"/>':'<circle cx="65" cy="86" r="9" fill="#f1c9a5"/><path d="M56 84 a9 9 0 0 1 18 0 z" fill="#2b2b2b"/>'}
+  ${old?'':'<path d="M213 70 H237 L232 92 H218 Z" fill="#f08a2c"/>'}
+  ${old?'':'<rect x="20" y="102" width="260" height="8" fill="#f2c230"/>'}
+  <rect x="122" y="52" width="56" height="12" rx="2" fill="#fff"/><text x="150" y="61.5" font-size="9" text-anchor="middle" fill="#222" font-family="sans-serif">${label||(old?'COAL 1921':'SHIFEN')}</text>
+  ${[60,110,190,240].map(x=>`<circle cx="${x}" cy="128" r="12" fill="#2a2a2a"/><circle cx="${x}" cy="128" r="4" fill="#888"/>`).join('')}</svg>`;
+}
+const s3jig=(el,next)=>{
+  const url="url('"+PUZZLE+"')"; /* 藍寶寶的老照片（2:1，切成 3×2 片） */
+  let pos=[0,1,2,3,4,5];do{pos.sort(()=>Math.random()-.5)}while(pos.every((p,i)=>p===i));
+  let sel=-1;
+  const draw=()=>{const solved=pos.every((p,i)=>p===i);
+    el.innerHTML=`<div class="card"><span class="tag">Puzzle</span><h3>Old Train Car Puzzle</h3><p>Little Blue’s old photo is in 6 pieces. Tap two pieces to swap them and put the photo back together.</p>
+    <div class="puzzle">${pos.map((p,i)=>`<button class="tile ${sel===i?'sel':''}" data-i="${i}" aria-label="Piece ${i+1}" style="background-image:${url};background-position:${(p%3)*50}% ${Math.floor(p/3)*100}%"></button>`).join('')}</div>
+    ${solved?`<p class="msg ok">You did it! Look closely: there’s a number painted on the side of the car.</p><label for="code">Enter the car’s number to unlock</label><input type="text" id="code" inputmode="numeric" maxlength="4"><p class="msg" id="m"></p><button class="btn block" id="b">Unlock</button>`:''}</div>`;
+    el.querySelectorAll('.tile').forEach(t=>t.onclick=()=>{if(solved)return;const i=+t.dataset.i;if(sel<0){sel=i}else{[pos[sel],pos[i]]=[pos[i],pos[sel]];sel=-1}draw()});
+    if(solved){el.querySelector('#b').onclick=()=>{const m=el.querySelector('#m');if(el.querySelector('#code').value.trim()==='1921'){give('ticket');m.className='msg ok';m.textContent='Unlocked! 1921 is the year the Pingxi Line opened.';const b=el.querySelector('#b');b.textContent='Next quest';b.onclick=next}else{m.className='msg bad';m.textContent='Not quite. Look for the four numbers painted on the side of the car.';shake(m)}}}
+  };draw();
+};
+const CARDS=[['Coal','old'],['Miners going home','old'],['Visitors with lanterns','now'],['Students going to school','both'],['People who live in the hills','both']];
+const s3sort=(el,next)=>{
+  const place={};let sel=null;
+  const draw=(msg)=>{
+    const free=CARDS.map((c,i)=>i).filter(i=>!(i in place));
+    const bin=(k,t)=>`<div class="bin" data-b="${k}" role="button" tabindex="0"><b>${t}</b>${CARDS.map((c,i)=>place[i]===k?`<button class="chip ${sel===i?'on':''}" data-c="${i}">${c[0]}</button>`:'').join('')}</div>`;
+    el.innerHTML=`<div class="card"><span class="tag">Puzzle</span><h3>What’s in the Cars?</h3><p>Tap a card, then tap the car it belongs in.</p>
+    <div class="chips">${free.map(i=>`<button class="chip ${sel===i?'on':''}" data-c="${i}">${CARDS[i][0]}</button>`).join('')||'<span class="small muted">All cards placed</span>'}</div>
+    <div class="bins">${bin('old','Cars long ago')}${bin('now','Cars today')}${bin('both','Both')}</div>
+    <p class="msg ${msg?msg[0]:''}" id="m">${msg?msg[1]:''}</p><button class="btn block" id="b" ${free.length?'disabled':''}>Check</button></div>`;
+    el.querySelectorAll('[data-c]').forEach(c=>c.onclick=e=>{e.stopPropagation();const i=+c.dataset.c;sel=sel===i?null:i;draw()});
+    el.querySelectorAll('.bin').forEach(b=>{const f=()=>{if(sel===null)return;place[sel]=b.dataset.b;sel=null;draw()};b.onclick=f;b.onkeydown=e=>{if(e.key==='Enter')f()}});
+    el.querySelector('#b').onclick=()=>{const wrong=Object.keys(place).filter(i=>place[i]!==CARDS[i][1]);
+      if(!wrong.length){el.querySelector('#m').className='msg ok';el.querySelector('#m').textContent='All correct! The cars used to carry coal and miners. Now they carry visitors. Students and local people have always ridden along.';const b=el.querySelector('#b');b.textContent='Next quest';b.onclick=next;return}
+      wrong.forEach(i=>delete place[i]);draw(['bad',`${wrong.length} ${wrong.length===1?'card was':'cards were'} in the wrong place and came back. Try again!`]);shake(el.querySelector('.bins'))};
+  };draw();
+};
+const DIFFS=[[45,18,240,52,'The coal on the roof is gone'],[38,64,92,98,'The miner’s helmet became a child'],[198,64,252,98,'A lantern appeared by the window'],[18,100,282,112,'A yellow stripe on the car'],[118,50,182,66,'The sign changed from “COAL 1921” to “SHIFEN”']];
+const s3spot=(el,next)=>{
+  const found=new Set();
+  el.innerHTML=`<div class="card"><span class="tag">Puzzle</span><h3>Spot the Difference</h3><p>You’re on the platform looking at two train cars: the top one is an old coal car, the bottom one is today’s passenger car. Tap 5 differences on the <b>bottom picture</b>.</p>
+  <div class="tag">Long ago</div>${carSVG('old').replace('<svg','<svg class="pic" aria-label="The train car long ago"')}
+  <div class="tag">Today (tap this one)</div><div id="nw">${carSVG('new').replace('<svg','<svg class="pic" id="nsvg" role="img" aria-label="The train car today"')}</div>
+  <p class="msg" id="m">Found 0 / 5</p><ul class="small muted" id="fl" style="margin:0;padding-left:1.2em"></ul><button class="btn block" id="b" disabled>Next quest</button></div>`;
+  const svg=el.querySelector('#nsvg'),m=el.querySelector('#m');
+  svg.style.cursor='pointer';
+  svg.addEventListener('click',e=>{const pt=svg.createSVGPoint();pt.x=e.clientX;pt.y=e.clientY;const p=pt.matrixTransform(svg.getScreenCTM().inverse());
+    const pad=6;const hit=DIFFS.findIndex((d,i)=>!found.has(i)&&p.x>=d[0]-pad&&p.x<=d[2]+pad&&p.y>=d[1]-pad&&p.y<=d[3]+pad);
+    if(hit<0){m.className='msg bad';m.textContent=`That part looks the same. Found ${found.size} / 5`;return}
+    found.add(hit);const d=DIFFS[hit];const ns='http://www.w3.org/2000/svg';const r=document.createElementNS(ns,'ellipse');
+    r.setAttribute('cx',(d[0]+d[2])/2);r.setAttribute('cy',(d[1]+d[3])/2);r.setAttribute('rx',(d[2]-d[0])/2+4);r.setAttribute('ry',(d[3]-d[1])/2+4);r.setAttribute('fill','none');r.setAttribute('stroke','#e8553e');r.setAttribute('stroke-width','3');svg.appendChild(r);
+    el.querySelector('#fl').insertAdjacentHTML('beforeend',`<li>${d[4]}</li>`);
+    m.className='msg ok';m.textContent=`Found ${found.size} / 5`;
+    if(found.size===5){m.textContent='You found all 5! Little Blue remembers the old days now.';const b=el.querySelector('#b');b.disabled=false;b.onclick=next}});
+};
+
+/* ---------- 第四關 小澄 ---------- */
+const SOUNDS=[['Water','That’s the Keelung River saying hello on its way to Shifen Waterfall.'],['Birds','Lots of birds live in the trees by the river. They’re my neighbors.'],['A train','That’s Little Blue! It passes near here every day.'],['Wind','The wind blows through the valley. It helps the lanterns fly farther.'],['Voices','So many people come to see me. It makes me so happy!']];
+const s4listen=(el,next)=>{
+  el.innerHTML=`<div class="card"><span class="tag">Activity</span><h3>Sounds of the River</h3><p>Stand at the end of the bridge, close your eyes and listen for 10 seconds. When time’s up, pick the sounds you heard.</p>
+  <button class="btn ghost block" id="tm">Start the 10-second timer</button>
+  <p id="sq" hidden>What did you hear? Any answer is right.</p><div class="chips" id="cs" hidden>${SOUNDS.map((s,i)=>`<button class="chip" data-i="${i}">${s[0]}</button>`).join('')}</div>
+  <div id="rep" style="display:flex;flex-direction:column;gap:8px"></div><button class="btn block" id="b" hidden>Done listening</button></div>`;
+  const tm=el.querySelector('#tm');tm.onclick=()=>{let n=10;tm.disabled=true;tm.textContent='Eyes closed… '+n;const t=setInterval(()=>{n--;if(n<=0){clearInterval(t);tm.textContent='Time’s up! Open your eyes';for(const s of ['#sq','#cs','#b'])el.querySelector(s).hidden=false;return}tm.textContent='Eyes closed… '+n},1000)};
+  el.querySelectorAll('#cs .chip').forEach(c=>c.onclick=()=>{const on=c.classList.toggle('on');const i=c.dataset.i;const rep=el.querySelector('#rep');const ex=rep.querySelector(`[data-r="${i}"]`);
+    if(on&&!ex)rep.insertAdjacentHTML('beforeend',`<p class="bubble small" data-r="${i}"><b>${SOUNDS[i][0]}</b>: ${SOUNDS[i][1]}</p>`);else if(!on&&ex)ex.remove()});
+  el.querySelector('#b').onclick=next;
+};
+/* 過橋計步：讀手機的動作感測（devicemotion）。加速度出現一次明顯起伏 = 一步；
+   轉動速度越大 = 橋晃得越厲害，穩定度越低。拿不到感測資料時改用走路時間估算。 */
+const s4bridge=(el,next)=>{
+  let n=0,mode='idle',g=null,above=false,last=0,swayE=0,stab=100,stabSum=0,stabN=0,off=0,t0=0,got=false,tick=null,tilt=0;
+  el.innerHTML=`<div class="card"><span class="tag">Activity</span><h3>Cross the Bridge Quietly</h3>
+  <p>Hold your phone in front of your chest and tap “Start crossing”. Then you don’t need to tap anything. The phone senses your steps. The steadier you walk, the less the bridge sways.</p>
+  <div class="pov">${svgWrap('Your view: walking on Jing’an Suspension Bridge holding the handrails, looking toward the far side',`<g id="sway" style="transform-origin:160px 120px;transition:transform .25s">${bridgeInner(0)}${hand(46,174,1,35)}${hand(274,174,-1,-35)}</g>`)}</div>
+  <div class="row" style="justify-content:space-around;text-align:center"><div><div class="count" id="c">0</div><span class="small muted">Steps</span></div><div><div class="count" id="sv">—</div><span class="small muted">Steadiness</span></div></div>
+  <p class="msg" id="m"></p>
+  <button class="btn block" id="go">Start crossing</button><button class="btn block" id="b" hidden>We’re across!</button></div>`;
+  const c=el.querySelector('#c'),sv=el.querySelector('#sv'),m=el.querySelector('#m'),gb=el.querySelector('#go'),b=el.querySelector('#b'),pl=el.querySelector('#pl'),sw=el.querySelector('#sway');
+  const step=()=>{n++;c.textContent=n;let k=0;const a=setInterval(()=>{off+=.1;pl.innerHTML=persp(152,168,104,70,250,200,14,off,'#6b4f32');if(++k>=5)clearInterval(a)},30)};
+  const onMotion=e=>{const a=e.accelerationIncludingGravity;if(!a||a.x==null)return;got=true;
+    const mag=Math.hypot(a.x,a.y||0,a.z||0);g=g===null?mag:g*.92+mag*.08;const d=mag-g,now=performance.now();
+    if(!above&&d>1.2&&now-last>300){above=true;last=now;step()}else if(above&&d<.2)above=false;
+    const r=e.rotationRate,rot=r&&r.alpha!=null?Math.hypot(r.alpha||0,r.beta||0,r.gamma||0):Math.abs(d)*12;
+    swayE=swayE*.95+rot*.05;stab=Math.max(0,Math.min(100,Math.round(100-Math.max(0,swayE-15)*1.5)));stabSum+=stab;stabN++;
+    tilt=Math.max(-6,Math.min(6,(a.x||0)*.8))};
+  const ui=()=>{if(mode!=='sensor'||!stabN)return;sv.textContent=stab;sw.style.transform=`rotate(${(tilt*(100-stab)/100).toFixed(1)}deg) scale(1.1)`;
+    if(stab<50){m.className='msg bad';m.textContent='Misty: The bridge is swaying! Walk softly and a little slower~'}else{m.className='msg ok';m.textContent='Nice and steady! Misty can hear the river.'}};
+  const stopAll=()=>{clearInterval(tick);window.removeEventListener('devicemotion',onMotion);mode='done'};
+  onLeave=stopAll;
+  const fallback=why=>{window.removeEventListener('devicemotion',onMotion);mode='timer';t0=Date.now();gb.hidden=true;b.hidden=false;sv.textContent='—';
+    m.className='msg bad';m.textContent=why+', so we’ll estimate your steps from walking time. Walk slowly as usual and tap when you reach the far side.';
+    clearInterval(tick);tick=setInterval(()=>{const est=Math.round((Date.now()-t0)/1000*1.6);while(n<est)step()},300)};
+  gb.onclick=()=>{gb.disabled=true;
+    if(typeof DeviceMotionEvent==='undefined'){fallback('This browser doesn’t support motion sensing');return}
+    /* 先開始聽感測器，再在同一次點按裡請求權限（iOS 需要），權限的回覆不擋住遊戲 */
+    window.addEventListener('devicemotion',onMotion);mode='sensor';gb.hidden=true;b.hidden=false;
+    m.className='msg';m.textContent='Sensing your steps. Start walking!';tick=setInterval(ui,200);
+    const arm=ms=>setTimeout(()=>{if(!got&&mode==='sensor')fallback('This phone (or browser) didn’t send any motion data')},ms);
+    let perm=Promise.resolve('granted'),settled=false;
+    if(typeof DeviceMotionEvent.requestPermission==='function'){try{perm=DeviceMotionEvent.requestPermission()}catch(err){perm=Promise.resolve('denied')}}
+    perm.then(p=>{settled=true;if(p!=='granted'){if(!got&&mode==='sensor')fallback('Motion sensing permission wasn’t given')}else arm(2500)},()=>{settled=true;if(!got&&mode==='sensor')fallback('This browser doesn’t let web pages read motion sensors')});
+    setTimeout(()=>{if(!settled)arm(0)},8000)};
+  b.onclick=()=>{if(n<1){m.className='msg bad';m.textContent='No steps yet. Try walking a few steps first.';shake(m);return}
+    const avg=mode==='sensor'&&stabN?Math.round(stabSum/stabN):null;stopAll();onLeave=null;
+    S.steps=n;S.steady=avg;give('steps',n);give('frame');
+    toast(`Saved: ${n} steps across the bridge${avg!==null?`, steadiness ${avg}`:''}. Visit Rocky at the far end for a surprise!`);next()};
+};
+
+/* ---------- 第五關 小勇 ---------- */
+const s5push=(el,next)=>{
+  let m=3,curM=0,prog=0,evented=false,paused=false,left=0,timer=null,active=false;
+  const setup=()=>{el.innerHTML=`<div class="card"><span class="tag">Activity</span><h3>Cart-Push Relay</h3><p>Take turns tapping “Push!” as fast as you can, 10 seconds each, to push the coal cart across the bridge together. How many are on your team?</p>
+    <div class="chips" id="ms">${[2,3,4,5].map(k=>`<button class="chip ${k===m?'on':''}" data-k="${k}">${k} people</button>`).join('')}</div><button class="btn block" id="b">Start pushing</button></div>`;
+    el.querySelectorAll('#ms .chip').forEach(c=>c.onclick=()=>{m=+c.dataset.k;setup()});el.querySelector('#b').onclick=board};
+  const inc=()=>100/(m*22);
+  const board=()=>{el.innerHTML=`<div class="card"><span class="tag">Activity</span><h3>Cart-Push Relay</h3>
+    <div class="pov push"><div id="hands"><img id="cart" src="chars/s5_scene.webp" class="pic" alt="Your view: pushing the coal cart toward the far side. The more you push, the closer it gets"></div></div>
+    <div class="bar"><i id="bar"></i></div><p class="msg" id="st"></p><div class="count" id="tl"></div>
+    <button class="btn block bigtap" id="push" hidden>Push!</button><button class="btn block" id="go"></button><div id="ev"></div></div>`;
+    upd();ready()};
+  const upd=()=>{const p=Math.min(100,prog);el.querySelector('#bar').style.width=p+'%';el.querySelector('#cart').style.transform=`scale(${(1+p/100*.6).toFixed(3)})`};
+  const nudge=()=>{const h=el.querySelector('#hands');h.classList.remove('nudge');h.getBoundingClientRect();h.classList.add('nudge')};
+  const ready=()=>{const g=el.querySelector('#go'),st=el.querySelector('#st');el.querySelector('#push').hidden=true;el.querySelector('#tl').textContent='';
+    if(prog>=100){finish();return}
+    if(curM<m){st.className='msg';st.textContent=`Player ${curM+1}, get ready!`;g.hidden=false;g.textContent=`Player ${curM+1}: start pushing!`;g.onclick=startTurn}
+    else{st.className='msg';st.textContent='Almost there!';g.hidden=false;g.textContent='Everyone shout “Go, go, go!”';g.onclick=()=>{g.hidden=true;const t=setInterval(()=>{prog+=4;upd();if(prog>=100){clearInterval(t);finish()}},60)}}};
+  const startTurn=()=>{el.querySelector('#go').hidden=true;const p=el.querySelector('#push');p.hidden=false;active=true;left=100;
+    p.onclick=()=>{if(!active||paused)return;prog+=inc();upd();nudge();if(prog>=50&&!evented){evented=true;event()}if(prog>=100){stop();finish()}};
+    timer=setInterval(()=>{if(paused)return;left--;el.querySelector('#tl').textContent=Math.ceil(left/10);if(left<=0){stop();curM++;ready()}},100)};
+  const stop=()=>{active=false;clearInterval(timer)};
+  const event=()=>{paused=true;const ev=el.querySelector('#ev');ev.innerHTML=`<div class="banner"><b>A lump of coal fell off ahead!</b><div class="row"><button class="btn" id="pick">Stop and pick it up</button><button class="btn ghost" id="skip">Keep pushing</button></div></div>`;
+    ev.querySelector('#pick').onclick=()=>{give('coal');toast('You picked up a lump of coal. It’s in your bag!');ev.innerHTML='';paused=false};
+    ev.querySelector('#skip').onclick=()=>{ev.innerHTML='';paused=false}};
+  const finish=()=>{prog=100;upd();el.querySelector('#push').hidden=true;el.querySelector('#tl').textContent='';const st=el.querySelector('#st');st.className='msg ok';st.textContent='The coal cart made it across! Rocky says: Thank you, everyone!';const g=el.querySelector('#go');g.hidden=false;g.textContent='Next quest';g.onclick=next};
+  setup();
+};
+/* 解謎：幫礦工穿裝備。把東西拖到礦工身上（或點一下就穿上），頭上要戴安全帽、要有頭燈照亮坑道。戴上頭燈，坑道會亮起來 */
+const GEAR=[['Candle','light',0,'A candle flame is dangerous in a mine. It could make the gas in the tunnel explode!'],['Headlamp','light',1,'With a headlamp, both hands are free to work!'],['Phone','light',0,'Miners long ago didn’t have phones, and there’s no signal in the tunnels anyway.'],
+  ['Straw hat','head',0,'A straw hat can’t stop rocks falling from the tunnel ceiling.'],['Wool hat','head',0,'A wool hat is warm, but it can’t stop falling rocks.'],['Hard hat','head',1,'A hard hat protects your head from falling rocks!']];
+const GICON={'Candle':'<rect x="9" y="9" width="6" height="12" rx="1" fill="#f3efe2"/><path d="M12 3 q3 3 0 6 q-3 -3 0 -6z" fill="#ffb54a"/>',
+  'Headlamp':'<rect x="3" y="10" width="18" height="5" rx="2" fill="#555"/><circle cx="12" cy="12.5" r="5" fill="#fff3a0" stroke="#999" stroke-width="1.5"/>',
+  'Phone':'<rect x="7" y="3" width="10" height="18" rx="2" fill="#333"/><rect x="8.5" y="5" width="7" height="12" fill="#6fa8ff"/>',
+  'Straw hat':'<ellipse cx="12" cy="16" rx="11" ry="3.5" fill="#e8c46a"/><path d="M6 16 Q6 7 12 7 Q18 7 18 16Z" fill="#f2d27a"/><rect x="6" y="13" width="12" height="2.5" fill="#c0392b"/>',
+  'Wool hat':'<path d="M5 17 Q5 6 12 6 Q19 6 19 17Z" fill="#c64a6a"/><rect x="4" y="15" width="16" height="4" rx="2" fill="#f3d0da"/><circle cx="12" cy="5" r="2.5" fill="#f3d0da"/>',
+  'Hard hat':'<path d="M4 16 Q4 5 12 5 Q20 5 20 16Z" fill="#f2c230"/><rect x="2" y="15" width="20" height="3" rx="1.5" fill="#d9a520"/><path d="M12 5 v10" stroke="#d9a520" stroke-width="2"/>'};
+const s5quiz=(el,next)=>{
+  const on={head:false,light:false};
+  el.innerHTML=`<div class="card"><span class="tag">Puzzle</span><h3>Gear Up the Miner</h3>
+  <p>The tunnel is dark and deep, and rocks might fall from above. Choose the right gear for the miner: <b>drag an item onto the miner</b>, or just tap it to put it on.</p>
+  <svg viewBox="0 0 240 170" class="pic qsvg" id="mn" role="img" aria-label="A miner standing in a dark tunnel">
+    <defs><radialGradient id="beam" cx="0" cy=".5" r="1"><stop offset="0" stop-color="#fff6b0" stop-opacity=".9"/><stop offset="1" stop-color="#fff6b0" stop-opacity="0"/></radialGradient></defs>
+    <rect width="240" height="170" rx="12" fill="#3a2a1c"/><path d="M20 170 V60 Q120 -10 220 60 V170Z" fill="#5a4030"/>
+    <path d="M40 170 V70 M200 170 V70 M34 74 Q120 20 206 74" stroke="#8a5a30" stroke-width="7" fill="none"/>
+    ${[[44,104],[56,132],[186,100],[200,128],[172,146]].map(([x,y])=>`<path d="M${x} ${y} l10 -6 8 7 -9 6z" fill="#1d1612"/>`).join('')}
+    <rect y="150" width="240" height="20" fill="#2a1e14"/>
+    <g id="mnr"><path d="M96 150 V112 Q96 100 120 100 Q144 100 144 112 V150Z" fill="#3f5f8f"/><rect x="104" y="112" width="32" height="18" rx="3" fill="#5a7ab0"/>
+      <path d="M96 114 L82 136 M144 114 L156 132" stroke="#3f5f8f" stroke-width="10" stroke-linecap="round"/><circle cx="81" cy="138" r="6" fill="#f1c9a5"/><circle cx="157" cy="134" r="6" fill="#f1c9a5"/>
+      <circle cx="120" cy="80" r="22" fill="#f1c9a5"/><circle cx="112" cy="80" r="2.4" fill="#3a2414"/><circle cx="128" cy="80" r="2.4" fill="#3a2414"/><path d="M113 89 q7 6 14 0" stroke="#3a2414" stroke-width="2" fill="none" stroke-linecap="round"/>
+      <ellipse cx="106" cy="86" rx="4" ry="2.4" fill="#ff8a9a" opacity=".5"/><ellipse cx="134" cy="86" rx="4" ry="2.4" fill="#ff8a9a" opacity=".5"/></g>
+    <rect id="dark" width="240" height="170" rx="12" fill="#05040a" opacity=".72" style="transition:opacity .8s"/>
+    <path id="beamp" d="M128 62 L240 20 L240 110Z" fill="url(#beam)" opacity="0" style="transition:opacity .8s"/>
+    <g id="slothead"><path d="M96 70 Q96 50 120 50 Q144 50 144 70Z" fill="none" stroke="#ffd27a" stroke-width="2" stroke-dasharray="5 4"/><text x="90" y="56" text-anchor="end" font-size="11" fill="#ffd27a">Hat?</text></g>
+    <g id="gearhead" hidden><path d="M94 72 Q94 46 120 46 Q146 46 146 72Z" fill="#f2c230"/><rect x="90" y="69" width="60" height="6" rx="3" fill="#d9a520"/><path d="M120 46 v24" stroke="#d9a520" stroke-width="3"/></g>
+    <g id="slotlight"><circle cx="128" cy="62" r="9" fill="none" stroke="#ffd27a" stroke-width="2" stroke-dasharray="4 3"/><text x="160" y="46" font-size="11" fill="#ffd27a">Light?</text></g>
+    <g id="gearlight" hidden><circle cx="128" cy="62" r="7" fill="#fff3a0" stroke="#888" stroke-width="2"/></g>
+  </svg>
+  <div class="chips" id="gs">${GEAR.map((g,i)=>`<button class="chip gear" data-i="${i}"><svg viewBox="0 0 24 24" aria-hidden="true">${GICON[g[0]]}</svg>${g[0]}</button>`).join('')}</div>
+  <p class="msg" id="m"></p><button class="btn block" id="b" hidden>Next quest</button></div>`;
+  const svg=el.querySelector('#mn'),m=el.querySelector('#m');
+  const wear=i=>{const [n,slot,ok,why]=GEAR[i],c=el.querySelector(`.gear[data-i="${i}"]`);
+    if(!ok){m.className='msg bad';m.textContent=n+'? '+why;shake(c);return}
+    if(on[slot])return;on[slot]=true;c.classList.add('done');c.disabled=true;
+    el.querySelector('#slot'+slot).setAttribute('hidden','');el.querySelector('#gear'+slot).removeAttribute('hidden');
+    if(slot==='light'){el.querySelector('#dark').setAttribute('opacity','.12');el.querySelector('#beamp').setAttribute('opacity','1')}
+    m.className='msg ok';
+    if(on.head&&on.light){m.textContent=why+' All geared up and safe to enter the tunnel!';el.querySelectorAll('.gear').forEach(x=>x.disabled=true);const b=el.querySelector('#b');b.hidden=false;b.onclick=next;b.focus()}
+    else m.textContent=why+(on.head?' One more: it’s so dark in the tunnel. What will light the way?':' One more: what should protect the miner’s head?')};
+  /* 拖：手指按住裝備移到礦工身上放開；只點一下就直接穿 */
+  el.querySelectorAll('.gear').forEach(c=>{let d=null;
+    c.addEventListener('pointerdown',e=>{if(c.disabled)return;d={x:e.clientX,y:e.clientY,moved:false};try{c.setPointerCapture(e.pointerId)}catch(_){}});
+    c.addEventListener('pointermove',e=>{if(!d)return;const dx=e.clientX-d.x,dy=e.clientY-d.y;if(!d.moved&&Math.hypot(dx,dy)<8)return;d.moved=true;c.classList.add('drag');c.style.transform=`translate(${dx}px,${dy}px)`});
+    const end=e=>{if(!d)return;const mv=d.moved;d=null;c.classList.remove('drag');c.style.transform='';
+      if(mv){const r=svg.getBoundingClientRect();if(e.clientX>=r.left&&e.clientX<=r.right&&e.clientY>=r.top&&e.clientY<=r.bottom)wear(+c.dataset.i);c.dataset.skip='1'}};
+    c.addEventListener('pointerup',end);c.addEventListener('pointercancel',()=>{d=null;c.classList.remove('drag');c.style.transform=''});
+    c.onclick=()=>{if(c.dataset.skip){delete c.dataset.skip;return}wear(+c.dataset.i)}});
+};const s5egg=(el,next)=>{
+  if(S.steps>0){give('hat');el.innerHTML=`<div class="card"><span class="tag">Surprise</span>${say('s5',`You took ${S.steps} steps across the bridge? ${S.steady!=null?(S.steady>=70?`Steadiness ${S.steady}. You walked as steadily as a miner! `:`Steadiness ${S.steady}. The bridge wobbled a bit. Miners have to walk steadily in the tunnels! `):''}I push my coal cart many times that far! Here’s a miner’s helmet sticker for you.`,'surprised')}<button class="btn block" id="b">Thanks!</button></div>`}
+  else{el.innerHTML=`<div class="card"><span class="tag">Surprise</span>${say('s5','Psst… visit Misty at the start of the bridge and count your steps across. Then come back to me for a surprise!','thinking')}<button class="btn block" id="b">OK</button></div>`}
+  el.querySelector('#b').onclick=next;
+};
+
+const STEPS={s1:[arrive('s1'),s1hunt,s1quiz,s1cap],s2:[arrive('s2'),s2mat,s2order,s2design],s3:[arrive('s3'),s3jig,s3sort,s3spot],s4:[arrive('s4'),s4listen,s4bridge],s5:[arrive('s5'),s5push,s5quiz,s5egg]};
+
+/* ---------- 背包 ---------- */
+function vBag(){
+  const n=nLights();
+  const all=S.finished&&n===5;
+  const codex=`<div class="slots">${IDS.map(id=>{const c=CH[id],g=S.lights[id];return `<button class="slot ${g?'got':'lock'}" data-id="${id}" style="--c:${LC(id)}">${g?`<img class="limg" src="${LIMG(id)}" alt=""><span class="vh">${c.light}</span>`:'<span class="orb"></span>???'}</button>`}).join('')}
+    <button class="slot ${all?'got':'lock'}" data-id="liang" style="--c:var(--c-liang)">${all?`<img class="limg" src="${LIMG('liang')}" alt=""><span class="vh">Light of Shifen</span>`:'<span class="orb"></span>Hidden'}</button></div>`;
+  const keys=Object.keys(S.items).filter(k=>ITEMS[k]);
+  const items=keys.length?`<div class="items">${keys.map(k=>`<div class="item"><span>${ITEMS[k][0]}${k==='steps'?`: ${S.items[k]} steps${S.steady!=null?` · steadiness ${S.steady}`:''}`:''}</span><span>${k==='capsule'?esc(S.items[k]):ITEMS[k][1]}</span></div>`).join('')}</div>`:'<p class="muted">Your bag is empty. Go try any station!</p>';
+  app.innerHTML=`
+  <div class="top"><button class="btn ghost" id="back">Lobby</button><div class="tag">${esc(S.team)}’s bag · ${n} / 5 lights</div></div>
+  <h2>Team Bag</h2>
+  <div class="tabs"><button class="chip ${bagTab==='codex'?'on':''}" data-t="codex">Light Book</button><button class="chip ${bagTab==='items'?'on':''}" data-t="items">Items</button></div>
+  ${bagTab==='codex'?codex+'<p class="small muted">Tap a light to read its story.</p>':items}
+  ${S.lantern?`<div class="card"><h3>${S.released?'Your released lantern':'Team lantern (not released yet)'}</h3><img src="${LANTERN}" alt="" class="lt-img"><div class="lantern-prev">${S.lantern.map(f=>`<span style="--s:${COLORS[f.c][1]}">${esc(f.w||COLORS[f.c][2])}</span>`).join('')}</div></div>`:''}`;
+  document.getElementById('back').onclick=()=>go('lobby');
+  app.querySelectorAll('[data-t]').forEach(b=>b.onclick=()=>{bagTab=b.dataset.t;render()});
+  app.querySelectorAll('.slot').forEach(s=>s.onclick=()=>{const id=s.dataset.id;
+    if(id==='liang'){modal(S.finished&&n===5?`<img class="limg big" src="${LIMG('liang')}" alt="Light of Shifen"><h2>Light of Shifen</h2><p>Five lights joined together into one lantern. Long ago, lanterns told families everyone was safe. Today, you brought Shifen’s stories back.</p><button class="btn block" id="ok">Close</button>`:`<span class="orb" style="--c:#3a4573;box-shadow:none"></span><h2>Hidden light</h2><p>Collect all five lights and light the lantern from the lobby to reveal it.</p><button class="btn block" id="ok">Close</button>`);return}
+    const c=CH[id];if(!S.lights[id]){modal(`<span class="orb" style="--c:#3a4573;box-shadow:none"></span><h2>???</h2><p>Find ${c.n} at ${c.place} to collect this light.</p><button class="btn block" id="ok">Close</button>`);return}
+    modal(`<img class="limg big" src="${LIMG(id)}" alt="${c.light}"><h2>${c.light}</h2><p class="tag">${c.n} · ${c.place}</p><p class="bubble" style="text-align:left">${esc(c.quote)}</p>${c.story.map(([t,b])=>`<p class="tale" style="--c:${c.c};text-align:left"><b>${t}: </b>${b}</p>`).join('')}<button class="btn block" id="ok">Close</button>`)});
+}
+
+/* ---------- 結局 ---------- */
+function title(n){return n>=5?'Light of Shifen':n>=3?'Lantern Guardian':'Apprentice Lantern Keeper'}
+function vEnding(){
+  const n=nLights();
+  if(n===5&&!S.finished){
+    app.innerHTML=`<div class="tag">Finale</div><h2>All Five Lights Are Back</h2>
+    ${say('liang','Long ago, lanterns told families “We’re safe!” Today, you brought Shifen’s stories back!','proud')}
+    <div class="pov">${svgWrap('Your view: under the night sky, holding the lantern lit by all five lights',grad('ge','#0e1330','#3d3656')+
+      [[30,20],[80,46],[120,14],[200,30],[250,12],[290,50],[60,80],[270,86],[170,60]].map(([x,y])=>`<circle cx="${x}" cy="${y}" r="1.2" fill="#fff"/>`).join('')+
+      skyLanterns([[46,60,.8],[286,32,.9],[226,70,.6]])+
+      `<path d="M0 170 L50 140 L110 160 L170 130 L230 158 L290 136 L320 150 L320 200 L0 200Z" fill="#1a1630"/>`+
+      lanternG()+hand(138,198,1,10)+hand(182,198,-1,-10))}</div>
+    ${S.lantern?`<div class="card"><span class="tag">The team lantern you made with Bella</span><div class="lantern-prev">${S.lantern.map(f=>`<span style="--s:${COLORS[f.c][1]}">${esc(f.w||COLORS[f.c][2])}</span>`).join('')}</div></div>`:''}
+    <div class="card"><label for="wish">Write one wish together as a team</label><input type="text" id="wish" maxlength="40" placeholder="e.g. Peace for Shifen forever" value="${esc(S.wish)}"><p class="msg bad" id="m"></p><button class="btn block" id="b">Light the Great Lantern and release ours</button></div>`;
+    document.getElementById('b').onclick=()=>{const w=document.getElementById('wish').value.trim();if(!w){const m=document.getElementById('m');m.textContent='Write a wish before you release the lantern.';shake(m);return}
+      S.wish=w;document.getElementById('b').disabled=true;document.getElementById('lt').classList.add('fly');
+      setTimeout(()=>{S.finished=true;if(S.lantern){S.released=true;delete S.items.lantern;S.items.flown=true}save();render();window.scrollTo(0,0)},3400)};
+    talk(FINALE);
+    return;
+  }
+  const d=new Date();const ds=`${d.toLocaleDateString('en-US',{year:'numeric',month:'short',day:'numeric'})}`,win=n===5;
+  app.innerHTML=`
+  <div class="top"><button class="btn ghost" id="back">Lobby</button><div class="tag">Results</div></div>
+  <div class="cert ${win?'win':''}">
+    ${win?`<div class="winfly" aria-hidden="true">${[6,20,36,55,72,88].map((x,i)=>`<img src="${LANTERN}" alt="" style="left:${x}%;animation-duration:${9+i%3*3}s;animation-delay:${-i*2.3}s">`).join('')}</div>`:''}
+    <span class="tag">Shifen: Rising Wishes · Certificate</span>
+    ${win?'<h1 class="ok">Quest Complete!</h1>':''}
+    <h2 style="font-size:1.7rem;color:${S.tc}">${esc(S.team)}</h2>
+    <p>You collected ${n} ${n===1?'light':'lights'} and earned the title</p>
+    <h2 style="color:var(--glow)">${title(n)}</h2>
+    ${win?`<div class="team6">${['liang',...IDS].map((id,i)=>`<figure style="--i:${i};--c:${CH[id].c}"><img src="${ART[id].full}" alt=""><figcaption>${CH[id].n}</figcaption></figure>`).join('')}</div>`
+      :`<div class="cast">${['liang',...IDS].map(id=>`<img src="${PIC(id)}" alt="${CH[id].n}" style="--c:${CH[id].c}" class="${id==='liang'||S.lights[id]?'':'off'}">`).join('')}</div>`}
+    <div class="orbs">${IDS.map(id=>`<i style="--c:${LC(id)}" class="${S.lights[id]?'':'off'}"></i>`).join('')}</div>
+    ${S.finished&&S.wish?`<p class="bubble">Our wish: ${esc(S.wish)}</p>`:''}
+    <p class="small muted">${ds} · Shifen Old Street</p>
+  </div>
+  ${win?`<button class="btn block" id="toPhoto">Next: take a team photo</button>`
+   :`<p class="small muted" style="text-align:center">Take a screenshot of this certificate to share it.</p>${say('liang',`${5-n} more ${5-n===1?'light is':'lights are'} waiting for you. Collect all five for a secret ending!`,'thinking')}<button class="btn block" id="more">Keep finding lights</button>`}`;
+  document.getElementById('back').onclick=()=>go('lobby');
+  const mo=document.getElementById('more');if(mo)mo.onclick=()=>go('lobby');
+  if(win)document.getElementById('toPhoto').onclick=()=>go('photo');
+}
+function vPhoto(){
+  const d=new Date();
+  app.innerHTML=`<div class="top"><button class="btn ghost" id="back">Back</button><div class="tag">Team photo</div></div>
+<div class="card shot" id="shot"><h3>Step into the lantern for a photo!</h3>
+    <canvas id="pc" width="1080" height="1440" role="img" aria-label="Lantern photo frame: your photo inside a glowing Great Lantern, with six friends standing on the suspension bridge"></canvas>
+    <div id="adj" hidden><p class="small muted" style="text-align:center">Drag the photo to move it, or zoom in</p><label for="pz">Photo size</label><input type="range" id="pz" min="1" max="3" step=".02" value="1"></div>
+    <button class="btn block" id="live" hidden>Turn on camera</button>
+    <div class="pick2" id="lv" hidden><button class="btn" id="snap">Take photo</button><button class="btn ghost" id="flip">Switch camera</button><button class="btn ghost" id="lx">Camera off</button></div>
+    <div class="pick2" id="files"><label class="btn" id="camL"><span id="pt">Take photo</span><input type="file" id="cam" accept="image/*" capture="user"></label><label class="btn ghost">Choose photo<input type="file" id="alb" accept="image/*"></label></div>
+    <button class="btn block" id="psave" hidden>Save photo</button><p class="msg" id="pm" role="status"></p>
+    <p class="small muted">Your photo is put together on your device and never uploaded.</p></div>
+  <div class="card gb" id="gbw"><h3>Message board</h3><p class="small muted">Leave a note for the next people who come to play in Shifen! It will appear with your team name at the start of the game.</p>
+    <textarea id="gbt" maxlength="60" placeholder="e.g. The lanterns are beautiful. Take your trash home!"></textarea>
+    <button class="btn block" id="gbs">Post message</button><p class="msg" id="gbm" role="status"></p>
+    <h3 class="gbh">Messages from everyone</h3><div id="gbl"></div></div>`;
+  document.getElementById('back').onclick=()=>go('ending');
+  {const t=document.getElementById('gbt'),b=document.getElementById('gbs'),m=document.getElementById('gbm'),l=document.getElementById('gbl'),empty='No messages yet. You’re the first!';
+   gbFill(l,empty);
+   b.onclick=async()=>{const v=t.value.trim();if(!v){m.className='msg bad';m.textContent='Write something before posting.';shake(m);return}
+     b.disabled=true;const ok=await gbSend(S.team,v);if(!b.isConnected)return;
+     m.className='msg '+(ok?'ok':'bad');m.textContent=ok?'Message posted. Thank you!':'Your message didn’t go through. Please try again in a moment.';
+     if(ok){t.value='';S.gb=(S.gb||0)+1;save()}b.disabled=false;setTimeout(()=>gbFill(l,empty),ok&&GB_URL?1500:0)}}
+  photoBooth(`${d.toLocaleDateString('en-US',{year:'numeric',month:'short',day:'numeric'})}`);
+}
+/* 紀念照：能開鏡頭就即時把畫面畫進相框、倒數拍照；不能開（例如 claude.ai 的框架）就用檔案輸入叫出手機相機 */
+function photoBooth(ds){
+  const $=id=>document.getElementById(id),box=$('shot'),cv=$('pc'),main=cv.getContext('2d'),W=1080,H=1440,pm=$('pm');
+  let x=main,photo=null,z=1,ox=0,oy=0,art=null;
+  let stream=null,video=null,facing='user',mirror=true,busy=false,count=0,timer=null;
+  const msg=(t,c)=>{pm.className='msg '+(c||'');pm.textContent=t};
+  const load=src=>new Promise(ok=>{const i=new Image();i.onload=()=>ok(i);i.onerror=()=>ok(null);i.src=src});
+  const FONT='Huninn,"Noto Sans TC",sans-serif';
+  const text=(t,px,y,fill,stroke,lw,max)=>{x.font=`700 ${px}px ${FONT}`;const w=x.measureText(t).width;if(w>max)x.font=`700 ${Math.floor(px*max/w)}px ${FONT}`;x.textAlign='center';x.textBaseline='middle';x.lineJoin='round';if(stroke){x.strokeStyle=stroke;x.lineWidth=lw;x.strokeText(t,W/2,y)}x.fillStyle=fill;x.fillText(t,W/2,y)};
+  const rr=(a,b,w,h,r)=>{x.beginPath();x.moveTo(a+r,b);x.arcTo(a+w,b,a+w,b+h,r);x.arcTo(a+w,b+h,a,b+h,r);x.arcTo(a,b+h,a,b,r);x.arcTo(a,b,a+w,b,r);x.closePath()};
+  /* 相框是一整張夜景：照片在大天燈裡，夥伴站在吊橋上。中間挖空先畫好一張，鏡頭每一格只要疊上去 */
+  const V={x:96,y:150,w:888,h:880},CX=W/2,CY=V.y+V.h/2;
+  const frame=document.createElement('canvas');frame.width=W;frame.height=H;
+  const lg=(x0,y0,x1,y1,cs)=>{const q=x.createLinearGradient(x0,y0,x1,y1);cs.forEach((c,i)=>q.addColorStop(i/(cs.length-1),c));return q};
+  const rg=(cx,cy,r,cs)=>{const q=x.createRadialGradient(cx,cy,0,cx,cy,r);cs.forEach((c,i)=>q.addColorStop(i/(cs.length-1),c));return q};
+  const win=()=>{x.beginPath();x.moveTo(118,440);x.bezierCurveTo(84,210,290,164,CX,164);x.bezierCurveTo(790,164,996,210,962,440);x.lineTo(872,984);x.quadraticCurveTo(CX,1030,208,984);x.closePath()};
+  const lan=(cx,cy,s,al)=>{x.save();x.globalAlpha=al;x.translate(cx,cy);x.scale(s,s);x.fillStyle=rg(0,0,70,['#ffb34d99','#ffb34d00']);x.fillRect(-70,-70,140,140);x.beginPath();x.moveTo(-22,-12);x.bezierCurveTo(-24,-36,24,-36,22,-12);x.lineTo(15,26);x.quadraticCurveTo(0,31,-15,26);x.closePath();x.fillStyle=lg(0,-32,0,30,['#e8502f','#ff9a3d','#fff0a8']);x.fill();x.restore()};
+  const deck=t=>1236+34*Math.sin(Math.PI*t/W); /* 橋面：中間微微下垂 */
+  const buildFrame=()=>{x=frame.getContext('2d');x.clearRect(0,0,W,H);
+    let sd=7;const rnd=()=>(sd=(sd*16807)%2147483647)/2147483647;
+    /* 夜空、星星、遠方天燈 */
+    x.fillStyle=lg(0,0,0,1180,['#0d1238','#252463','#5b3a86','#c4587f','#ffa766']);x.fillRect(0,0,W,H);
+    for(let i=0;i<120;i++){x.globalAlpha=.3+rnd()*.7;x.fillStyle='#fff6d8';x.beginPath();x.arc(rnd()*W,rnd()*760,.8+rnd()*2,0,7);x.fill()}x.globalAlpha=1;
+    [[52,250,.9,1],[1034,300,.75,.95],[44,560,.55,.8],[1042,610,.6,.85],[88,96,.6,.8],[1000,92,.7,.9],[62,780,.8,.95],[1024,820,.75,.95],[150,900,.42,.7],[946,930,.42,.7]].forEach(a=>lan(...a));
+    /* 山和老街 */
+    const hill=(y,amp,c,k)=>{x.beginPath();x.moveTo(0,H);for(let i=0;i<=W;i+=12)x.lineTo(i,y-amp*(Math.sin(i/170+k)+.5*Math.sin(i/67+k*2)));x.lineTo(W,H);x.closePath();x.fillStyle=c;x.fill()};
+    hill(1000,46,'#6b3d7e',.6);hill(1070,36,'#472c68',2.4);
+    const house=(hx,hy,w,h,c)=>{x.fillStyle=c;x.fillRect(hx,hy-h,w,h);x.beginPath();x.moveTo(hx-12,hy-h);x.lineTo(hx+w/2,hy-h-30);x.lineTo(hx+w+12,hy-h);x.closePath();x.fillStyle='#231a42';x.fill();x.fillStyle='#ffd67a';x.shadowColor='#ffb54a';x.shadowBlur=16;for(let i=0;i<2;i++)x.fillRect(hx+w*(.16+i*.42),hy-h*.72,w*.26,h*.34);x.shadowBlur=0;x.fillStyle='#e8412f';x.beginPath();x.arc(hx+w/2,hy-h+10,7,0,7);x.fill()};
+    [[-14,1150,92,92],[84,1160,80,70],[172,1168,74,82],[256,1172,70,62],[338,1176,80,74],[430,1178,66,58],[510,1178,84,70],[606,1178,70,60],[690,1174,80,78],[780,1170,70,64],[862,1164,80,84],[952,1156,74,70],[1030,1150,90,94]].forEach((a,i)=>house(...a,i%2?'#4d2f55':'#5c3550'));
+    /* 基隆河和倒影 */
+    x.fillStyle=lg(0,1170,0,H,['#2d4d86','#1c3470','#101b47']);x.fillRect(0,1172,W,H-1172);
+    for(let i=0;i<90;i++){const px=rnd()*W,py=1190+rnd()*240;x.globalAlpha=.12+rnd()*.3;x.fillStyle=rnd()>.5?'#ffc071':'#86b8ff';x.fillRect(px,py,20+rnd()*70,2.5)}x.globalAlpha=1;
+    /* 大天燈的光，然後挖空 */
+    x.fillStyle=rg(CX,620,680,['#ffb14d','#ffa040aa','#ff8a3a00']);x.fillRect(0,0,W,1172);
+    x.globalCompositeOperation='destination-out';win();x.fillStyle='#000';x.fill();x.globalCompositeOperation='source-over';
+    /* 天燈紙的內緣：往照片裡透一點暖光 */
+    x.save();win();x.clip();x.shadowColor='#ff9a35';x.shadowBlur=90;x.lineWidth=26;x.strokeStyle='#ffb04acc';win();x.stroke();x.restore();
+    /* 燈身邊框：紅紙、金線、虛線縫線 */
+    x.lineJoin='round';x.save();x.shadowColor='#ffb54a';x.shadowBlur=46;x.lineWidth=40;x.strokeStyle=lg(0,160,0,1010,['#d8382a','#f0642f','#ffb347']);win();x.stroke();x.restore();
+    x.lineWidth=5;x.strokeStyle='#ffe9a8';x.save();x.setLineDash([16,14]);win();x.stroke();x.restore();
+    /* 竹圈燈口 */
+    x.lineCap='round';[[34,'#7d5524'],[24,'#d9a95c'],[6,'#f6dca0']].forEach(([w,c],i)=>{x.lineWidth=w;x.strokeStyle=c;x.beginPath();x.moveTo(204,988-i*3);x.quadraticCurveTo(CX,1036-i*3,876,988-i*3);x.stroke()});
+    x.lineWidth=5;x.strokeStyle='#7d5524';for(let i=1;i<10;i++){const t=i/10,px=204+672*t,py=988+48*2*t*(1-t);x.beginPath();x.moveTo(px,py-13);x.lineTo(px,py+13);x.stroke()}
+    /* 吊橋：後面的塔、主索、吊索、橋面 */
+    const tower=tx=>{x.fillStyle=lg(tx-20,0,tx+20,0,['#f0604a','#c9382b','#8f211f']);x.fillRect(tx-17,960,34,330);x.beginPath();x.arc(tx,956,23,0,7);x.fill();x.fillStyle='#ffd97a';x.fillRect(tx-22,990,44,9);x.fillRect(tx-22,1180,44,9)};
+    const rope=(y0,dip,w,c)=>{x.lineWidth=w;x.strokeStyle=c;x.beginPath();for(let i=0;i<=W;i+=12){const yy=y0+dip*Math.sin(Math.PI*i/W);i?x.lineTo(i,yy):x.moveTo(i,yy)}x.stroke()};
+    tower(34);tower(W-34);
+    x.lineWidth=4;x.strokeStyle='#c9382b';for(let i=62;i<W-40;i+=48){x.beginPath();x.moveTo(i,1076+74*Math.sin(Math.PI*i/W));x.lineTo(i,deck(i));x.stroke()}
+    rope(1076,74,9,'#e04b38');
+    for(let i=-8;i<W;i+=30){const y0=deck(i),y1=deck(i+28);x.beginPath();x.moveTo(i,y0-12);x.lineTo(i+28,y1-12);x.lineTo(i+28,y1+26);x.lineTo(i,y0+26);x.closePath();x.fillStyle=['#b9793f','#a96b35','#c48549'][((i/30|0)+9)%3];x.fill()}
+    rope(1262,34,12,'#6d3d1e');
+    /* 細金邊，夥伴會站到邊框前面 */
+    x.lineWidth=5;x.strokeStyle='#ffdf9c';rr(14,14,W-28,H-28,30);x.stroke();
+    /* 夥伴站在橋上：高矮前後不同，腳下有影子，被天燈照亮 */
+    if(art){const P=[[1,300,300,-6],[5,800,276,-8],[4,652,216,0],[3,480,208,6],[0,138,376,10],[2,958,364,10]];
+      P.forEach(([i,px,h,dy])=>{const im=art.cast[i];if(!im)return;const w=h*im.width/im.height,fy=deck(px)+dy;
+        x.save();x.globalAlpha=.45;x.fillStyle='#1a0d20';x.beginPath();x.ellipse(px,fy-2,w*.38,13,0,0,7);x.fill();x.restore();
+        x.save();x.shadowColor='#ffb85c';x.shadowBlur=34;x.drawImage(im,px-w/2,fy-h+4,w,h);x.restore()})}
+    /* 前面的欄杆和草叢蓋住腳邊，讓大家真的站在橋上 */
+    for(let i=20;i<W;i+=104){const y=deck(i);x.fillStyle=lg(i-8,0,i+8,0,['#f0604a','#a82a23']);x.fillRect(i-7,y-50,14,82);x.fillStyle='#ffd97a';x.beginPath();x.arc(i,y-52,10,0,7);x.fill()}
+    rope(1198,34,7,'#ffd08a');rope(1226,34,6,'#e04b38');
+    const grass=(gx,n,dir)=>{for(let i=0;i<n;i++){const bx=gx+dir*i*11+rnd()*8,h=(70+rnd()*80)*(1-i/n*.6);x.beginPath();x.moveTo(bx-9,H);x.quadraticCurveTo(bx-4,H-h*.6,bx+dir*(14+rnd()*26),H-h-20);x.quadraticCurveTo(bx+8,H-h*.5,bx+11,H);x.closePath();x.fillStyle=['#1f5a3c','#2f7a48','#4a9a53'][i%3];x.fill()}};
+    grass(-6,20,1);grass(W+6,20,-1);
+    /* 掛在橋下的木牌：隊名、願望、日期、五道光 */
+    const B={x:236,y:1296,w:608,h:122};x.lineWidth=7;x.strokeStyle='#d9b27a';[B.x+56,B.x+B.w-56].forEach(q=>{x.beginPath();x.moveTo(q,deck(q)+14);x.lineTo(q,B.y+10);x.stroke()});
+    x.save();x.shadowColor='#0009';x.shadowBlur=20;x.shadowOffsetY=8;rr(B.x,B.y,B.w,B.h,20);x.fillStyle=lg(0,B.y,0,B.y+B.h,['#b97c43','#8f5a2b']);x.fill();x.restore();
+    x.save();rr(B.x,B.y,B.w,B.h,20);x.clip();x.strokeStyle='#6d3d1e55';x.lineWidth=3;for(let i=1;i<6;i++){x.beginPath();x.moveTo(B.x,B.y+i*21);x.bezierCurveTo(B.x+200,B.y+i*21-9,B.x+400,B.y+i*21+9,B.x+B.w,B.y+i*21-3);x.stroke()}x.restore();
+    rr(B.x+7,B.y+7,B.w-14,B.h-14,15);x.lineWidth=3;x.strokeStyle='#ffdf9c';x.stroke();
+    text(S.team,46,B.y+38,'#fff8e2','#5a2f12',8,500);text(S.wish?`Wish: ${S.wish}`:'Light of Shifen',27,B.y+76,'#ffe9b8','#5a2f12',5,540);text(`Shifen: Rising Wishes · ${ds}`,21,B.y+102,'#ffe9b8','#5a2f12',4,540);
+    IDS.forEach((id,i)=>{const q=CX+(i-2)*46,c=['#6fcf73','#ff5a4e','#78a7ff','#ffe14d','#d8ae7c'][i];x.save();x.shadowColor=c;x.shadowBlur=22;x.fillStyle=c;x.beginPath();x.arc(q,B.y-2,12,0,7);x.fill();x.fillStyle='#ffffffcc';x.beginPath();x.arc(q-4,B.y-6,4,0,7);x.fill();x.restore()});
+    /* 弧形布條標題 */
+    const R=1250,yc=R+112,A=.285,ang=t=>-Math.PI/2+t;x.lineCap='butt';
+    [-1,1].forEach(s=>{x.save();x.translate(CX,yc);x.rotate(s*(A-.012));x.translate(0,-R);x.fillStyle='#8f1f1c';x.beginPath();x.moveTo(-s*34,-38);x.lineTo(s*92,-34);x.lineTo(s*58,26);x.lineTo(s*92,86);x.lineTo(-s*34,86);x.closePath();x.fill();x.restore()});
+    const arc=(r,w,c)=>{x.lineWidth=w;x.strokeStyle=c;x.beginPath();x.arc(CX,yc,r,ang(-A),ang(A));x.stroke()};
+    x.save();x.shadowColor='#0008';x.shadowBlur=22;x.shadowOffsetY=8;arc(R,138,lg(200,0,880,0,['#c42d25','#ee5038','#c42d25']));x.restore();arc(R+56,5,'#ffd97a');arc(R-56,5,'#ffd97a');
+    const BAN=[...'YOU DID IT!'],bn=BAN.length,bs=bn<=5?.1:Math.min(.1,.5/(bn-1)),bf=bn<=5?106:Math.round(Math.min(96,bs*R*1.25));
+    BAN.forEach((c,i)=>{x.save();x.translate(CX,yc);x.rotate((i-(bn-1)/2)*bs+(c==='！'?-.006:0));x.translate(0,-R);x.font=`700 ${bf}px ${FONT}`;x.textAlign='center';x.textBaseline='middle';x.lineJoin='round';x.lineWidth=16;x.strokeStyle='#7a1714';x.strokeText(c,0,4);x.fillStyle=lg(0,-50,0,50,['#fffbe0','#ffd25e']);x.fillText(c,0,4);x.restore()});
+    x=main};
+  const draw=()=>{x.fillStyle='#1b2258';x.fillRect(0,0,W,H);
+    if(stream&&video&&video.videoWidth){const vw=video.videoWidth,vh=video.videoHeight,s=Math.max(V.w/vw,V.h/vh),w=vw*s,h=vh*s;x.save();if(mirror){x.translate(W,0);x.scale(-1,1)}x.drawImage(video,CX-w/2,CY-h/2,w,h);x.restore()}
+    else if(photo){const s=Math.max(V.w/photo.width,V.h/photo.height)*z,w=photo.width*s,h=photo.height*s,mx=(w-V.w)/2,my=(h-V.h)/2;ox=Math.max(-mx,Math.min(mx,ox));oy=Math.max(-my,Math.min(my,oy));x.drawImage(photo,CX-w/2+ox,CY-h/2+oy,w,h)}
+    else{x.fillStyle=rg(CX,CY+160,620,['#fff0b0','#ffc163','#e8663a']);x.fillRect(V.x,V.y,V.w,V.h);text(stream?'Starting camera…':'Your photo goes here!',68,CY,'#8f2a1c',null,0,620)}
+    x.drawImage(frame,0,0);
+    if(count)text(String(count),400,CY,'#ffffff','#141a44aa',30,900);
+  };  /* 畫面上的按鈕跟著狀態走：沒開鏡頭／鏡頭開著／已經有照片 */
+  let canLive=!!(window.isSecureContext&&navigator.mediaDevices&&navigator.mediaDevices.getUserMedia);
+  try{const fp=document.featurePolicy;if(canLive&&fp&&fp.allowsFeature&&!fp.allowsFeature('camera'))canLive=false}catch(_){}
+  const ui=()=>{const on=!!stream;$('live').hidden=on||!canLive;$('live').textContent=photo?'Retake':'Turn on camera';$('lv').hidden=!on;$('files').hidden=on;$('camL').hidden=canLive;$('pt').textContent=photo?'Retake':'Take photo';
+    $('adj').hidden=on||!photo;$('psave').hidden=on||!photo;box.classList.toggle('has',!on&&!!photo);$('snap').disabled=$('flip').disabled=busy||count>0};
+  const closeCam=()=>{clearInterval(timer);count=0;if(stream)stream.getTracks().forEach(t=>t.stop());stream=null;if(video){video.srcObject=null;video.remove();video=null}document.removeEventListener('visibilitychange',onHide)};
+  const onHide=()=>{if(document.hidden&&stream){closeCam();msg('The camera turned off. Turn it on again to take a photo.');ui();draw()}};
+  const loop=()=>{if(!stream)return;if(!cv.isConnected){closeCam();return}draw();requestAnimationFrame(loop)};
+  const openCam=async()=>{if(busy)return;busy=true;closeCam();$('live').disabled=true;ui();msg('Turning on the camera. Please tap “Allow”.');
+    try{const s=await navigator.mediaDevices.getUserMedia({audio:false,video:{facingMode:{ideal:facing},width:{ideal:1920},height:{ideal:1440}}});
+      if(!cv.isConnected){s.getTracks().forEach(t=>t.stop());return}
+      stream=s;const fm=s.getVideoTracks()[0].getSettings().facingMode;mirror=fm?fm==='user':facing==='user';
+      video=document.createElement('video');video.muted=true;video.playsInline=true;video.setAttribute('playsinline','');video.srcObject=s;box.appendChild(video);
+      s.getVideoTracks()[0].onended=()=>{if(stream===s){closeCam();msg('The camera was turned off. Turn it on again to take a photo.','bad');ui();draw()}};
+      document.addEventListener('visibilitychange',onHide);await video.play();
+      msg('Everyone squeeze in! Tap “Take photo” when you’re ready!','ok');loop();setTimeout(()=>{if(stream)$('lv').scrollIntoView({block:'end',behavior:'smooth'})},50);
+    }catch(err){closeCam();if(!cv.isConnected)return;const no=err&&err.name==='NotAllowedError';canLive=false;draw();
+      msg(no?'No camera permission. You can still use “Take photo” or “Choose photo” below.':'The live camera can’t open here. Use “Take photo” or “Choose photo” below.','bad')}
+    finally{busy=false;if(cv.isConnected){$('live').disabled=false;ui()}}};
+  const snap=()=>{if(!stream||!video||!video.videoWidth)return;const c=document.createElement('canvas');c.width=video.videoWidth;c.height=video.videoHeight;const k=c.getContext('2d');if(mirror){k.translate(c.width,0);k.scale(-1,1)}k.drawImage(video,0,0);
+    closeCam();photo=c;reset();draw();ui();msg('Got it! Tap Save if you like it, or retake it.','ok')};
+  $('live').onclick=openCam;
+  $('flip').onclick=()=>{facing=facing==='user'?'environment':'user';openCam()};
+  $('lx').onclick=()=>{closeCam();msg('');ui();draw()};
+  $('snap').onclick=()=>{if(count||!stream)return;count=3;ui();msg('Look at the camera and smile!','ok');timer=setInterval(()=>{count--;if(count<=0){clearInterval(timer);snap()}},1000)};
+  onLeave=closeCam;
+  const reset=()=>{z=1;ox=oy=0;$('pz').value=1};
+  const take=async e=>{const f=e.target.files&&e.target.files[0];e.target.value='';if(!f)return;const url=URL.createObjectURL(f),im=await load(url);URL.revokeObjectURL(url);
+    if(!im){msg('That photo can’t be opened. Try another one.','bad');return}
+    photo=im;reset();draw();ui();msg('Got it! Adjust the position, then tap Save.','ok')};
+  $('cam').onchange=take;$('alb').onchange=take;
+  $('pz').oninput=e=>{z=+e.target.value;draw()};
+  let dg=null;cv.onpointerdown=e=>{if(!photo||stream)return;dg={x:e.clientX,y:e.clientY,ox,oy};try{cv.setPointerCapture(e.pointerId)}catch(_){}};
+  cv.onpointermove=e=>{if(!dg)return;const k=W/cv.getBoundingClientRect().width;ox=dg.ox+(e.clientX-dg.x)*k;oy=dg.oy+(e.clientY-dg.y)*k;draw()};
+  cv.onpointerup=cv.onpointercancel=()=>{dg=null};
+  /* 儲存：claude.ai 用它的下載功能；手機用分享選單（可存到相簿）；其他就放大圖片，長按或下載 */
+  let dl=null;try{if(window.claude&&claude.use)claude.use('downloads').then(d=>{dl=d},()=>{})}catch(_){}
+  const NAME='Shifen-Rising-Wishes.jpg',top1=(()=>{try{return window.top===window}catch(_){return false}})();
+  const show=url=>modal(`<h3>Your photo is ready!</h3><img class="saveimg" src="${url}" alt="Quest complete team photo"><p>Phone: press and hold the picture, then choose “Save”.<br>Computer: ${top1?'tap “Download photo” below.':'right-click the picture and choose “Save image as”.'}</p>${top1?`<a class="btn block" style="text-align:center;text-decoration:none" download="${NAME}" href="${url}">Download photo</a>`:''}<button class="btn ghost block" id="ok">Close</button>`);
+  $('psave').onclick=async()=>{let blob=null;try{blob=await new Promise((ok,no)=>{cv.toBlob(b=>b?ok(b):no(new Error('empty')),'image/jpeg',.92)})}catch(_){msg('This browser can’t save images. Please take a screenshot of the photo above.','bad');return}
+    if(dl){try{await dl.save({filename:NAME,data:blob});msg('Saved!','ok');return}catch(err){if(err&&err.code==='declined'){msg('Not saved yet. Tap again when you want to save it.');return}}}
+    if(matchMedia('(pointer:coarse)').matches&&navigator.canShare){const file=new File([blob],NAME,{type:'image/jpeg'});try{if(navigator.canShare({files:[file]})){await navigator.share({files:[file]});msg('Done!','ok');return}}catch(_){/* 取消或不支援：改成長按儲存 */}}
+    const r=new FileReader();r.onload=()=>show(r.result);r.readAsDataURL(blob)};
+  buildFrame();draw();ui();
+  Promise.all([load(LANTERN),...['liang',...IDS].map(id=>load(ART[id].full)),document.fonts?document.fonts.load('700 60px Huninn','YOU DID IT').catch(()=>{}):0]).then(r=>{art={lantern:r[0],cast:r.slice(1,7)};const again=()=>{buildFrame();draw()};again();if(document.fonts)document.fonts.ready.then(again)});
+}
+function render(){
+  layer.innerHTML='';
+  if(view==='photo'&&!(nLights()===5&&S.finished))view='ending';
+  ({lang:vLang,login:vLogin,intro:vIntro,lobby:vLobby,station:vStation,bag:vBag,ending:vEnding,photo:vPhoto}[view]||vLobby)();
+}
+const PUZZLE='chars/s3_puzzle.webp?v=3';
+render();
+/* 背景先載圖：大廳要用的先載，其他關卡的圖接著載，進關卡時就能馬上出現 */
+const KEEP=[];
+function preload(list){return Promise.all(list.map(src=>new Promise(ok=>{const i=new Image();i.decoding='async';i.onload=()=>{(i.decode?i.decode():Promise.resolve()).catch(()=>{}).then(ok)};i.onerror=ok;i.src=src;KEEP.push(i)})))}
+preload(['chars/map.webp',ART.liang.full,LANTERN,...IDS.map(id=>ART[id].full),...['liang',...IDS].map(PIC)])
+  .then(()=>preload([...IDS.map(id=>`chars/${id}_scene.webp`),PUZZLE,HUNTIMG,'chars/s3_proud.webp',...['liang',...IDS].map(LIMG)]));
+})();
+</script>
+</body></html>
