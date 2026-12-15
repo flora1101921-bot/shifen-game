@@ -240,6 +240,12 @@ body.inworld{overflow:hidden}
 .bin{font:inherit;color:var(--ink);background:var(--card2);border:1px dashed var(--line);border-radius:12px;padding:8px;min-height:110px;display:flex;flex-direction:column;gap:6px;align-items:stretch;cursor:pointer}
 .bin b{font-family:var(--f-display);font-weight:400;font-size:.95rem;text-align:center}
 .bin .chip{font-size:.8rem;padding:4px 8px}
+.bins.two{grid-template-columns:repeat(2,minmax(0,1fr))}.bins.two .bin{min-height:150px}
+.biny{display:block;font-size:1.5rem;line-height:1.1;color:var(--glow)}
+.tray{min-height:44px;padding:6px;border-radius:12px;border:1px dashed transparent;margin-bottom:10px}
+.dragc{touch-action:none;user-select:none;-webkit-user-select:none}.chip.lift{opacity:.3}
+.chip.dragghost{position:fixed;z-index:80;pointer-events:none;margin:0;transform:scale(1.08);box-shadow:0 10px 24px rgba(0,0,0,.45)}
+.bin.over,.tray.over{border-color:var(--glow);border-style:solid;background:rgba(255,210,122,.14)}
 .pic{width:100%;height:auto;display:block;border-radius:12px}
 .pov{position:relative;border-radius:16px;overflow:hidden;background:#0e1330}
 .pov svg{display:block;width:100%;height:auto}
@@ -798,7 +804,7 @@ function modal(html,onOk){
   const ok=layer.querySelector('#ok');if(ok){ok.focus();ok.onclick=()=>{layer.innerHTML='';onOk&&onOk()}}
 }
 let toastT;
-function toast(t){clearTimeout(toastT);let el=document.getElementById('toast');if(!el){el=document.createElement('div');el.id='toast';el.style.cssText='position:fixed;left:50%;transform:translateX(-50%);bottom:calc(env(safe-area-inset-bottom,0px) + 84px);z-index:40;background:var(--card2);border:1px solid var(--glow);color:var(--ink);padding:10px 16px;border-radius:14px;max-width:min(420px,calc(100% - 32px));font-size:.95rem;box-sizing:border-box';document.body.appendChild(el)}el.textContent=t;el.hidden=false;toastT=setTimeout(()=>el.hidden=true,4200)}
+function toast(t){clearTimeout(toastT);let el=document.getElementById('toast');if(!el){el=document.createElement('div');el.id='toast';el.style.cssText='position:fixed;left:50%;transform:translateX(-50%);bottom:calc(env(safe-area-inset-bottom,0px) + 84px);z-index:40;background:var(--card2);border:1px solid var(--glow);color:var(--ink);padding:10px 16px;border-radius:14px;max-width:min(420px,calc(100% - 32px));font-size:.95rem;box-sizing:border-box;pointer-events:none';document.body.appendChild(el)}el.textContent=t;el.hidden=false;toastT=setTimeout(()=>el.hidden=true,4200)}
 
 /* ---------- RPG 對話框 ----------
    每句是 [說話的人, 台詞, 表情, 場景效果]；說話的人留空 = 旁白，{team} 會換成隊名。
@@ -1172,24 +1178,37 @@ const s3jig=(el,next)=>{
     if(solved){el.querySelector('#b').onclick=()=>{const m=el.querySelector('#m');if(el.querySelector('#code').value.trim()==='1921'){give('ticket');m.className='msg ok';m.textContent='開鎖成功！1921 年，就是平溪線通車的那一年。';const b=el.querySelector('#b');b.textContent='下一個任務';b.onclick=next}else{m.className='msg bad';m.textContent='不對喔，看看車廂上「煤」後面的四個數字。';shake(m)}}}
   };draw();
 };
-const CARDS=[['煤炭','old'],['下班的礦工','old'],['拿著天燈的遊客','now'],['上學的學生','both'],['住在山裡的居民','both']];
+/* 車廂裡載什麼：把卡片拖進 1950 年或 2027 年的車廂（也可以點卡片、再點車廂）；拖回上面的卡片區就拿出來 */
+const CARDS=[['煤炭','1950'],['下班的礦工','1950'],['礦坑用的木頭','1950'],['拿著天燈的遊客','2027'],['拿手機拍照的觀光客','2027'],['刷悠遊卡上車的人','2027']];
 const s3sort=(el,next)=>{
   const place={};let sel=null;
   const draw=(msg)=>{
     const free=CARDS.map((c,i)=>i).filter(i=>!(i in place));
-    const bin=(k,t)=>`<div class="bin" data-b="${k}" role="button" tabindex="0"><b>${t}</b>${CARDS.map((c,i)=>place[i]===k?`<button class="chip ${sel===i?'on':''}" data-c="${i}">${c[0]}</button>`:'').join('')}</div>`;
-    el.innerHTML=`<div class="card"><span class="tag">解謎</span><h3>車廂裡載什麼</h3><p>先點一張卡，再點要放的車廂。</p>
-    <div class="chips">${free.map(i=>`<button class="chip ${sel===i?'on':''}" data-c="${i}">${CARDS[i][0]}</button>`).join('')||'<span class="small muted">卡片都放好了</span>'}</div>
-    <div class="bins">${bin('old','以前的車廂')}${bin('now','現在的車廂')}${bin('both','兩個都有')}</div>
+    const chip=i=>`<button class="chip dragc ${sel===i?'on':''}" data-c="${i}">${CARDS[i][0]}</button>`;
+    const bin=(k,t)=>`<div class="bin" data-b="${k}" role="button" tabindex="0"><b><span class="biny">${k}</span>${t}</b>${CARDS.map((c,i)=>place[i]===k?chip(i):'').join('')}</div>`;
+    el.innerHTML=`<div class="card"><span class="tag">解謎</span><h3>車廂裡載什麼</h3><p>把卡片<b>拖進</b>對的車廂裡。也可以先點卡片，再點車廂。</p>
+    <div class="chips tray" id="tray" data-b="tray">${free.map(chip).join('')||'<span class="small muted">卡片都放好了</span>'}</div>
+    <div class="bins two">${bin('1950','年的車廂')}${bin('2027','年的車廂')}</div>
     <p class="msg ${msg?msg[0]:''}" id="m">${msg?msg[1]:''}</p><button class="btn block" id="b" ${free.length?'disabled':''}>檢查</button></div>`;
-    el.querySelectorAll('[data-c]').forEach(c=>c.onclick=e=>{e.stopPropagation();const i=+c.dataset.c;sel=sel===i?null:i;draw()});
-    el.querySelectorAll('.bin').forEach(b=>{const f=()=>{if(sel===null)return;place[sel]=b.dataset.b;sel=null;draw()};b.onclick=f;b.onkeydown=e=>{if(e.key==='Enter')f()}});
+    const drop=(i,k)=>{if(k==='tray')delete place[i];else place[i]=k;sel=null;draw()};
+    el.querySelectorAll('.dragc').forEach(c=>{const i=+c.dataset.c;let d=null,ghost=null,over=null;
+      const target=(x,y)=>{const t=document.elementFromPoint(x,y);return t&&t.closest('.bin,#tray')};
+      const clean=()=>{if(ghost){ghost.remove();ghost=null}if(over){over.classList.remove('over')}c.classList.remove('lift')};
+      c.addEventListener('pointerdown',e=>{d={x:e.clientX,y:e.clientY,moved:false};try{c.setPointerCapture(e.pointerId)}catch(_){}});
+      c.addEventListener('pointermove',e=>{if(!d)return;if(!d.moved&&Math.hypot(e.clientX-d.x,e.clientY-d.y)<6)return;
+        if(!d.moved){d.moved=true;const r=c.getBoundingClientRect();d.ox=d.x-r.left;d.oy=d.y-r.top;ghost=c.cloneNode(true);ghost.classList.add('dragghost');ghost.style.width=r.width+'px';document.body.appendChild(ghost);c.classList.add('lift')}
+        ghost.style.left=(e.clientX-d.ox)+'px';ghost.style.top=(e.clientY-d.oy)+'px';
+        const t=target(e.clientX,e.clientY);if(t!==over){if(over)over.classList.remove('over');over=t;if(t)t.classList.add('over')}});
+      c.addEventListener('pointerup',e=>{if(!d)return;const moved=d.moved;d=null;if(!moved)return;const t=over||target(e.clientX,e.clientY);clean();over=null;c._drag=true;if(t)drop(i,t.dataset.b)});
+      c.addEventListener('pointercancel',()=>{d=null;clean();over=null});
+      c.onclick=e=>{e.stopPropagation();if(c._drag){c._drag=false;return}sel=sel===i?null:i;draw()}});
+    el.querySelectorAll('.bin').forEach(b=>{const f=()=>{if(sel===null)return;drop(sel,b.dataset.b)};b.onclick=f;b.onkeydown=e=>{if(e.key==='Enter')f()}});
+    el.querySelector('#tray').onclick=()=>{if(sel!==null&&sel in place)drop(sel,'tray')};
     el.querySelector('#b').onclick=()=>{const wrong=Object.keys(place).filter(i=>place[i]!==CARDS[i][1]);
-      if(!wrong.length){el.querySelector('#m').className='msg ok';el.querySelector('#m').textContent='全對！以前車廂載煤和礦工，現在載遊客，學生和居民一直都在。';const b=el.querySelector('#b');b.textContent='下一個任務';b.onclick=next;return}
+      if(!wrong.length){el.querySelector('#m').className='msg ok';el.querySelector('#m').textContent='全對！1950 年的車廂載煤炭、礦工和礦坑用的木頭；2027 年的車廂載著來十分玩的遊客。';const b=el.querySelector('#b');b.textContent='下一個任務';b.onclick=next;return}
       wrong.forEach(i=>delete place[i]);draw(['bad',`有 ${wrong.length} 張放錯了，已經退回來，再試一次。`]);shake(el.querySelector('.bins'))};
   };draw();
-};
-const DIFFS=[[45,18,240,52,'車頂的煤堆不見了'],[38,64,92,98,'礦工帽變成小朋友'],[198,64,252,98,'窗邊多了一盞天燈'],[18,100,282,112,'車身多了黃色條紋'],[118,50,182,66,'車牌從「煤 1921」變成「十分」']];
+};const DIFFS=[[45,18,240,52,'車頂的煤堆不見了'],[38,64,92,98,'礦工帽變成小朋友'],[198,64,252,98,'窗邊多了一盞天燈'],[18,100,282,112,'車身多了黃色條紋'],[118,50,182,66,'車牌從「煤 1921」變成「十分」']];
 const s3spot=(el,next)=>{
   const found=new Set();
   el.innerHTML=`<div class="card"><span class="tag">解謎</span><h3>車廂大不同</h3><p>你站在月台上，眼前停著兩節車廂：上面是以前的運煤車廂，下面是現在的載客車廂。在<b>下面那張</b>點出 5 個不同的地方。</p>
