@@ -565,13 +565,13 @@ const SCENE={
 /* ---------- 大廳：十分地圖（主角走到站點就觸發關卡） ---------- */
 /* 十分地圖（chars/map.webp，1024×1536）。座標單位 = 圖片像素 ÷ 3.2，整張圖是 320×480 單位 */
 const MAPU=v=>v/3.2;
-const POS={s1:[935,445],s2:[600,378],s3:[150,428],s4:[235,822],s5:[600,1300]};
+const POS={s1:[805,365],s2:[600,402],s3:[150,428],s4:[235,822],s5:[600,1300]};
 for(const k in POS)POS[k]=POS[k].map(MAPU);
 const HOME=[478,652].map(MAPU);      /* 天燈廣場：出發點 */
 const RIV=[[0,1030],[250,1020],[450,1005],[650,990],[850,965],[1024,955]].map(p=>p.map(MAPU)); /* 基隆河中線 */
 const riverY=x=>{for(let i=1;i<RIV.length;i++){const [x0,y0]=RIV[i-1],[x1,y1]=RIV[i];if(x<=x1)return y0+(y1-y0)*(x-x0)/(x1-x0)}return RIV[RIV.length-1][1]};
 const BR=[[315,862],[595,1102]].map(p=>p.map(MAPU));      /* 靜安吊橋兩端（北岸、南岸） */
-const BLOCK=[[675,165,925,345],[865,130,1024,385],[20,240,310,350],[320,228,665,352],[415,400,790,515],[690,1130,1024,1350],[840,690,1024,970],[95,1090,520,1155],[600,1040,760,1095]].map(r=>r.map(MAPU)); /* 校舍、老樹、車站、老街兩排店、礦坑、瀑布岩壁、橋下兩塊河面 */
+const BLOCK=[[675,165,925,345],[865,130,1024,385],[20,240,310,350],[320,228,665,352],[415,418,790,515],[690,1130,1024,1350],[840,690,1024,970],[95,1090,520,1155],[600,1040,760,1095]].map(r=>r.map(MAPU)); /* 校舍、老樹、車站、老街兩排店、礦坑、瀑布岩壁、橋下兩塊河面 */
 const segD=(p,a,b)=>{const dx=b[0]-a[0],dy=b[1]-a[1],t=Math.max(0,Math.min(1,((p[0]-a[0])*dx+(p[1]-a[1])*dy)/(dx*dx+dy*dy)));return Math.hypot(p[0]-a[0]-t*dx,p[1]-a[1]-t*dy)};
 const onBridge=p=>segD(p,BR[0],BR[1])<12; /* 橋面寬度約等於圖上的吊橋 */
 const walkable=p=>p[0]>=12&&p[0]<=308&&p[1]>=44&&p[1]<=462&&(onBridge(p)||(Math.abs(p[1]-riverY(p[0]))>27&&!BLOCK.some(([x0,y0,x1,y1])=>p[0]>x0&&p[0]<x1&&p[1]>y0&&p[1]<y1)));
@@ -718,8 +718,9 @@ function walker(){
           if(Math.abs(dx)>.5)face=dx>0?1:-1;
           if(d<=sp){p=[t[0],t[1]];way.shift();mv=true}else if(tryMove(dx/d*sp,dy/d*sp))mv=true;else if(goal&&retry<3){retry++;way=findPath(p,goal);mv=way.length>0}else way=[]}
         if(!mv)break;moving=true;
-        let hit=null;
-        for(const id of IDS){const d=Math.hypot(p[0]-POS[id][0],p[1]-POS[id][1]);if(d<TRIG){if(!inside.has(id)){inside.add(id);if(triggers(id))hit=id}}else if(d>TRIG+6)inside.delete(id)}
+        /* 點一下走過去時，只停在要去的那一站；按住方向、拖著走時，經過的站都會問 */
+        let hit=null;const steer=hold||[...keys].some(k=>k!=='f');
+        for(const id of IDS){const d=Math.hypot(p[0]-POS[id][0],p[1]-POS[id][1]);if(d<TRIG){if(!inside.has(id)){inside.add(id);if(triggers(id)&&(steer||!goal||Math.hypot(goal[0]-POS[id][0],goal[1]-POS[id][1])<TRIG+6))hit=id}}else if(d>TRIG+6)inside.delete(id)}
         if(n5){const d=Math.hypot(p[0]-HOME[0],p[1]-HOME[1]);if(d<14){if(!inside.has('home')){inside.add('home');hit='home'}}else if(d>22)inside.delete('home')}
         if(hit){draw(false);cam();arriveAt(hit);break}}
       if(moving){bub.classList.add('off');if(ts-saveT>1000){saveT=ts;S.pos=[p[0],p[1]];save()}}
