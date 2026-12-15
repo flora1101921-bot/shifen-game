@@ -316,6 +316,7 @@ body.inworld{overflow:hidden}
 .gblist li{background:var(--sky);border:1px solid var(--line);border-radius:12px;padding:8px 12px}
 .gblist b{font-family:var(--f-display);font-weight:400;color:var(--glow)}.gblist .gbd{float:right;font-size:.78rem;color:var(--muted)}
 .gblist p{margin:2px 0 0;overflow-wrap:anywhere}
+.gbanon{display:flex;align-items:center;gap:8px;margin:8px 0;font-size:.92rem;cursor:pointer}.gbanon input{width:20px;height:20px;accent-color:var(--glow);margin:0}
 .gb #gbl,.gbscroll{max-height:300px;overflow:auto}.gbh{margin-top:6px}.gbnote{margin-top:6px}
 /* RPG 對話框：畫面下方的對話框，角色全身圖站在框上（小望在右，其他角色在左） */
 .rpg{position:fixed;inset:0;z-index:60;display:flex;align-items:flex-end;justify-content:center;padding:0 12px calc(env(safe-area-inset-bottom,0px) + 14px);box-sizing:border-box;background:linear-gradient(transparent 40%,rgba(8,10,32,.7));cursor:pointer;animation:rpgfade .25s;-webkit-tap-highlight-color:transparent}
@@ -398,7 +399,7 @@ async function gbSend(name,msg){
   if(GB_URL){try{await fetch(GB_URL,{method:'POST',mode:'no-cors',body:JSON.stringify(item)})}catch(e){return false}}
   return true}
 function gbDate(t){const d=new Date(+t);return isNaN(d)?'':`${d.getFullYear()}/${d.getMonth()+1}/${d.getDate()}`}
-function gbHTML(list,empty){return list.length?`<ul class="gblist">${list.slice(0,30).map(x=>`<li><b>${esc(x.name||'Team')}</b><span class="gbd">${gbDate(x.t)}</span><p>${esc(x.msg)}</p></li>`).join('')}</ul>`:`<p class="small muted">${empty}</p>`}
+function gbHTML(list,empty){return list.length?`<ul class="gblist">${list.slice(0,30).map(x=>`<li><b>${esc(x.name||'Anonymous traveler')}</b><span class="gbd">${gbDate(x.t)}</span><p>${esc(x.msg)}</p></li>`).join('')}</ul>`:`<p class="small muted">${empty}</p>`}
 /* 把留言清單放進某個框框；note 會說明是不是大家共用的 */
 async function gbFill(box,empty){if(!box)return;box.innerHTML='<p class="small muted">Loading messages…</p>';const r=await gbLoad();if(!box.isConnected)return;
   box.innerHTML=gbHTML(r.list,empty)+(r.shared?'':`<p class="small muted gbnote">${r.err?'Can’t reach the message board right now. Showing messages saved on this phone.':'Demo mode: messages are saved only on this phone.'}</p>`)}
@@ -1419,15 +1420,16 @@ function vPhoto(){
     <div class="pick2" id="files"><label class="btn" id="camL"><span id="pt">Take photo</span><input type="file" id="cam" accept="image/*" capture="user"></label><label class="btn ghost">Choose photo<input type="file" id="alb" accept="image/*"></label></div>
     <button class="btn block" id="psave" hidden>Save photo</button><p class="msg" id="pm" role="status"></p>
     <p class="small muted">Your photo is put together on your device and never uploaded.</p></div>
-  <div class="card gb" id="gbw"><h3>Message board</h3><p class="small muted">Leave a note for the next people who come to play in Shifen! It will appear with your team name at the start of the game.</p>
+  <div class="card gb" id="gbw"><h3>Message board</h3><p class="small muted">Leave a note for the next people who come to play in Shifen! No sign-in needed. Your note will appear at the start of the game.</p>
     <textarea id="gbt" maxlength="60" placeholder="e.g. The lanterns are beautiful. Take your trash home!"></textarea>
+    <label class="gbanon"><input type="checkbox" id="gban" checked> Post anonymously (hide team name)</label>
     <button class="btn block" id="gbs">Post message</button><p class="msg" id="gbm" role="status"></p>
     <h3 class="gbh">Messages from everyone</h3><div id="gbl"></div></div>`;
   document.getElementById('back').onclick=()=>go('ending');
   {const t=document.getElementById('gbt'),b=document.getElementById('gbs'),m=document.getElementById('gbm'),l=document.getElementById('gbl'),empty='No messages yet. You’re the first!';
    gbFill(l,empty);
    b.onclick=async()=>{const v=t.value.trim();if(!v){m.className='msg bad';m.textContent='Write something before posting.';shake(m);return}
-     b.disabled=true;const ok=await gbSend(S.team,v);if(!b.isConnected)return;
+     b.disabled=true;const ok=await gbSend(document.getElementById('gban').checked?'':S.team,v);if(!b.isConnected)return;
      m.className='msg '+(ok?'ok':'bad');m.textContent=ok?'Message posted. Thank you!':'Your message didn’t go through. Please try again in a moment.';
      if(ok){t.value='';S.gb=(S.gb||0)+1;save()}b.disabled=false;setTimeout(()=>gbFill(l,empty),ok&&GB_URL?1500:0)}}
   photoBooth(`${d.toLocaleDateString('en-US',{year:'numeric',month:'short',day:'numeric'})}`);

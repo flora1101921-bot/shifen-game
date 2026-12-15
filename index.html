@@ -316,6 +316,7 @@ body.inworld{overflow:hidden}
 .gblist li{background:var(--sky);border:1px solid var(--line);border-radius:12px;padding:8px 12px}
 .gblist b{font-family:var(--f-display);font-weight:400;color:var(--glow)}.gblist .gbd{float:right;font-size:.78rem;color:var(--muted)}
 .gblist p{margin:2px 0 0;overflow-wrap:anywhere}
+.gbanon{display:flex;align-items:center;gap:8px;margin:8px 0;font-size:.92rem;cursor:pointer}.gbanon input{width:20px;height:20px;accent-color:var(--glow);margin:0}
 .gb #gbl,.gbscroll{max-height:300px;overflow:auto}.gbh{margin-top:6px}.gbnote{margin-top:6px}
 /* RPG 對話框：畫面下方的對話框，角色全身圖站在框上（小望在右，其他角色在左） */
 .rpg{position:fixed;inset:0;z-index:60;display:flex;align-items:flex-end;justify-content:center;padding:0 12px calc(env(safe-area-inset-bottom,0px) + 14px);box-sizing:border-box;background:linear-gradient(transparent 40%,rgba(8,10,32,.7));cursor:pointer;animation:rpgfade .25s;-webkit-tap-highlight-color:transparent}
@@ -398,7 +399,7 @@ async function gbSend(name,msg){
   if(GB_URL){try{await fetch(GB_URL,{method:'POST',mode:'no-cors',body:JSON.stringify(item)})}catch(e){return false}}
   return true}
 function gbDate(t){const d=new Date(+t);return isNaN(d)?'':`${d.getFullYear()}/${d.getMonth()+1}/${d.getDate()}`}
-function gbHTML(list,empty){return list.length?`<ul class="gblist">${list.slice(0,30).map(x=>`<li><b>${esc(x.name||'隊伍')}</b><span class="gbd">${gbDate(x.t)}</span><p>${esc(x.msg)}</p></li>`).join('')}</ul>`:`<p class="small muted">${empty}</p>`}
+function gbHTML(list,empty){return list.length?`<ul class="gblist">${list.slice(0,30).map(x=>`<li><b>${esc(x.name||'匿名旅人')}</b><span class="gbd">${gbDate(x.t)}</span><p>${esc(x.msg)}</p></li>`).join('')}</ul>`:`<p class="small muted">${empty}</p>`}
 /* 把留言清單放進某個框框；note 會說明是不是大家共用的 */
 async function gbFill(box,empty){if(!box)return;box.innerHTML='<p class="small muted">留言載入中…</p>';const r=await gbLoad();if(!box.isConnected)return;
   box.innerHTML=gbHTML(r.list,empty)+(r.shared?'':`<p class="small muted gbnote">${r.err?'留言板暫時連不上，先顯示這支手機上的留言。':'目前是試玩版：留言只存在這支手機上。'}</p>`)}
@@ -1419,15 +1420,16 @@ function vPhoto(){
     <div class="pick2" id="files"><label class="btn" id="camL"><span id="pt">拍照</span><input type="file" id="cam" accept="image/*" capture="user"></label><label class="btn ghost">選照片<input type="file" id="alb" accept="image/*"></label></div>
     <button class="btn block" id="psave" hidden>儲存紀念照</button><p class="msg" id="pm" role="status"></p>
     <p class="small muted">照片只在你的裝置上合成，不會上傳。</p></div>
-  <div class="card gb" id="gbw"><h3>留言板</h3><p class="small muted">留一句話給之後來十分玩的人吧！留言會和隊名一起出現在遊戲開頭。</p>
+  <div class="card gb" id="gbw"><h3>留言板</h3><p class="small muted">留一句話給之後來十分玩的人吧！不用登入，留言會出現在遊戲開頭。</p>
     <textarea id="gbt" maxlength="60" placeholder="例如：天燈好漂亮，記得帶走垃圾喔！"></textarea>
+    <label class="gbanon"><input type="checkbox" id="gban" checked> 匿名留言（不顯示隊名）</label>
     <button class="btn block" id="gbs">送出留言</button><p class="msg" id="gbm" role="status"></p>
     <h3 class="gbh">大家的留言</h3><div id="gbl"></div></div>`;
   document.getElementById('back').onclick=()=>go('ending');
   {const t=document.getElementById('gbt'),b=document.getElementById('gbs'),m=document.getElementById('gbm'),l=document.getElementById('gbl'),empty='還沒有留言，你們是第一個！';
    gbFill(l,empty);
    b.onclick=async()=>{const v=t.value.trim();if(!v){m.className='msg bad';m.textContent='先寫一句話再送出喔。';shake(m);return}
-     b.disabled=true;const ok=await gbSend(S.team,v);if(!b.isConnected)return;
+     b.disabled=true;const ok=await gbSend(document.getElementById('gban').checked?'':S.team,v);if(!b.isConnected)return;
      m.className='msg '+(ok?'ok':'bad');m.textContent=ok?'留言送出了，謝謝你們！':'留言沒有送出去，等一下再試一次。';
      if(ok){t.value='';S.gb=(S.gb||0)+1;save()}b.disabled=false;setTimeout(()=>gbFill(l,empty),ok&&GB_URL?1500:0)}}
   photoBooth(`${d.getFullYear()} 年 ${d.getMonth()+1} 月 ${d.getDate()} 日`);
