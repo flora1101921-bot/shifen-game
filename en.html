@@ -269,6 +269,10 @@ body.inworld{overflow:hidden}
 .beat .bt-ring{position:absolute;inset:44px;border-radius:50%;border:6px solid var(--ink);opacity:.85;pointer-events:none}
 .beat.hit .bt-core{transform:scale(1.15)}.beat.miss .bt-core{background:var(--card2);color:var(--ink)}
 .combo{text-align:center;font-weight:700;color:var(--glow);min-height:1.5em}
+.br3d{position:relative}.br3d canvas{display:block;width:100%;height:auto;border-radius:12px}
+#pop{position:absolute;left:50%;top:52%;transform:translateX(-50%);font-size:1.6rem;font-weight:800;color:#ffd36b;text-shadow:0 2px 0 #2a1a05;opacity:0;pointer-events:none}
+#pop.on{animation:cpop .7s}@keyframes cpop{20%{opacity:1}100%{opacity:0;transform:translate(-50%,-26px)}}
+@media (prefers-reduced-motion:reduce){#pop.on{animation:none}}
 .beat:focus-visible{outline:3px solid var(--glow);outline-offset:4px}
 .count{font-family:var(--f-display);font-size:3rem;text-align:center;line-height:1}
 .scene{touch-action:none;user-select:none;-webkit-user-select:none}
@@ -1287,35 +1291,72 @@ const s4bridge=(el,next)=>{
 };
 
 /* ---------- 第五關 小勇 ---------- */
-const s5push=(el,next)=>{
+/* 3D 吊橋：鏡頭跟在煤車後面往前看。按準了煤車往前走，橋板從腳下往後滑，對岸的橋塔越來越近。
+   用 canvas 畫透視圖：世界座標 x 左右、y 高度、z 往前（0 = 坑道這頭，L = 對岸） */
+const bridge3D=(cv)=>{const L=100,x=cv.getContext('2d'),W=cv.width,H=cv.height,F=330,HZ=H*.36;
+  let z=0,goal=0,bump=0,shake=0,alive=true;
+  const P=(px,py,pz,cz)=>{const d=pz-cz;return d<=.2?null:[W/2+F*px/d,HZ+F*(2.6-py)/d,d]};
+  const sag=zz=>-1.2*Math.sin(Math.PI*Math.min(1,Math.max(0,zz/L)));
+  const cab=zz=>1.6+7*Math.pow(2*zz/L-1,2);
+  const fog=(c,d)=>{const k=Math.min(1,d/70);return `rgba(${c[0]+(242-c[0])*k|0},${c[1]+(190-c[1])*k|0},${c[2]+(150-c[2])*k|0},1)`};
+  const line=(pts,col,w)=>{x.beginPath();let s=0;for(const p of pts){if(!p){s=0;continue}s++?x.lineTo(p[0],p[1]):x.moveTo(p[0],p[1])}x.strokeStyle=col;x.lineWidth=w;x.stroke()};
+  const draw=()=>{const cz=z-6,cy=sag(z);
+    const g=x.createLinearGradient(0,0,0,H);g.addColorStop(0,'#5b4b9a');g.addColorStop(.355,'#f2a46e');g.addColorStop(.36,'#4a8cbc');g.addColorStop(1,'#2d5f8a');x.fillStyle=g;x.fillRect(0,0,W,H);
+    x.fillStyle='#4c3f86';x.beginPath();x.moveTo(0,HZ);[[0,.6],[.12,.25],[.25,.5],[.4,.18],[.55,.45],[.7,.2],[.85,.5],[1,.3]].forEach(([u,v])=>x.lineTo(u*W,HZ-v*80));x.lineTo(W,HZ);x.fill();
+    const Q=(px,py,pz)=>P(px,py-cy,pz,cz);
+    /* 對岸的地面 */
+    {const y=sag(L)-.2,q=[Q(-60,y,L),Q(60,y,L),Q(60,y,L+90),Q(-60,y,L+90)];if(q.every(Boolean)){x.fillStyle=fog([92,150,70],q[0][2]*.6);x.beginPath();q.forEach((p,i)=>i?x.lineTo(p[0],p[1]):x.moveTo(p[0],p[1]));x.fill();x.fillStyle=fog([122,90,58],q[0][2]*.6);x.fillRect(Math.max(0,q[0][0]),q[0][1],Math.min(W,q[1][0])-Math.max(0,q[0][0]),Math.max(4,120/q[0][2]))}}
+    /* 橋板：由遠到近畫 */
+    const z0=Math.max(0,Math.floor(cz)+1);
+    for(let k=Math.min(L,z0+80);k>=z0;k-=1.2){const k2=k+1;const a=Q(-1.6,sag(k),k),b=Q(1.6,sag(k),k),c=Q(1.6,sag(k2),k2),d=Q(-1.6,sag(k2),k2);if(!a||!b||!c||!d)continue;
+      x.fillStyle=fog(Math.round(k/1.2)%2?[150,104,60]:[132,90,52],a[2]);x.beginPath();x.moveTo(a[0],a[1]);x.lineTo(b[0],b[1]);x.lineTo(c[0],c[1]);x.lineTo(d[0],d[1]);x.fill()}
+    /* 主纜、扶手繩、吊索 */
+    for(const s of[-1,1]){const zs=[];for(let k=Math.max(0,cz+.5);k<=L;k+=1.5)zs.push(k);
+      line(zs.map(k=>Q(s*2.1,cab(k)+sag(k)*.3,k)),'#3a2818',3);line(zs.map(k=>Q(s*1.8,sag(k)+1.1,k)),'#5a3e28',2);
+      for(let k=Math.ceil((cz+.5)/3)*3;k<=L;k+=3){const a=Q(s*2.1,cab(k)+sag(k)*.3,k),b=Q(s*1.8,sag(k),k);if(a&&b){line([a,b],'rgba(58,40,24,.7)',1)}}}
+    /* 兩頭的橋塔 */
+    for(const tz of[0,L])for(const s of[-1,1]){const a=Q(s*2.3,sag(tz)-1,tz),b=Q(s*2.3,9.5,tz);if(a&&b){const w=Math.max(2,90/a[2]);x.fillStyle=fog([120,88,60],a[2]);x.fillRect(a[0]-w/2,b[1],w,a[1]-b[1])}}
+    {const a=Q(-2.3,9,L),b=Q(2.3,9,L);if(a&&b){x.fillStyle=fog([120,88,60],a[2]);x.fillRect(a[0],a[1]-Math.max(2,60/a[2]),b[0]-a[0],Math.max(2,60/a[2]))}
+     const s=Q(0,11.2,L);if(s){x.font=`700 ${Math.max(11,Math.min(30,330/s[2]))}px sans-serif`;x.textAlign='center';x.lineWidth=4;x.strokeStyle='#2a1a05';x.fillStyle='#fff';x.strokeText(FARLBL,s[0],s[1]);x.fillText(FARLBL,s[0],s[1])}}
+    /* 煤車（固定在畫面下方，鏡頭跟著它走） */
+    const cx=W/2+shake,by=H-34-bump*10;x.save();x.translate(cx,by);
+    x.fillStyle='#2c2f33';x.beginPath();x.moveTo(-70,-58);x.lineTo(70,-58);x.lineTo(58,0);x.lineTo(-58,0);x.fill();
+    x.fillStyle='#5f656d';x.beginPath();x.moveTo(-64,-54);x.lineTo(64,-54);x.lineTo(54,-4);x.lineTo(-54,-4);x.fill();
+    x.fillStyle='#454a51';x.fillRect(-64,-60,128,8);
+    [[-38,-66,16],[-12,-72,19],[16,-68,17],[42,-64,14],[-26,-58,13],[4,-60,14],[30,-58,12]].forEach(([u,v,r])=>{x.fillStyle='#1f1f1f';x.beginPath();x.arc(u,v,r,0,7);x.fill();x.fillStyle='rgba(255,255,255,.12)';x.beginPath();x.arc(u-r*.3,v-r*.35,r*.35,0,7);x.fill()});
+    x.fillStyle='#2a2a2a';for(const u of[-44,44]){x.beginPath();x.ellipse(u,2,12,9,0,0,7);x.fill()}
+    x.restore()};
+  const loop=()=>{if(!alive||!cv.isConnected){alive=false;return}z+=(goal-z)*.12;bump*=.85;shake*=-.8;draw();requestAnimationFrame(loop)};
+  loop();
+  return{set:(p,now)=>{goal=L*Math.min(100,p)/100-.01;if(now)z=goal},bump:()=>{bump=1},stuck:()=>{shake=8},stop:()=>{alive=false}}};
+const FARLBL='Far side';const s5push=(el,next)=>{
   /* 跟節奏一起喊「嘿—咻！」：外圈縮到剛好碰到中間的圈時按下去。按得準推得遠，連續按準有加分 */
-  let prog=0,evented=false,paused=false,done=false,live=false,due=0,T=1300,combo=0,best=0,tick=null,wait=null;
+  let view=null,prog=0,evented=false,paused=false,done=false,live=false,due=0,T=1300,combo=0,best=0,tick=null,wait=null;
   const PERF=110,GOOD=240;
   const setup=()=>{el.innerHTML=`<div class="card"><span class="tag">Activity</span><h3>Heave-Ho Coal Cart</h3><p>Long ago, miners shouted “Heave… HO!” together as they pushed, so everyone pushed at the same moment and the cart could move.</p>
     <p>The outer ring slowly shrinks. <b>Tap just as it touches the middle circle</b>, and the whole team shouts “HO!” The better your timing, the farther the cart goes.</p><button class="btn block" id="b">Ready, go!</button></div>`;
     el.querySelector('#b').onclick=board};
   const board=()=>{el.innerHTML=`<div class="card"><span class="tag">Activity</span><h3>Heave-Ho Coal Cart</h3>
-    <div class="pov push"><div id="hands"><img id="cart" src="chars/s5_scene.webp" class="pic" alt="Your view: pushing the coal cart toward the far side. The more you push, the closer it gets"></div></div>
-    <div class="bar"><i id="bar"></i></div>
+    <div class="br3d"><canvas id="br3" width="600" height="340" role="img" aria-label="View from behind the coal cart as it rolls across the bridge. The more you push, the closer the far tower gets"></canvas><span id="pop">HO!</span></div><div class="bar"><i id="bar"></i></div>
     <button class="beat" id="push" aria-label="Push! Tap when the ring touches the middle"><span class="bt-ring" id="ring"></span><span class="bt-core" id="core">Heave</span></button>
     <p class="msg" id="st">Tap when the ring touches the middle!</p><div class="combo" id="tl"></div><button class="btn block" id="go" hidden></button><div id="ev"></div></div>`;
-    el.querySelector('#push').onclick=hit;upd();
+    el.querySelector('#push').onclick=hit;view=bridge3D(el.querySelector('#br3'));upd();
     tick=setInterval(()=>{if(!el.isConnected){clearInterval(tick);clearTimeout(wait);return}if(!live||paused||done)return;
       const now=performance.now(),r=(due-now)/T;el.querySelector('#ring').style.transform=`scale(${(1+1.4*Math.max(r,-.25)).toFixed(3)})`;
       if(now>due+GOOD)judge('late')},30);
     nextBeat(600)};
-  const upd=()=>{const p=Math.min(100,prog);el.querySelector('#bar').style.width=p+'%';el.querySelector('#cart').style.transform=`scale(${(1+p/100*.6).toFixed(3)})`;
+  const upd=()=>{const p=Math.min(100,prog);view.set(p);el.querySelector('#bar').style.width=p+'%';
     el.querySelector('#tl').textContent=combo>=2?`${combo} in a row`:''};
-  const nudge=()=>{const h=el.querySelector('#hands');h.classList.remove('nudge');h.getBoundingClientRect();h.classList.add('nudge')};
+  const nudge=k=>{if(k==='bump'){view.bump();const o=el.querySelector('#pop');o.classList.remove('on');o.getBoundingClientRect();o.classList.add('on')}else view.stuck()};
   const nextBeat=ms=>{live=false;clearTimeout(wait);wait=setTimeout(()=>{if(done||paused||!el.isConnected)return;
     T=Math.max(850,1300-prog*4);due=performance.now()+T;const p=el.querySelector('#push');p.dataset.due=due;p.classList.remove('hit','miss');
     el.querySelector('#core').textContent='Heave';el.querySelector('#ring').style.transform='scale(2.4)';live=true},ms)};
   const hit=()=>{if(!live||paused||done)return;const d=performance.now()-due;
     if(d<-GOOD)judge('early');else judge(Math.abs(d)<=PERF?'perfect':'good')};
   const judge=k=>{live=false;const st=el.querySelector('#st'),p=el.querySelector('#push'),core=el.querySelector('#core');
-    if(k==='perfect'||k==='good'){combo++;best=Math.max(best,combo);prog+=(k==='perfect'?9:5)+(combo>=3?2:0);core.textContent='HO!';p.classList.add('hit');nudge();
+    if(k==='perfect'||k==='good'){combo++;best=Math.max(best,combo);prog+=(k==='perfect'?9:5)+(combo>=3?2:0);core.textContent='HO!';p.classList.add('hit');nudge('bump');
       st.className='msg ok';st.textContent=k==='perfect'?'HO! Perfect timing, that went far!':'Heave-ho! It moved. A bit more on time and it’ll go farther.'}
-    else{combo=0;core.textContent='…';p.classList.add('miss');st.className='msg';
+    else{combo=0;core.textContent='…';p.classList.add('miss');nudge('stuck');st.className='msg';
       st.textContent=k==='early'?'Too early! Wait for the ring to touch the middle.':'Too late! The ring already shrank past it.'}
     upd();
     if(prog>=100){finish();return}
