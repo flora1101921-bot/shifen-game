@@ -264,6 +264,12 @@ body.inworld{overflow:hidden}
 .bar{height:10px;background:var(--card2);border-radius:5px;overflow:hidden}
 .bar i{display:block;height:100%;background:var(--c-yong);width:0}
 .bigtap{font-size:1.6rem;min-height:96px}
+.beat{position:relative;display:block;margin:14px auto 4px;width:200px;height:200px;border-radius:50%;border:0;padding:0;background:transparent;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+.beat .bt-core{position:absolute;inset:50px;border-radius:50%;background:var(--glow);color:#2a1a05;display:grid;place-items:center;font-size:2rem;font-weight:800;transition:transform .12s,background .2s}
+.beat .bt-ring{position:absolute;inset:44px;border-radius:50%;border:6px solid var(--ink);opacity:.85;pointer-events:none}
+.beat.hit .bt-core{transform:scale(1.15)}.beat.miss .bt-core{background:var(--card2);color:var(--ink)}
+.combo{text-align:center;font-weight:700;color:var(--glow);min-height:1.5em}
+.beat:focus-visible{outline:3px solid var(--glow);outline-offset:4px}
 .count{font-family:var(--f-display);font-size:3rem;text-align:center;line-height:1}
 .scene{touch-action:none;user-select:none;-webkit-user-select:none}
 .cert{background:linear-gradient(160deg,var(--card2),var(--card));border:2px solid var(--glow);border-radius:20px;padding:22px 18px;text-align:center;display:flex;flex-direction:column;gap:10px}
@@ -1282,33 +1288,49 @@ const s4bridge=(el,next)=>{
 
 /* ---------- 第五關 小勇 ---------- */
 const s5push=(el,next)=>{
-  let m=3,curM=0,prog=0,evented=false,paused=false,left=0,timer=null,active=false;
-  const setup=()=>{el.innerHTML=`<div class="card"><span class="tag">體驗</span><h3>推車接力</h3><p>隊員輪流連點「推！」，每人 10 秒，合力把煤礦車推到吊橋對岸。你們有幾個人？</p>
-    <div class="chips" id="ms">${[2,3,4,5].map(k=>`<button class="chip ${k===m?'on':''}" data-k="${k}">${k} 人</button>`).join('')}</div><button class="btn block" id="b">開始推車</button></div>`;
-    el.querySelectorAll('#ms .chip').forEach(c=>c.onclick=()=>{m=+c.dataset.k;setup()});el.querySelector('#b').onclick=board};
-  const inc=()=>100/(m*22);
-  const board=()=>{el.innerHTML=`<div class="card"><span class="tag">體驗</span><h3>推車接力</h3>
+  /* 跟節奏一起喊「嘿—咻！」：外圈縮到剛好碰到中間的圈時按下去。按得準推得遠，連續按準有加分 */
+  let prog=0,evented=false,paused=false,done=false,live=false,due=0,T=1300,combo=0,best=0,tick=null,wait=null;
+  const PERF=110,GOOD=240;
+  const setup=()=>{el.innerHTML=`<div class="card"><span class="tag">體驗</span><h3>嘿咻推煤車</h3><p>以前礦工推車時會一起喊「嘿——咻！」，大家在同一個時候用力，車子才推得動。</p>
+    <p>外面的圈圈會慢慢縮小，<b>縮到剛好碰到中間的圈時按下去</b>，全隊一起喊「咻！」。按得越準，煤車推得越遠。</p><button class="btn block" id="b">準備好了，開始！</button></div>`;
+    el.querySelector('#b').onclick=board};
+  const board=()=>{el.innerHTML=`<div class="card"><span class="tag">體驗</span><h3>嘿咻推煤車</h3>
     <div class="pov push"><div id="hands"><img id="cart" src="chars/s5_scene.webp" class="pic" alt="第一人稱：雙手推著煤礦車往對岸前進，推得越多，對岸越近"></div></div>
-    <div class="bar"><i id="bar"></i></div><p class="msg" id="st"></p><div class="count" id="tl"></div>
-    <button class="btn block bigtap" id="push" hidden>推！</button><button class="btn block" id="go"></button><div id="ev"></div></div>`;
-    upd();ready()};
-  const upd=()=>{const p=Math.min(100,prog);el.querySelector('#bar').style.width=p+'%';el.querySelector('#cart').style.transform=`scale(${(1+p/100*.6).toFixed(3)})`};
+    <div class="bar"><i id="bar"></i></div>
+    <button class="beat" id="push" aria-label="推！圈圈碰到中間時按"><span class="bt-ring" id="ring"></span><span class="bt-core" id="core">嘿</span></button>
+    <p class="msg" id="st">圈圈碰到中間時按！</p><div class="combo" id="tl"></div><button class="btn block" id="go" hidden></button><div id="ev"></div></div>`;
+    el.querySelector('#push').onclick=hit;upd();
+    tick=setInterval(()=>{if(!el.isConnected){clearInterval(tick);clearTimeout(wait);return}if(!live||paused||done)return;
+      const now=performance.now(),r=(due-now)/T;el.querySelector('#ring').style.transform=`scale(${(1+1.4*Math.max(r,-.25)).toFixed(3)})`;
+      if(now>due+GOOD)judge('late')},30);
+    nextBeat(600)};
+  const upd=()=>{const p=Math.min(100,prog);el.querySelector('#bar').style.width=p+'%';el.querySelector('#cart').style.transform=`scale(${(1+p/100*.6).toFixed(3)})`;
+    el.querySelector('#tl').textContent=combo>=2?`連續 ${combo} 次`:''};
   const nudge=()=>{const h=el.querySelector('#hands');h.classList.remove('nudge');h.getBoundingClientRect();h.classList.add('nudge')};
-  const ready=()=>{const g=el.querySelector('#go'),st=el.querySelector('#st');el.querySelector('#push').hidden=true;el.querySelector('#tl').textContent='';
+  const nextBeat=ms=>{live=false;clearTimeout(wait);wait=setTimeout(()=>{if(done||paused||!el.isConnected)return;
+    T=Math.max(850,1300-prog*4);due=performance.now()+T;const p=el.querySelector('#push');p.dataset.due=due;p.classList.remove('hit','miss');
+    el.querySelector('#core').textContent='嘿';el.querySelector('#ring').style.transform='scale(2.4)';live=true},ms)};
+  const hit=()=>{if(!live||paused||done)return;const d=performance.now()-due;
+    if(d<-GOOD)judge('early');else judge(Math.abs(d)<=PERF?'perfect':'good')};
+  const judge=k=>{live=false;const st=el.querySelector('#st'),p=el.querySelector('#push'),core=el.querySelector('#core');
+    if(k==='perfect'||k==='good'){combo++;best=Math.max(best,combo);prog+=(k==='perfect'?9:5)+(combo>=3?2:0);core.textContent='咻！';p.classList.add('hit');nudge();
+      st.className='msg ok';st.textContent=k==='perfect'?'咻！剛剛好，推得好遠！':'嘿咻！有推動，再準一點會更遠。'}
+    else{combo=0;core.textContent='…';p.classList.add('miss');st.className='msg';
+      st.textContent=k==='early'?'太早了！等圈圈碰到中間再按。':'太慢了！圈圈已經縮過頭了。'}
+    upd();
     if(prog>=100){finish();return}
-    if(curM<m){st.className='msg';st.textContent=`第 ${curM+1} 位隊員準備！`;g.hidden=false;g.textContent=`第 ${curM+1} 位：開始推！`;g.onclick=startTurn}
-    else{st.className='msg';st.textContent='還差一點點！';g.hidden=false;g.textContent='全隊一起喊「加油！」';g.onclick=()=>{g.hidden=true;const t=setInterval(()=>{prog+=4;upd();if(prog>=100){clearInterval(t);finish()}},60)}}};
-  const startTurn=()=>{el.querySelector('#go').hidden=true;const p=el.querySelector('#push');p.hidden=false;active=true;left=100;
-    p.onclick=()=>{if(!active||paused)return;prog+=inc();upd();nudge();if(prog>=50&&!evented){evented=true;event()}if(prog>=100){stop();finish()}};
-    timer=setInterval(()=>{if(paused)return;left--;el.querySelector('#tl').textContent=Math.ceil(left/10);if(left<=0){stop();curM++;ready()}},100)};
-  const stop=()=>{active=false;clearInterval(timer)};
+    if(prog>=50&&!evented){evented=true;event();return}
+    nextBeat(k==='perfect'||k==='good'?380:650)};
   const event=()=>{paused=true;const ev=el.querySelector('#ev');ev.innerHTML=`<div class="banner"><b>前面掉了一塊煤！</b><div class="row"><button class="btn" id="pick">停下來撿起來</button><button class="btn ghost" id="skip">繼續推</button></div></div>`;
-    ev.querySelector('#pick').onclick=()=>{give('coal');toast('撿到一顆煤炭，放進背包了！');ev.innerHTML='';paused=false};
-    ev.querySelector('#skip').onclick=()=>{ev.innerHTML='';paused=false}};
-  const finish=()=>{prog=100;upd();el.querySelector('#push').hidden=true;el.querySelector('#tl').textContent='';const st=el.querySelector('#st');st.className='msg ok';st.textContent='煤礦車推到對岸了！小勇說：謝謝大家！';const g=el.querySelector('#go');g.hidden=false;g.textContent='下一個任務';g.onclick=next};
+    const go=()=>{ev.innerHTML='';paused=false;nextBeat(700)};
+    ev.querySelector('#pick').onclick=()=>{give('coal');toast('撿到一顆煤炭，放進背包了！');go()};
+    ev.querySelector('#skip').onclick=go};
+  const finish=()=>{done=true;live=false;clearInterval(tick);clearTimeout(wait);prog=100;upd();el.querySelector('#push').hidden=true;el.querySelector('#tl').textContent='';
+    const st=el.querySelector('#st');st.className='msg ok';st.textContent='煤礦車推到對岸了！小勇說：謝謝大家！';
+    if(best>=3)st.textContent+=`你們最多連續按準 ${best} 次，跟老礦工一樣有默契！`;
+    const g=el.querySelector('#go');g.hidden=false;g.textContent='下一個任務';g.onclick=next};
   setup();
-};
-/* 解謎：幫礦工穿裝備。把東西拖到礦工身上（或點一下就穿上），頭上要戴安全帽、要有頭燈照亮坑道。戴上頭燈，坑道會亮起來 */
+};/* 解謎：幫礦工穿裝備。把東西拖到礦工身上（或點一下就穿上），頭上要戴安全帽、要有頭燈照亮坑道。戴上頭燈，坑道會亮起來 */
 const GEAR=[['蠟燭','light',0,'蠟燭的火在坑道裡很危險，碰到礦坑裡的瓦斯可能會爆炸！'],['頭燈','light',1,'戴上頭燈，兩隻手就能空出來工作了！'],['手機','light',0,'以前的礦工沒有手機，坑道裡也收不到訊號喔。'],
   ['草帽','head',0,'草帽擋不住從坑道頂上掉下來的石頭喔。'],['毛帽','head',0,'毛帽很暖，可是擋不住掉下來的石頭喔。'],['安全帽','head',1,'硬硬的安全帽可以保護頭，不怕石頭掉下來！']];
 const GICON={'蠟燭':'<rect x="9" y="9" width="6" height="12" rx="1" fill="#f3efe2"/><path d="M12 3 q3 3 0 6 q-3 -3 0 -6z" fill="#ffb54a"/>',

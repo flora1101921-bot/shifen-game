@@ -264,6 +264,12 @@ body.inworld{overflow:hidden}
 .bar{height:10px;background:var(--card2);border-radius:5px;overflow:hidden}
 .bar i{display:block;height:100%;background:var(--c-yong);width:0}
 .bigtap{font-size:1.6rem;min-height:96px}
+.beat{position:relative;display:block;margin:14px auto 4px;width:200px;height:200px;border-radius:50%;border:0;padding:0;background:transparent;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+.beat .bt-core{position:absolute;inset:50px;border-radius:50%;background:var(--glow);color:#2a1a05;display:grid;place-items:center;font-size:2rem;font-weight:800;transition:transform .12s,background .2s}
+.beat .bt-ring{position:absolute;inset:44px;border-radius:50%;border:6px solid var(--ink);opacity:.85;pointer-events:none}
+.beat.hit .bt-core{transform:scale(1.15)}.beat.miss .bt-core{background:var(--card2);color:var(--ink)}
+.combo{text-align:center;font-weight:700;color:var(--glow);min-height:1.5em}
+.beat:focus-visible{outline:3px solid var(--glow);outline-offset:4px}
 .count{font-family:var(--f-display);font-size:3rem;text-align:center;line-height:1}
 .scene{touch-action:none;user-select:none;-webkit-user-select:none}
 .cert{background:linear-gradient(160deg,var(--card2),var(--card));border:2px solid var(--glow);border-radius:20px;padding:22px 18px;text-align:center;display:flex;flex-direction:column;gap:10px}
@@ -1282,33 +1288,49 @@ const s4bridge=(el,next)=>{
 
 /* ---------- 第五關 小勇 ---------- */
 const s5push=(el,next)=>{
-  let m=3,curM=0,prog=0,evented=false,paused=false,left=0,timer=null,active=false;
-  const setup=()=>{el.innerHTML=`<div class="card"><span class="tag">Activity</span><h3>Cart-Push Relay</h3><p>Take turns tapping “Push!” as fast as you can, 10 seconds each, to push the coal cart across the bridge together. How many are on your team?</p>
-    <div class="chips" id="ms">${[2,3,4,5].map(k=>`<button class="chip ${k===m?'on':''}" data-k="${k}">${k} people</button>`).join('')}</div><button class="btn block" id="b">Start pushing</button></div>`;
-    el.querySelectorAll('#ms .chip').forEach(c=>c.onclick=()=>{m=+c.dataset.k;setup()});el.querySelector('#b').onclick=board};
-  const inc=()=>100/(m*22);
-  const board=()=>{el.innerHTML=`<div class="card"><span class="tag">Activity</span><h3>Cart-Push Relay</h3>
+  /* 跟節奏一起喊「嘿—咻！」：外圈縮到剛好碰到中間的圈時按下去。按得準推得遠，連續按準有加分 */
+  let prog=0,evented=false,paused=false,done=false,live=false,due=0,T=1300,combo=0,best=0,tick=null,wait=null;
+  const PERF=110,GOOD=240;
+  const setup=()=>{el.innerHTML=`<div class="card"><span class="tag">Activity</span><h3>Heave-Ho Coal Cart</h3><p>Long ago, miners shouted “Heave… HO!” together as they pushed, so everyone pushed at the same moment and the cart could move.</p>
+    <p>The outer ring slowly shrinks. <b>Tap just as it touches the middle circle</b>, and the whole team shouts “HO!” The better your timing, the farther the cart goes.</p><button class="btn block" id="b">Ready, go!</button></div>`;
+    el.querySelector('#b').onclick=board};
+  const board=()=>{el.innerHTML=`<div class="card"><span class="tag">Activity</span><h3>Heave-Ho Coal Cart</h3>
     <div class="pov push"><div id="hands"><img id="cart" src="chars/s5_scene.webp" class="pic" alt="Your view: pushing the coal cart toward the far side. The more you push, the closer it gets"></div></div>
-    <div class="bar"><i id="bar"></i></div><p class="msg" id="st"></p><div class="count" id="tl"></div>
-    <button class="btn block bigtap" id="push" hidden>Push!</button><button class="btn block" id="go"></button><div id="ev"></div></div>`;
-    upd();ready()};
-  const upd=()=>{const p=Math.min(100,prog);el.querySelector('#bar').style.width=p+'%';el.querySelector('#cart').style.transform=`scale(${(1+p/100*.6).toFixed(3)})`};
+    <div class="bar"><i id="bar"></i></div>
+    <button class="beat" id="push" aria-label="Push! Tap when the ring touches the middle"><span class="bt-ring" id="ring"></span><span class="bt-core" id="core">Heave</span></button>
+    <p class="msg" id="st">Tap when the ring touches the middle!</p><div class="combo" id="tl"></div><button class="btn block" id="go" hidden></button><div id="ev"></div></div>`;
+    el.querySelector('#push').onclick=hit;upd();
+    tick=setInterval(()=>{if(!el.isConnected){clearInterval(tick);clearTimeout(wait);return}if(!live||paused||done)return;
+      const now=performance.now(),r=(due-now)/T;el.querySelector('#ring').style.transform=`scale(${(1+1.4*Math.max(r,-.25)).toFixed(3)})`;
+      if(now>due+GOOD)judge('late')},30);
+    nextBeat(600)};
+  const upd=()=>{const p=Math.min(100,prog);el.querySelector('#bar').style.width=p+'%';el.querySelector('#cart').style.transform=`scale(${(1+p/100*.6).toFixed(3)})`;
+    el.querySelector('#tl').textContent=combo>=2?`${combo} in a row`:''};
   const nudge=()=>{const h=el.querySelector('#hands');h.classList.remove('nudge');h.getBoundingClientRect();h.classList.add('nudge')};
-  const ready=()=>{const g=el.querySelector('#go'),st=el.querySelector('#st');el.querySelector('#push').hidden=true;el.querySelector('#tl').textContent='';
+  const nextBeat=ms=>{live=false;clearTimeout(wait);wait=setTimeout(()=>{if(done||paused||!el.isConnected)return;
+    T=Math.max(850,1300-prog*4);due=performance.now()+T;const p=el.querySelector('#push');p.dataset.due=due;p.classList.remove('hit','miss');
+    el.querySelector('#core').textContent='Heave';el.querySelector('#ring').style.transform='scale(2.4)';live=true},ms)};
+  const hit=()=>{if(!live||paused||done)return;const d=performance.now()-due;
+    if(d<-GOOD)judge('early');else judge(Math.abs(d)<=PERF?'perfect':'good')};
+  const judge=k=>{live=false;const st=el.querySelector('#st'),p=el.querySelector('#push'),core=el.querySelector('#core');
+    if(k==='perfect'||k==='good'){combo++;best=Math.max(best,combo);prog+=(k==='perfect'?9:5)+(combo>=3?2:0);core.textContent='HO!';p.classList.add('hit');nudge();
+      st.className='msg ok';st.textContent=k==='perfect'?'HO! Perfect timing, that went far!':'Heave-ho! It moved. A bit more on time and it’ll go farther.'}
+    else{combo=0;core.textContent='…';p.classList.add('miss');st.className='msg';
+      st.textContent=k==='early'?'Too early! Wait for the ring to touch the middle.':'Too late! The ring already shrank past it.'}
+    upd();
     if(prog>=100){finish();return}
-    if(curM<m){st.className='msg';st.textContent=`Player ${curM+1}, get ready!`;g.hidden=false;g.textContent=`Player ${curM+1}: start pushing!`;g.onclick=startTurn}
-    else{st.className='msg';st.textContent='Almost there!';g.hidden=false;g.textContent='Everyone shout “Go, go, go!”';g.onclick=()=>{g.hidden=true;const t=setInterval(()=>{prog+=4;upd();if(prog>=100){clearInterval(t);finish()}},60)}}};
-  const startTurn=()=>{el.querySelector('#go').hidden=true;const p=el.querySelector('#push');p.hidden=false;active=true;left=100;
-    p.onclick=()=>{if(!active||paused)return;prog+=inc();upd();nudge();if(prog>=50&&!evented){evented=true;event()}if(prog>=100){stop();finish()}};
-    timer=setInterval(()=>{if(paused)return;left--;el.querySelector('#tl').textContent=Math.ceil(left/10);if(left<=0){stop();curM++;ready()}},100)};
-  const stop=()=>{active=false;clearInterval(timer)};
+    if(prog>=50&&!evented){evented=true;event();return}
+    nextBeat(k==='perfect'||k==='good'?380:650)};
   const event=()=>{paused=true;const ev=el.querySelector('#ev');ev.innerHTML=`<div class="banner"><b>A lump of coal fell off ahead!</b><div class="row"><button class="btn" id="pick">Stop and pick it up</button><button class="btn ghost" id="skip">Keep pushing</button></div></div>`;
-    ev.querySelector('#pick').onclick=()=>{give('coal');toast('You picked up a lump of coal. It’s in your bag!');ev.innerHTML='';paused=false};
-    ev.querySelector('#skip').onclick=()=>{ev.innerHTML='';paused=false}};
-  const finish=()=>{prog=100;upd();el.querySelector('#push').hidden=true;el.querySelector('#tl').textContent='';const st=el.querySelector('#st');st.className='msg ok';st.textContent='The coal cart made it across! Rocky says: Thank you, everyone!';const g=el.querySelector('#go');g.hidden=false;g.textContent='Next quest';g.onclick=next};
+    const go=()=>{ev.innerHTML='';paused=false;nextBeat(700)};
+    ev.querySelector('#pick').onclick=()=>{give('coal');toast('You picked up a lump of coal. It’s in your bag!');go()};
+    ev.querySelector('#skip').onclick=go};
+  const finish=()=>{done=true;live=false;clearInterval(tick);clearTimeout(wait);prog=100;upd();el.querySelector('#push').hidden=true;el.querySelector('#tl').textContent='';
+    const st=el.querySelector('#st');st.className='msg ok';st.textContent='The coal cart made it across! Rocky says: Thank you, everyone! ';
+    if(best>=3)st.textContent+=`You hit ${best} in a row. You work together just like the old miners!`;
+    const g=el.querySelector('#go');g.hidden=false;g.textContent='Next quest';g.onclick=next};
   setup();
-};
-/* 解謎：幫礦工穿裝備。把東西拖到礦工身上（或點一下就穿上），頭上要戴安全帽、要有頭燈照亮坑道。戴上頭燈，坑道會亮起來 */
+};/* 解謎：幫礦工穿裝備。把東西拖到礦工身上（或點一下就穿上），頭上要戴安全帽、要有頭燈照亮坑道。戴上頭燈，坑道會亮起來 */
 const GEAR=[['Candle','light',0,'A candle flame is dangerous in a mine. It could make the gas in the tunnel explode!'],['Headlamp','light',1,'With a headlamp, both hands are free to work!'],['Phone','light',0,'Miners long ago didn’t have phones, and there’s no signal in the tunnels anyway.'],
   ['Straw hat','head',0,'A straw hat can’t stop rocks falling from the tunnel ceiling.'],['Wool hat','head',0,'A wool hat is warm, but it can’t stop falling rocks.'],['Hard hat','head',1,'A hard hat protects your head from falling rocks!']];
 const GICON={'Candle':'<rect x="9" y="9" width="6" height="12" rx="1" fill="#f3efe2"/><path d="M12 3 q3 3 0 6 q-3 -3 0 -6z" fill="#ffb54a"/>',
