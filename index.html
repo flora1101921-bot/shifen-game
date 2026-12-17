@@ -1225,20 +1225,20 @@ const s3sort=(el,next)=>{
       if(!wrong.length){el.querySelector('#m').className='msg ok';el.querySelector('#m').textContent='全對！1950 年的車廂載煤炭、礦工和礦坑用的木頭；2027 年的車廂載著來十分玩的遊客。';const b=el.querySelector('#b');b.textContent='下一個任務';b.onclick=next;return}
       wrong.forEach(i=>delete place[i]);draw(['bad',`有 ${wrong.length} 張放錯了，已經退回來，再試一次。`]);shake(el.querySelector('.bins'))};
   };draw();
-};const DIFFS=[[45,18,240,52,'車頂的煤堆不見了'],[38,64,92,98,'礦工帽變成小朋友'],[198,64,252,98,'窗邊多了一盞天燈'],[18,100,282,112,'車身多了黃色條紋'],[118,50,182,66,'車牌從「煤 1921」變成「十分」']];
+};const DIFFS=[[150,12,780,100,'車頂的煤堆不見了'],[203,119,325,221,'礦工帽變成小朋友'],[594,119,700,208,'窗邊多了一盞天燈'],[365,231,538,289,'車牌從「煤 1921」變成「十分」'],[137,243,761,279,'車身多了黃色條紋']];
 const s3spot=(el,next)=>{
   const found=new Set();
   el.innerHTML=`<div class="card"><span class="tag">解謎</span><h3>車廂大不同</h3><p>你站在月台上，眼前停著兩節車廂：上面是以前的運煤車廂，下面是現在的載客車廂。在<b>下面那張</b>點出 5 個不同的地方。</p>
-  <div class="tag">以前</div>${carSVG('old').replace('<svg','<svg class="pic" aria-label="以前的車廂"')}
-  <div class="tag">現在（點這張）</div><div id="nw">${carSVG('new').replace('<svg','<svg class="pic" id="nsvg" role="img" aria-label="現在的車廂"')}</div>
+  <div class="tag">以前</div><svg class="pic" viewBox="0 0 900 450" aria-label="以前的車廂"><image href="chars/spot_old.webp" width="900" height="450"/></svg>
+  <div class="tag">現在（點這張）</div><div id="nw"><svg class="pic" viewBox="0 0 900 450" id="nsvg" role="img" aria-label="現在的車廂"><image href="chars/spot_new.webp" width="900" height="450"/></svg></div>
   <p class="msg" id="m">找到 0 / 5</p><ul class="small muted" id="fl" style="margin:0;padding-left:1.2em"></ul><button class="btn block" id="b" disabled>下一個任務</button></div>`;
   const svg=el.querySelector('#nsvg'),m=el.querySelector('#m');
   svg.style.cursor='pointer';
   svg.addEventListener('click',e=>{const pt=svg.createSVGPoint();pt.x=e.clientX;pt.y=e.clientY;const p=pt.matrixTransform(svg.getScreenCTM().inverse());
     const pad=6;const hit=DIFFS.findIndex((d,i)=>!found.has(i)&&p.x>=d[0]-pad&&p.x<=d[2]+pad&&p.y>=d[1]-pad&&p.y<=d[3]+pad);
-    if(hit<0){m.className='msg bad';m.textContent=`這裡好像一樣喔。找到 ${found.size} / 5`;return}
+    if(hit<0){m.className='msg bad';m.textContent=`不是這裡喔，再找找看。找到 ${found.size} / 5`;return}
     found.add(hit);const d=DIFFS[hit];const ns='http://www.w3.org/2000/svg';const r=document.createElementNS(ns,'ellipse');
-    r.setAttribute('cx',(d[0]+d[2])/2);r.setAttribute('cy',(d[1]+d[3])/2);r.setAttribute('rx',(d[2]-d[0])/2+4);r.setAttribute('ry',(d[3]-d[1])/2+4);r.setAttribute('fill','none');r.setAttribute('stroke','#e8553e');r.setAttribute('stroke-width','3');svg.appendChild(r);
+    r.setAttribute('cx',(d[0]+d[2])/2);r.setAttribute('cy',(d[1]+d[3])/2);r.setAttribute('rx',(d[2]-d[0])/2+4);r.setAttribute('ry',(d[3]-d[1])/2+4);r.setAttribute('fill','none');r.setAttribute('stroke','#e8553e');r.setAttribute('stroke-width','8');svg.appendChild(r);
     el.querySelector('#fl').insertAdjacentHTML('beforeend',`<li>${d[4]}</li>`);
     m.className='msg ok';m.textContent=`找到 ${found.size} / 5`;
     if(found.size===5){m.textContent='5 個都找到了！藍寶寶想起以前的自己了。';const b=el.querySelector('#b');b.disabled=false;b.onclick=next}});

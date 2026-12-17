@@ -1225,20 +1225,20 @@ const s3sort=(el,next)=>{
       if(!wrong.length){el.querySelector('#m').className='msg ok';el.querySelector('#m').textContent='All correct! In 1950 the cars carried coal, miners and timber for the mines. In 2027 they carry visitors coming to enjoy Shifen.';const b=el.querySelector('#b');b.textContent='Next quest';b.onclick=next;return}
       wrong.forEach(i=>delete place[i]);draw(['bad',`${wrong.length} ${wrong.length===1?'card was':'cards were'} in the wrong place and came back. Try again!`]);shake(el.querySelector('.bins'))};
   };draw();
-};const DIFFS=[[45,18,240,52,'The coal on the roof is gone'],[38,64,92,98,'The miner’s helmet became a child'],[198,64,252,98,'A lantern appeared by the window'],[18,100,282,112,'A yellow stripe on the car'],[118,50,182,66,'The sign changed from “COAL 1921” to “SHIFEN”']];
+};const DIFFS=[[150,12,780,100,'The coal on the roof is gone'],[203,119,325,221,'The miner’s helmet became a child'],[594,119,700,208,'A lantern appeared by the window'],[365,231,538,289,'The sign changed from “COAL 1921” to “SHIFEN”'],[137,243,761,279,'A yellow stripe on the car']];
 const s3spot=(el,next)=>{
   const found=new Set();
   el.innerHTML=`<div class="card"><span class="tag">Puzzle</span><h3>Spot the Difference</h3><p>You’re on the platform looking at two train cars: the top one is an old coal car, the bottom one is today’s passenger car. Tap 5 differences on the <b>bottom picture</b>.</p>
-  <div class="tag">Long ago</div>${carSVG('old').replace('<svg','<svg class="pic" aria-label="The train car long ago"')}
-  <div class="tag">Today (tap this one)</div><div id="nw">${carSVG('new').replace('<svg','<svg class="pic" id="nsvg" role="img" aria-label="The train car today"')}</div>
+  <div class="tag">Long ago</div><svg class="pic" viewBox="0 0 900 450" aria-label="The train car long ago"><image href="chars/spot_old.webp" width="900" height="450"/></svg>
+  <div class="tag">Today (tap this one)</div><div id="nw"><svg class="pic" viewBox="0 0 900 450" id="nsvg" role="img" aria-label="The train car today"><image href="chars/spot_new.webp" width="900" height="450"/></svg></div>
   <p class="msg" id="m">Found 0 / 5</p><ul class="small muted" id="fl" style="margin:0;padding-left:1.2em"></ul><button class="btn block" id="b" disabled>Next quest</button></div>`;
   const svg=el.querySelector('#nsvg'),m=el.querySelector('#m');
   svg.style.cursor='pointer';
   svg.addEventListener('click',e=>{const pt=svg.createSVGPoint();pt.x=e.clientX;pt.y=e.clientY;const p=pt.matrixTransform(svg.getScreenCTM().inverse());
     const pad=6;const hit=DIFFS.findIndex((d,i)=>!found.has(i)&&p.x>=d[0]-pad&&p.x<=d[2]+pad&&p.y>=d[1]-pad&&p.y<=d[3]+pad);
-    if(hit<0){m.className='msg bad';m.textContent=`That part looks the same. Found ${found.size} / 5`;return}
+    if(hit<0){m.className='msg bad';m.textContent=`Not that spot. Keep looking! Found ${found.size} / 5`;return}
     found.add(hit);const d=DIFFS[hit];const ns='http://www.w3.org/2000/svg';const r=document.createElementNS(ns,'ellipse');
-    r.setAttribute('cx',(d[0]+d[2])/2);r.setAttribute('cy',(d[1]+d[3])/2);r.setAttribute('rx',(d[2]-d[0])/2+4);r.setAttribute('ry',(d[3]-d[1])/2+4);r.setAttribute('fill','none');r.setAttribute('stroke','#e8553e');r.setAttribute('stroke-width','3');svg.appendChild(r);
+    r.setAttribute('cx',(d[0]+d[2])/2);r.setAttribute('cy',(d[1]+d[3])/2);r.setAttribute('rx',(d[2]-d[0])/2+4);r.setAttribute('ry',(d[3]-d[1])/2+4);r.setAttribute('fill','none');r.setAttribute('stroke','#e8553e');r.setAttribute('stroke-width','8');svg.appendChild(r);
     el.querySelector('#fl').insertAdjacentHTML('beforeend',`<li>${d[4]}</li>`);
     m.className='msg ok';m.textContent=`Found ${found.size} / 5`;
     if(found.size===5){m.textContent='You found all 5! Little Blue remembers the old days now.';const b=el.querySelector('#b');b.disabled=false;b.onclick=next}});
