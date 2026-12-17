@@ -1194,7 +1194,7 @@ const s3jig=(el,next)=>{
 /* 卡片小圖（跟 CARDS 同順序，chars/card_0~5.webp）和兩節車廂的圖 */
 const ci=i=>`<img class="cico" src="chars/card_${i}.webp" alt="" draggable="false">`;
 const TRAIN={
- '1950':`<svg class="trn" viewBox="0 0 160 64" aria-hidden="true"><rect x="0" y="58" width="160" height="3" fill="#6b5a48"/><path d="M14 22 L146 22 L138 50 L22 50Z" fill="#5a3e28" stroke="#2e1f12" stroke-width="2"/><path d="M18 30 H142 M20 40 H140" stroke="#3e2a18" stroke-width="2"/><path d="M50 22 V50 M80 22 V50 M110 22 V50" stroke="#3e2a18" stroke-width="2"/><path d="M18 22 Q30 6 48 14 Q60 4 76 12 Q92 2 106 12 Q124 6 142 22Z" fill="#26262a"/><circle cx="62" cy="11" r="3" fill="#4a4a50"/><circle cx="100" cy="9" r="2.5" fill="#4a4a50"/>${[42,118].map(x=>`<circle cx="${x}" cy="53" r="7" fill="#2b2b2e" stroke="#777" stroke-width="2"/><path d="M${x-6} 53 H${x+6} M${x} 47 V59" stroke="#777" stroke-width="1.4"/>`).join("")}</svg>`,
+ '1950':'<img class="trn" src="chars/car_1950.webp" alt="">',
  '2027':'<img class="trn" src="chars/car_2027.webp" alt="">'};
 const CARDS=[['Coal','1950'],['Miners going home','1950'],['Timber for the mines','1950'],['Visitors with lanterns','2027'],['Tourists taking phone photos','2027'],['People tapping a transit card','2027']];
 const s3sort=(el,next)=>{
