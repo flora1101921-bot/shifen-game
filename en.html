@@ -1331,7 +1331,7 @@ const bridge3D=(cv)=>{const L=100,x=cv.getContext('2d'),W=cv.width,H=cv.height,F
   return{set:(p,now)=>{goal=L*Math.min(100,p)/100-.01;if(now)z=goal},bump:()=>{bump=1},stuck:()=>{shake=8},stop:()=>{alive=false}}};
 const FARLBL='Far side';const s5push=(el,next)=>{
   /* 跟節奏一起喊「嘿—咻！」：外圈縮到剛好碰到中間的圈時按下去。按得準推得遠，連續按準有加分 */
-  let view=null,prog=0,evented=false,paused=false,done=false,live=false,due=0,T=1300,combo=0,best=0,tick=null,wait=null;
+  let view=null,prog=0,done=false,live=false,due=0,T=1300,combo=0,best=0,tick=null,wait=null;
   const PERF=110,GOOD=240;
   const setup=()=>{el.innerHTML=`<div class="card"><span class="tag">Activity</span><h3>Heave-Ho Coal Cart</h3><p>Long ago, miners shouted “Heave… HO!” together as they pushed, so everyone pushed at the same moment and the cart could move.</p>
     <p>The outer ring slowly shrinks. <b>Tap just as it touches the middle circle</b>, and the whole team shouts “HO!” The better your timing, the farther the cart goes.</p><button class="btn block" id="b">Ready, go!</button></div>`;
@@ -1339,19 +1339,19 @@ const FARLBL='Far side';const s5push=(el,next)=>{
   const board=()=>{el.innerHTML=`<div class="card"><span class="tag">Activity</span><h3>Heave-Ho Coal Cart</h3>
     <div class="br3d"><canvas id="br3" width="600" height="340" role="img" aria-label="View from behind the coal cart as it rolls across the bridge. The more you push, the closer the far tower gets"></canvas><span id="pop">HO!</span></div><div class="bar"><i id="bar"></i></div>
     <button class="beat" id="push" aria-label="Push! Tap when the ring touches the middle"><span class="bt-ring" id="ring"></span><span class="bt-core" id="core">Heave</span></button>
-    <p class="msg" id="st">Tap when the ring touches the middle!</p><div class="combo" id="tl"></div><button class="btn block" id="go" hidden></button><div id="ev"></div></div>`;
+    <p class="msg" id="st">Tap when the ring touches the middle!</p><div class="combo" id="tl"></div><button class="btn block" id="go" hidden></button></div>`;
     el.querySelector('#push').onclick=hit;view=bridge3D(el.querySelector('#br3'));upd();
-    tick=setInterval(()=>{if(!el.isConnected){clearInterval(tick);clearTimeout(wait);return}if(!live||paused||done)return;
+    tick=setInterval(()=>{if(!el.isConnected){clearInterval(tick);clearTimeout(wait);return}if(!live||done)return;
       const now=performance.now(),r=(due-now)/T;el.querySelector('#ring').style.transform=`scale(${(1+1.4*Math.max(r,-.25)).toFixed(3)})`;
       if(now>due+GOOD)judge('late')},30);
     nextBeat(600)};
   const upd=()=>{const p=Math.min(100,prog);view.set(p);el.querySelector('#bar').style.width=p+'%';
     el.querySelector('#tl').textContent=combo>=2?`${combo} in a row`:''};
   const nudge=k=>{if(k==='bump'){view.bump();const o=el.querySelector('#pop');o.classList.remove('on');o.getBoundingClientRect();o.classList.add('on')}else view.stuck()};
-  const nextBeat=ms=>{live=false;clearTimeout(wait);wait=setTimeout(()=>{if(done||paused||!el.isConnected)return;
+  const nextBeat=ms=>{live=false;clearTimeout(wait);wait=setTimeout(()=>{if(done||!el.isConnected)return;
     T=Math.max(850,1300-prog*4);due=performance.now()+T;const p=el.querySelector('#push');p.dataset.due=due;p.classList.remove('hit','miss');
     el.querySelector('#core').textContent='Heave';el.querySelector('#ring').style.transform='scale(2.4)';live=true},ms)};
-  const hit=()=>{if(!live||paused||done)return;const d=performance.now()-due;
+  const hit=()=>{if(!live||done)return;const d=performance.now()-due;
     if(d<-GOOD)judge('early');else judge(Math.abs(d)<=PERF?'perfect':'good')};
   const judge=k=>{live=false;const st=el.querySelector('#st'),p=el.querySelector('#push'),core=el.querySelector('#core');
     if(k==='perfect'||k==='good'){combo++;best=Math.max(best,combo);prog+=(k==='perfect'?9:5)+(combo>=3?2:0);core.textContent='HO!';p.classList.add('hit');nudge('bump');
@@ -1360,12 +1360,7 @@ const FARLBL='Far side';const s5push=(el,next)=>{
       st.textContent=k==='early'?'Too early! Wait for the ring to touch the middle.':'Too late! The ring already shrank past it.'}
     upd();
     if(prog>=100){finish();return}
-    if(prog>=50&&!evented){evented=true;event();return}
     nextBeat(k==='perfect'||k==='good'?380:650)};
-  const event=()=>{paused=true;const ev=el.querySelector('#ev');ev.innerHTML=`<div class="banner"><b>A lump of coal fell off ahead!</b><div class="row"><button class="btn" id="pick">Stop and pick it up</button><button class="btn ghost" id="skip">Keep pushing</button></div></div>`;
-    const go=()=>{ev.innerHTML='';paused=false;nextBeat(700)};
-    ev.querySelector('#pick').onclick=()=>{give('coal');toast('You picked up a lump of coal. It’s in your bag!');go()};
-    ev.querySelector('#skip').onclick=go};
   const finish=()=>{done=true;live=false;clearInterval(tick);clearTimeout(wait);prog=100;upd();el.querySelector('#push').hidden=true;el.querySelector('#tl').textContent='';
     const st=el.querySelector('#st');st.className='msg ok';st.textContent='The coal cart made it across! Rocky says: Thank you, everyone! ';
     if(best>=3)st.textContent+=`You hit ${best} in a row. You work together just like the old miners!`;
