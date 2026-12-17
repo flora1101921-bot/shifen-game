@@ -270,7 +270,7 @@ body.inworld{overflow:hidden}
 .beat.hit .bt-core{transform:scale(1.15)}.beat.miss .bt-core{background:var(--card2);color:var(--ink)}
 .combo{text-align:center;font-weight:700;color:var(--glow);min-height:1.5em}
 .gearpic{position:relative}.gearpic .pic{display:block;width:100%;height:auto}.gearpic svg{position:absolute;inset:0;width:100%;height:100%;border-radius:12px;pointer-events:none}
-.br3d{position:relative}.br3d canvas{display:block;width:100%;height:auto;border-radius:12px}
+.br3d{position:relative}.plk{gap:10px;margin:10px 0}.plk .btn{flex:1;font-size:1.25rem;min-height:64px}.br3d canvas{display:block;width:100%;height:auto;border-radius:12px}
 #pop{position:absolute;left:50%;top:52%;transform:translateX(-50%);font-size:1.6rem;font-weight:800;color:#ffd36b;text-shadow:0 2px 0 #2a1a05;opacity:0;pointer-events:none}
 #pop.on{animation:cpop .7s}@keyframes cpop{20%{opacity:1}100%{opacity:0;transform:translate(-50%,-26px)}}
 @media (prefers-reduced-motion:reduce){#pop.on{animation:none}}
@@ -1250,51 +1250,37 @@ const s4listen=(el,next)=>{
     if(on&&!ex)rep.insertAdjacentHTML('beforeend',`<p class="bubble small" data-r="${i}"><b>${SOUNDS[i][0]}</b>：${SOUNDS[i][1]}</p>`);else if(!on&&ex)ex.remove()});
   el.querySelector('#b').onclick=next;
 };
-/* 過橋計步：讀手機的動作感測（devicemotion）。加速度出現一次明顯起伏 = 一步；
-   轉動速度越大 = 橋晃得越厲害，穩定度越低。拿不到感測資料時改用走路時間估算。 */
+/* 踩木板過橋：吊橋上每一排有左右兩塊木板，一塊好、一塊鬆掉了。看清楚再點左邊或右邊踩上去。
+   踩到鬆的木板會掉下去、橋晃一下，要換另一邊。每踩錯一次穩定度就降一點（12 步錯 1 次 = 92） */
 const s4bridge=(el,next)=>{
-  let n=0,mode='idle',g=null,above=false,last=0,swayE=0,stab=100,stabSum=0,stabN=0,off=0,t0=0,got=false,tick=null,tilt=0;
-  el.innerHTML=`<div class="card"><span class="tag">體驗</span><h3>安靜過橋</h3>
-  <p>把手機拿在胸前，按下「開始過橋」後就不用再按。手機會感應你的腳步；走得越穩，橋晃得越少。</p>
-  <div class="pov">${svgWrap('第一人稱：走在靜安吊橋上，雙手扶著扶手，看向對岸',`<g id="sway" style="transform-origin:160px 120px;transition:transform .25s">${bridgeInner(0)}${hand(46,174,1,35)}${hand(274,174,-1,-35)}</g>`)}</div>
+  const N=12,rows=Array.from({length:N},()=>({good:Math.random()<.5?'L':'R',fall:{}}));
+  let pos=0,miss=0,done=false,view=null;
+  el.innerHTML=`<div class="card"><span class="tag">體驗</span><h3>踩木板過橋</h3>
+  <p>吊橋上有些木板鬆掉了！看清楚前面那一排，<b>點左邊或右邊</b>，踩上好的那塊木板。鬆的木板顏色比較灰、上面有裂痕。踩錯了橋會晃，穩定度就會變低。</p>
+  <div class="br3d"><canvas id="br4" width="600" height="340" role="img" aria-label="走在吊橋上往前看：每一排有左右兩塊木板，其中一塊鬆掉了，有裂痕"></canvas></div>
+  <div class="row plk"><button class="btn" id="pl" aria-label="踩左邊的木板">← 左邊</button><button class="btn" id="pr" aria-label="踩右邊的木板">右邊 →</button></div>
   <div class="row" style="justify-content:space-around;text-align:center"><div><div class="count" id="c">0</div><span class="small muted">步數</span></div><div><div class="count" id="sv">—</div><span class="small muted">穩定度</span></div></div>
-  <p class="msg" id="m"></p>
-  <button class="btn block" id="go">開始過橋</button><button class="btn block" id="b" hidden>到對岸了</button></div>`;
-  const c=el.querySelector('#c'),sv=el.querySelector('#sv'),m=el.querySelector('#m'),gb=el.querySelector('#go'),b=el.querySelector('#b'),pl=el.querySelector('#pl'),sw=el.querySelector('#sway');
-  const step=()=>{n++;c.textContent=n;let k=0;const a=setInterval(()=>{off+=.1;pl.innerHTML=persp(152,168,104,70,250,200,14,off,'#6b4f32');if(++k>=5)clearInterval(a)},30)};
-  const onMotion=e=>{const a=e.accelerationIncludingGravity;if(!a||a.x==null)return;got=true;
-    const mag=Math.hypot(a.x,a.y||0,a.z||0);g=g===null?mag:g*.92+mag*.08;const d=mag-g,now=performance.now();
-    if(!above&&d>1.2&&now-last>300){above=true;last=now;step()}else if(above&&d<.2)above=false;
-    const r=e.rotationRate,rot=r&&r.alpha!=null?Math.hypot(r.alpha||0,r.beta||0,r.gamma||0):Math.abs(d)*12;
-    swayE=swayE*.95+rot*.05;stab=Math.max(0,Math.min(100,Math.round(100-Math.max(0,swayE-15)*1.5)));stabSum+=stab;stabN++;
-    tilt=Math.max(-6,Math.min(6,(a.x||0)*.8))};
-  const ui=()=>{if(mode!=='sensor'||!stabN)return;sv.textContent=stab;sw.style.transform=`rotate(${(tilt*(100-stab)/100).toFixed(1)}deg) scale(1.1)`;
-    if(stab<50){m.className='msg bad';m.textContent='小澄：橋在晃喔！腳步放輕、慢一點～'}else{m.className='msg ok';m.textContent='很穩！小澄聽得到河水的聲音。'}};
-  const stopAll=()=>{clearInterval(tick);window.removeEventListener('devicemotion',onMotion);mode='done'};
-  onLeave=stopAll;
-  const fallback=why=>{window.removeEventListener('devicemotion',onMotion);mode='timer';t0=Date.now();gb.hidden=true;b.hidden=false;sv.textContent='—';
-    m.className='msg bad';m.textContent=why+'，改用走路時間估算步數。照常慢慢走，到對岸再按。';
-    clearInterval(tick);tick=setInterval(()=>{const est=Math.round((Date.now()-t0)/1000*1.6);while(n<est)step()},300)};
-  gb.onclick=()=>{gb.disabled=true;
-    if(typeof DeviceMotionEvent==='undefined'){fallback('這個瀏覽器不支援動作感測');return}
-    /* 先開始聽感測器，再在同一次點按裡請求權限（iOS 需要），權限的回覆不擋住遊戲 */
-    window.addEventListener('devicemotion',onMotion);mode='sensor';gb.hidden=true;b.hidden=false;
-    m.className='msg';m.textContent='感應中，開始走吧！';tick=setInterval(ui,200);
-    const arm=ms=>setTimeout(()=>{if(!got&&mode==='sensor')fallback('這支手機（或這個瀏覽器）沒有傳回動作感測資料')},ms);
-    let perm=Promise.resolve('granted'),settled=false;
-    if(typeof DeviceMotionEvent.requestPermission==='function'){try{perm=DeviceMotionEvent.requestPermission()}catch(err){perm=Promise.resolve('denied')}}
-    perm.then(p=>{settled=true;if(p!=='granted'){if(!got&&mode==='sensor')fallback('沒有取得動作感測的權限')}else arm(2500)},()=>{settled=true;if(!got&&mode==='sensor')fallback('這個瀏覽器不讓網頁讀取動作感測')});
-    setTimeout(()=>{if(!settled)arm(0)},8000)};
-  b.onclick=()=>{if(n<1){m.className='msg bad';m.textContent='還沒感應到腳步，先走幾步看看。';shake(m);return}
-    const avg=mode==='sensor'&&stabN?Math.round(stabSum/stabN):null;stopAll();onLeave=null;
-    S.steps=n;S.steady=avg;give('steps',n);give('frame');
-    toast(`記下來了：過橋 ${n} 步${avg!==null?`，穩定度 ${avg}`:''}。去吊橋尾找小勇，有彩蛋喔！`);next()};
+  <p class="msg" id="m">從第一排開始，看清楚再踩！</p>
+  <button class="btn block" id="b" hidden>到對岸了</button></div>`;
+  const cv=el.querySelector('#br4'),c=el.querySelector('#c'),sv=el.querySelector('#sv'),m=el.querySelector('#m'),b=el.querySelector('#b');
+  view=bridge3D(cv,{L:2*(N+1),rows,cart:false});view.go(3,true);
+  const steady=()=>Math.round(100*N/(N+miss));
+  const mark=()=>{cv.dataset.good=pos<N?rows[pos].good:''};mark();
+  const OK=['踩穩了！','很好，繼續！','穩穩的～','小澄說：好厲害！'];
+  const pick=side=>{if(done)return;const r=rows[pos];
+    if(r.fall[side])return;
+    if(side!==r.good){miss++;r.fall[side]=.01;view.stuck();m.className='msg bad';m.textContent='喀啦！這塊木板鬆了，掉下去了！橋晃了一下，踩另一邊。';sv.textContent=steady();shake(m);return}
+    pos++;c.textContent=pos;sv.textContent=steady();view.go(2*pos+3);m.className='msg ok';m.textContent=OK[pos%OK.length];mark();
+    if(pos>=N){done=true;view.go(2*N+5);el.querySelector('.plk').hidden=true;m.textContent=`走到對岸了！一共 ${N} 步，穩定度 ${steady()}。`;b.hidden=false;b.focus()}};
+  el.querySelector('#pl').onclick=()=>pick('L');el.querySelector('#pr').onclick=()=>pick('R');
+  cv.onclick=e=>{const r=cv.getBoundingClientRect();pick(e.clientX<r.left+r.width/2?'L':'R')};
+  b.onclick=()=>{const avg=steady();onLeave=null;S.steps=N;S.steady=avg;give('steps',N);give('frame');
+    toast(`記下來了：過橋 ${N} 步，穩定度 ${avg}。去吊橋尾找小勇，有彩蛋喔！`);next()};
 };
-
 /* ---------- 第五關 小勇 ---------- */
 /* 3D 吊橋：鏡頭跟在煤車後面往前看。按準了煤車往前走，橋板從腳下往後滑，對岸的橋塔越來越近。
    用 canvas 畫透視圖：世界座標 x 左右、y 高度、z 往前（0 = 坑道這頭，L = 對岸） */
-const bridge3D=(cv)=>{const L=100,x=cv.getContext('2d'),W=cv.width,H=cv.height,F=330,HZ=H*.36;
+const bridge3D=(cv,o={})=>{const L=o.L||100,rows=o.rows||null,x=cv.getContext('2d'),W=cv.width,H=cv.height,F=330,HZ=H*.36;
   let z=0,goal=0,bump=0,shake=0,alive=true;
   const P=(px,py,pz,cz)=>{const d=pz-cz;return d<=.2?null:[W/2+F*px/d,HZ+F*(2.6-py)/d,d]};
   const sag=zz=>-1.2*Math.sin(Math.PI*Math.min(1,Math.max(0,zz/L)));
@@ -1307,19 +1293,28 @@ const bridge3D=(cv)=>{const L=100,x=cv.getContext('2d'),W=cv.width,H=cv.height,F
     const Q=(px,py,pz)=>P(px,py-cy,pz,cz);
     /* 對岸的地面 */
     {const y=sag(L)-.2,q=[Q(-60,y,L),Q(60,y,L),Q(60,y,L+90),Q(-60,y,L+90)];if(q.every(Boolean)){x.fillStyle=fog([92,150,70],q[0][2]*.6);x.beginPath();q.forEach((p,i)=>i?x.lineTo(p[0],p[1]):x.moveTo(p[0],p[1]));x.fill();x.fillStyle=fog([122,90,58],q[0][2]*.6);x.fillRect(Math.max(0,q[0][0]),q[0][1],Math.min(W,q[1][0])-Math.max(0,q[0][0]),Math.max(4,120/q[0][2]))}}
-    /* 橋板：由遠到近畫 */
+    /* 橋板：由遠到近畫。rows 有給的話是「踩木板」：每排左右兩塊，一塊好、一塊鬆，掉下去的就不畫 */
     const z0=Math.max(0,Math.floor(cz)+1);
-    for(let k=Math.min(L,z0+80);k>=z0;k-=1.2){const k2=k+1;const a=Q(-1.6,sag(k),k),b=Q(1.6,sag(k),k),c=Q(1.6,sag(k2),k2),d=Q(-1.6,sag(k2),k2);if(!a||!b||!c||!d)continue;
+    if(rows){const quad=(q,col)=>{if(!q.every(Boolean))return;x.fillStyle=col;x.beginPath();q.forEach((p,i)=>i?x.lineTo(p[0],p[1]):x.moveTo(p[0],p[1]));x.fill()};
+      for(const s of[-1.75,1.75])line([0,L].map(k=>Q(s,sag(k)-.15,k)),'#4a3420',4);
+      for(let i=rows.length;i>=1;i--){const k=2*i;if(k<cz+.6)continue;const r=rows[i-1];
+        for(const side of['L','R']){const dn=r.fall&&r.fall[side]||0;if(dn>=1)continue;const xa=side==='L'?-1.6:.08,xb=side==='L'?-.08:1.6,good=r.good===side;
+          const y=sag(k)-(good?0:.08)-dn*3,d=good?0:.12;
+          const q=[Q(xa,y+d,k-.55),Q(xb,y-d,k-.55),Q(xb,y-d,k+.55),Q(xa,y+d,k+.55)];
+          quad(q,fog(good?(i%2?[156,108,62]:[140,96,54]):[96,84,72],q[0]?q[0][2]:1));
+          if(!good&&q.every(Boolean)){const m=(xa+xb)/2;line([Q(m-.5,y,k-.45),Q(m-.1,y,k-.1),Q(m-.35,y,k+.15),Q(m+.2,y,k+.45)],'rgba(20,14,8,.85)',Math.max(1,12/q[0][2]))}}}}
+    else for(let k=Math.min(L,z0+80);k>=z0;k-=1.2){const k2=k+1;const a=Q(-1.6,sag(k),k),b=Q(1.6,sag(k),k),c=Q(1.6,sag(k2),k2),d=Q(-1.6,sag(k2),k2);if(!a||!b||!c||!d)continue;
       x.fillStyle=fog(Math.round(k/1.2)%2?[150,104,60]:[132,90,52],a[2]);x.beginPath();x.moveTo(a[0],a[1]);x.lineTo(b[0],b[1]);x.lineTo(c[0],c[1]);x.lineTo(d[0],d[1]);x.fill()}
     /* 主纜、扶手繩、吊索 */
     for(const s of[-1,1]){const zs=[];for(let k=Math.max(0,cz+.5);k<=L;k+=1.5)zs.push(k);
       line(zs.map(k=>Q(s*2.1,cab(k)+sag(k)*.3,k)),'#3a2818',3);line(zs.map(k=>Q(s*1.8,sag(k)+1.1,k)),'#5a3e28',2);
-      for(let k=Math.ceil((cz+.5)/3)*3;k<=L;k+=3){const a=Q(s*2.1,cab(k)+sag(k)*.3,k),b=Q(s*1.8,sag(k),k);if(a&&b){line([a,b],'rgba(58,40,24,.7)',1)}}}
+      const hs=rows?2:3;for(let k=Math.ceil((cz+.5)/hs)*hs;k<=L;k+=hs){const a=Q(s*2.1,cab(k)+sag(k)*.3,k),b=Q(s*1.8,sag(k),k);if(a&&b){line([a,b],'rgba(58,40,24,.7)',1)}}}
     /* 兩頭的橋塔 */
     for(const tz of[0,L])for(const s of[-1,1]){const a=Q(s*2.3,sag(tz)-1,tz),b=Q(s*2.3,9.5,tz);if(a&&b){const w=Math.max(2,90/a[2]);x.fillStyle=fog([120,88,60],a[2]);x.fillRect(a[0]-w/2,b[1],w,a[1]-b[1])}}
     {const a=Q(-2.3,9,L),b=Q(2.3,9,L);if(a&&b){x.fillStyle=fog([120,88,60],a[2]);x.fillRect(a[0],a[1]-Math.max(2,60/a[2]),b[0]-a[0],Math.max(2,60/a[2]))}
      const s=Q(0,11.2,L);if(s){x.font=`700 ${Math.max(11,Math.min(30,330/s[2]))}px sans-serif`;x.textAlign='center';x.lineWidth=4;x.strokeStyle='#2a1a05';x.fillStyle='#fff';x.strokeText(FARLBL,s[0],s[1]);x.fillText(FARLBL,s[0],s[1])}}
     /* 煤車（固定在畫面下方，鏡頭跟著它走） */
+    if(o.cart===false){if(Math.abs(shake)>.3){const im=x.getImageData(0,0,W,H);x.putImageData(im,shake,0)}return}
     const cx=W/2+shake,by=H-34-bump*10;x.save();x.translate(cx,by);
     x.fillStyle='#2c2f33';x.beginPath();x.moveTo(-70,-58);x.lineTo(70,-58);x.lineTo(58,0);x.lineTo(-58,0);x.fill();
     x.fillStyle='#5f656d';x.beginPath();x.moveTo(-64,-54);x.lineTo(64,-54);x.lineTo(54,-4);x.lineTo(-54,-4);x.fill();
@@ -1327,9 +1322,9 @@ const bridge3D=(cv)=>{const L=100,x=cv.getContext('2d'),W=cv.width,H=cv.height,F
     [[-38,-66,16],[-12,-72,19],[16,-68,17],[42,-64,14],[-26,-58,13],[4,-60,14],[30,-58,12]].forEach(([u,v,r])=>{x.fillStyle='#1f1f1f';x.beginPath();x.arc(u,v,r,0,7);x.fill();x.fillStyle='rgba(255,255,255,.12)';x.beginPath();x.arc(u-r*.3,v-r*.35,r*.35,0,7);x.fill()});
     x.fillStyle='#2a2a2a';for(const u of[-44,44]){x.beginPath();x.ellipse(u,2,12,9,0,0,7);x.fill()}
     x.restore()};
-  const loop=()=>{if(!alive||!cv.isConnected){alive=false;return}z+=(goal-z)*.12;bump*=.85;shake*=-.8;draw();requestAnimationFrame(loop)};
+  const loop=()=>{if(!alive||!cv.isConnected){alive=false;return}z+=(goal-z)*.12;bump*=.85;shake*=-.8;if(rows)for(const r of rows)if(r.fall)for(const s in r.fall)if(r.fall[s]>0&&r.fall[s]<1)r.fall[s]=Math.min(1,r.fall[s]+.04);draw();requestAnimationFrame(loop)};
   loop();
-  return{set:(p,now)=>{goal=L*Math.min(100,p)/100-.01;if(now)z=goal},bump:()=>{bump=1},stuck:()=>{shake=8},stop:()=>{alive=false}}};
+  return{go:(zz,now)=>{goal=zz;if(now)z=zz},set:(p,now)=>{goal=L*Math.min(100,p)/100-.01;if(now)z=goal},bump:()=>{bump=1},stuck:()=>{shake=8},stop:()=>{alive=false}}};
 const FARLBL='對岸';const s5push=(el,next)=>{
   /* 跟節奏一起喊「嘿—咻！」：外圈縮到剛好碰到中間的圈時按下去。按得準推得遠，連續按準有加分 */
   let view=null,prog=0,done=false,live=false,due=0,T=1300,combo=0,best=0,tick=null,wait=null;
