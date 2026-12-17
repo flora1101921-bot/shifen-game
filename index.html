@@ -314,7 +314,7 @@ body.inworld{overflow:hidden}
 .hslot{font:inherit;font-size:.9rem;min-height:44px;border-radius:12px;border:1px dashed var(--line);background:var(--card2);color:var(--muted);cursor:pointer;padding:6px}
 .hslot.got{border:1px solid var(--ok);background:color-mix(in srgb,var(--ok) 25%,var(--card2));color:var(--ink);cursor:default}
 .qsvg{display:block;width:100%;height:auto;border-radius:12px;touch-action:manipulation}
-#rg .ring{transition:stroke .3s,stroke-width .3s}#rg .ring.lit{stroke:#ff7a2c;stroke-width:3.5}
+#rg .ring{transition:fill .25s,stroke .25s}#rg .ring.lit{fill:#ffb36b;stroke:#ff7a2c;stroke-width:3}.lftray{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin:10px 0 4px;min-height:68px}.lfchip{width:52px;height:66px;border-radius:12px;border:2px dashed #7b87cc;background:#2c3870;padding:4px;cursor:grab;touch-action:none;-webkit-user-select:none;user-select:none}.lfchip svg{width:100%;height:100%;pointer-events:none}.lfghost{position:fixed;z-index:80;pointer-events:none;margin:0;transform:scale(1.12);box-shadow:0 10px 24px rgba(0,0,0,.45)}
 .fern{cursor:pointer;transition:transform .3s;border-radius:12px}.fern.turn{transform:scaleX(0)}
 .fern:focus-visible{outline:3px solid var(--glow);outline-offset:2px}
 .blanks{display:flex;justify-content:center;gap:10px;margin:6px 0}
@@ -981,47 +981,69 @@ function huntArt(){return `<image href="${HUNTIMG}" x="0" y="0" width="320" heig
   b.onclick=next;place();
 };
 /* 解謎：蕨寶考考你，三題都要動手做：
-   1 拼出茄苳葉（點葉柄長小葉，拼成一組）2 樹樁的祕密（在樹樁上點出看得出年紀的地方）3 翻開蕨葉（看背面的小點點，用字卡拼出名字） */
+   1 拼出茄苳葉（把小葉子拖到葉柄上）2 樹樁的祕密（從外往內一圈一圈數年輪）3 翻開蕨葉（看背面的小點點，用字卡拼出名字） */
 const s1quiz=(el,next)=>{
   let q=0;const ns='http://www.w3.org/2000/svg';
   const card=(title,body)=>`<div class="card"><span class="tag">解謎</span><h3>蕨寶考考你 ${q+1} / 3：${title}</h3>${body}<p class="msg" id="m"></p><button class="btn block" id="b" hidden>${q<2?'下一題':'下一個任務'}</button></div>`;
   const win=t=>{const m=el.querySelector('#m'),b=el.querySelector('#b');m.className='msg ok';m.textContent=t;b.hidden=false;b.focus()};
   const bad=t=>{const m=el.querySelector('#m');m.className='msg bad';m.textContent=t;shake(m)};
-  /* 1 拼出茄苳葉 */
-  const qLeaf=()=>{let n=1,tries=0;
-    el.innerHTML=card('拼出茄苳葉',`<p>茄苳的葉子，一組有幾片小葉子？<b>點葉柄</b>長出小葉子，<b>點小葉子</b>可以拿掉。拼好了按「就是這樣」。</p>
+  /* 1 拼出茄苳葉：把下面的小葉子拖到葉柄上（也可以點一下），點葉柄上的小葉子可以拿回來 */
+  const LEAFP='<path d="M0 0 q-17 -20 0 -58 q17 38 0 58z" fill="#d4ee8a" stroke="#2f6a2a" stroke-width="2.4"/><path d="M0 -4 v-46" stroke="#5a9a3a" stroke-width="1.6"/>';
+  const qLeaf=()=>{let n=0,tries=0,done=false;const TOT=5;
+    el.innerHTML=card('拼出茄苳葉',`<p>茄苳的葉子，一組有幾片小葉子？把下面的<b>小葉子拖到葉柄上</b>，放錯了<b>點葉柄上的小葉子</b>就會拿回來。拼好了按「就是這樣」。</p>
     <svg viewBox="0 0 200 160" class="pic qsvg" id="lf" role="img" aria-label="茄苳的葉柄"><rect width="200" height="160" rx="12" fill="#24305e"/>
-      <g id="lfs"></g><path d="M100 152 L100 96" stroke="#7a9a42" stroke-width="8" stroke-linecap="round"/><circle id="node" cx="100" cy="112" r="26" fill="transparent" style="cursor:pointer"/></svg>
-    <div class="row"><button class="btn ghost" id="add" style="flex:1">＋ 長一片</button><button class="btn ghost" id="sub" style="flex:1">－ 拿掉一片</button></div>
+      <circle id="tip" cx="100" cy="72" r="40" fill="none" stroke="#ffe7b0" stroke-width="2" stroke-dasharray="5 5" opacity=".45"/>
+      <g id="lfs"></g><path d="M100 152 L100 96" stroke="#7a9a42" stroke-width="8" stroke-linecap="round"/></svg>
+    <div class="lftray" id="tray"></div>
     <p class="small muted" id="cnt" style="text-align:center"></p><button class="btn block" id="ok">就是這樣！</button>`);
-    const g=el.querySelector('#lfs'),cnt=el.querySelector('#cnt');
+    const svg=el.querySelector('#lf'),g=el.querySelector('#lfs'),cnt=el.querySelector('#cnt'),tray=el.querySelector('#tray');
+    const add=()=>{if(done||n>=TOT)return;n++;draw()};
+    const bind=c=>{let d=null,ghost=null,skip=false;
+      c.addEventListener('pointerdown',e=>{if(done)return;d={x:e.clientX,y:e.clientY,moved:false};try{c.setPointerCapture(e.pointerId)}catch(_){}});
+      c.addEventListener('pointermove',e=>{if(!d)return;
+        if(!d.moved){if(Math.hypot(e.clientX-d.x,e.clientY-d.y)<6)return;d.moved=true;const r=c.getBoundingClientRect();d.ox=d.x-r.left;d.oy=d.y-r.top;ghost=c.cloneNode(true);ghost.classList.add('lfghost');ghost.style.width=r.width+'px';ghost.style.height=r.height+'px';document.body.appendChild(ghost);c.style.opacity='.3'}
+        ghost.style.left=(e.clientX-d.ox)+'px';ghost.style.top=(e.clientY-d.oy)+'px'});
+      const end=e=>{if(!d)return;const moved=d.moved;d=null;if(!moved)return;skip=true;if(ghost){ghost.remove();ghost=null}c.style.opacity='';
+        const r=svg.getBoundingClientRect();if(e.type==='pointerup'&&e.clientX>=r.left&&e.clientX<=r.right&&e.clientY>=r.top&&e.clientY<=r.bottom)add()};
+      c.addEventListener('pointerup',end);c.addEventListener('pointercancel',end);
+      c.addEventListener('click',()=>{if(skip){skip=false;return}add()})};
     const draw=()=>{const sp=n>1?Math.min(62,160/(n-1)):0;g.innerHTML=Array.from({length:n},(_,k)=>{const a=(k-(n-1)/2)*sp;
-      return `<g transform="translate(100 96) rotate(${a.toFixed(1)})" data-k="${k}" style="cursor:pointer"><path d="M0 0 q-17 -20 0 -58 q17 38 0 58z" fill="#d4ee8a" stroke="#2f6a2a" stroke-width="2.4"/><path d="M0 -4 v-46" stroke="#5a9a3a" stroke-width="1.6"/></g>`}).join('');
+      return `<g transform="translate(100 96) rotate(${a.toFixed(1)})" data-k="${k}" style="cursor:pointer">${LEAFP}</g>`}).join('');
+      el.querySelector('#tip').style.display=n?'none':'';
+      tray.innerHTML=Array.from({length:TOT-n},()=>`<button class="lfchip" aria-label="一片小葉子，拖到葉柄上"><svg viewBox="-20 -62 40 66" aria-hidden="true">${LEAFP}</svg></button>`).join('');
+      tray.querySelectorAll('.lfchip').forEach(bind);
       cnt.textContent=`現在有 ${n} 片小葉子`};
-    const add=()=>{if(n<6){n++;draw()}},sub=()=>{if(n>1){n--;draw()}};
-    el.querySelector('#node').onclick=add;el.querySelector('#add').onclick=add;el.querySelector('#sub').onclick=sub;
-    g.addEventListener('click',e=>{if(e.target.closest('[data-k]'))sub()});
-    el.querySelector('#ok').onclick=()=>{if(n===3){for(const s of ['#add','#sub','#ok'])el.querySelector(s).hidden=true;el.querySelector('#node').onclick=null;g.style.pointerEvents='none';
+    g.addEventListener('click',e=>{if(!done&&e.target.closest('[data-k]')&&n>0){n--;draw()}});
+    el.querySelector('#ok').onclick=()=>{if(n===3){done=true;tray.hidden=true;el.querySelector('#ok').hidden=true;g.style.pointerEvents='none';
         win('答對了！三片小葉長在同一根葉柄上，叫做「三出複葉」。');return}
-      tries++;bad((n<3?'好像少了一點。':'好像太多了。')+(tries>1?'剛剛尋寶時，右上角那組大葉子有幾片？':'再想想剛剛看到的葉子。'))};
+      tries++;bad(n===0?'先把下面的小葉子拖到葉柄上喔。':(n<3?'好像少了一點。':'好像太多了。')+(tries>1?'剛剛尋寶時，右上角那組大葉子有幾片？':'再想想剛剛看到的葉子。'))};
     draw()};
-  /* 2 樹樁的祕密：點樹皮、年輪或小樹芽，點對年輪會一圈一圈亮起來 */
+  /* 2 樹樁的祕密：從最外圈往裡面一圈一圈點，數完再選樹幾歲 */
   const qRing=()=>{
-    const rings=[60,50,40,30,20,10];
-    el.innerHTML=card('樹樁的祕密',`<p>樹幾歲了？在樹樁上<b>點出看得出樹年紀的地方</b>。</p>
+    const rings=[60,50,40,30,20,10];let cnt=0,done=false;
+    el.innerHTML=card('樹樁的祕密',`<p>樹幾歲了？看看樹樁上一圈一圈的紋路，<b>從最外面那一圈開始，一圈一圈往裡面點</b>，數數看有幾圈。</p>
     <svg viewBox="0 0 220 160" class="pic qsvg" id="rg" role="img" aria-label="鋸開的樹樁，旁邊長出一株小樹芽"><rect width="220" height="160" rx="12" fill="#24305e"/>
       <rect y="128" width="220" height="32" fill="#3d5a3a"/>
       <g data-r="bark" style="cursor:pointer"><path d="M30 70 V122 Q110 150 190 122 V70Z" fill="#7a4e2c"/><path d="M50 84 v34 M80 90 v38 M140 90 v38 M170 84 v34" stroke="#5a3a20" stroke-width="3"/><ellipse cx="110" cy="70" rx="80" ry="38" fill="#8a5a34"/></g>
-      <g data-r="ring" style="cursor:pointer"><ellipse cx="110" cy="70" rx="68" ry="31" fill="#e9c98f"/>${rings.map((r,i)=>`<ellipse class="ring" data-i="${i}" cx="110" cy="70" rx="${r}" ry="${(r*31/68).toFixed(1)}" fill="none" stroke="#b07a42" stroke-width="2"/>`).join('')}<circle cx="110" cy="70" r="3" fill="#b07a42"/></g>
+      <g data-r="ring" style="cursor:pointer"><ellipse cx="110" cy="70" rx="68" ry="31" fill="#e9c98f"/>${rings.map((r,i)=>`<ellipse class="ring" data-i="${i}" cx="110" cy="70" rx="${r}" ry="${(r*31/68).toFixed(1)}" fill="${i%2?'#dcb070':'#ecd09a'}" stroke="#b07a42" stroke-width="2"/>`).join('')}<circle cx="110" cy="70" r="3" fill="#b07a42" pointer-events="none"/></g>
       <g data-r="leaf" style="cursor:pointer"><path d="M196 130 q-2 -20 4 -34" stroke="#4a7a30" stroke-width="3" fill="none"/><path d="M200 100 q-16 -6 -18 -20 q16 2 18 20z M200 104 q14 -10 14 -24 q-14 6 -14 24z" fill="#7cc456"/></g>
-      <text id="age" x="110" y="74" text-anchor="middle" font-size="18" font-weight="bold" fill="#5a3a20" font-family="Huninn,sans-serif"></text></svg>`);
-    const svg=el.querySelector('#rg');let done=false;
+      <text id="age" x="110" y="76" text-anchor="middle" font-size="20" font-weight="bold" fill="#5a3a20" font-family="Huninn,sans-serif" pointer-events="none"></text></svg>
+    <div id="ages" hidden><p>數完了！這棵樹幾歲？</p><div class="row"><button class="btn ghost" data-a="3" style="flex:1">3 歲</button><button class="btn ghost" data-a="6" style="flex:1">6 歲</button><button class="btn ghost" data-a="60" style="flex:1">60 歲</button></div></div>`);
+    const svg=el.querySelector('#rg'),age=svg.querySelector('#age'),m=el.querySelector('#m');
+    const tell=t=>{m.className='msg';m.textContent=t};
     svg.addEventListener('click',e=>{if(done)return;const r=e.target.closest('[data-r]');if(!r)return;const k=r.dataset.r;
-      if(k==='bark'){bad('樹皮像外套，會保護樹，可是看不出幾歲喔。再找找樹樁上一圈一圈的地方。');return}
+      if(k==='bark'){bad('樹皮像外套，會保護樹，可是看不出幾歲喔。點樹樁上面一圈一圈的紋路。');return}
       if(k==='leaf'){bad('小樹芽是剛長出來的，看不出老樹的年紀喔。');return}
-      done=true;const rs=[...svg.querySelectorAll('.ring')].reverse(),age=svg.querySelector('#age');
-      rs.forEach((c,i)=>setTimeout(()=>{c.classList.add('lit');age.textContent=i+1},250+i*350));
-      setTimeout(()=>win(`答對了！這就是「年輪」，樹每長一年就多一圈。這個樹樁有 ${rs.length} 圈，就是 ${rs.length} 歲。蕨寶的老樹已經一百多圈囉！`),250+rs.length*350)})};
+      const c=e.target.closest('.ring');if(!c){bad('要從最外面那一圈開始，一圈一圈往裡面點喔。');return}
+      const i=+c.dataset.i;
+      if(i<cnt){tell(`這圈數過了，往裡面一圈點。數到 ${cnt} 圈`);return}
+      if(i>cnt){bad('要從最外面那一圈開始，一圈一圈往裡面點喔。');return}
+      c.classList.add('lit');cnt++;age.textContent=cnt;
+      if(cnt<rings.length){tell(`數到 ${cnt} 圈`);return}
+      done=true;tell(`數到 ${cnt} 圈，全部數完了！`);const a=el.querySelector('#ages');a.hidden=false;
+      a.querySelectorAll('[data-a]').forEach(b=>b.onclick=()=>{if(!el.querySelector('#b').hidden)return;
+        if(b.dataset.a==='6'){a.querySelectorAll('button').forEach(x=>x.disabled=true);win(`答對了！這就是「年輪」，樹每長一年就多一圈。這個樹樁有 ${rings.length} 圈，就是 ${rings.length} 歲。蕨寶的老樹已經一百多圈囉！`)}
+        else bad('一圈就是一年，剛剛數到幾圈呢？')})})};
   /* 3 翻開蕨葉：先翻到背面看孢子囊，再用字卡拼出「孢子」 */
   const frond=back=>{let s='<path d="M100 150 Q98 80 104 12" stroke="#2f7a3a" stroke-width="4" fill="none"/>';
     for(let i=0;i<9;i++){const y=140-i*14,L=46-i*4.4,x=100+i*.4;for(const d of [-1,1]){
