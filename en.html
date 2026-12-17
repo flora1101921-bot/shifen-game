@@ -1415,7 +1415,7 @@ const s5quiz=(el,next)=>{
     c.onclick=()=>{if(c.dataset.skip){delete c.dataset.skip;return}wear(+c.dataset.i)}});
 };const s5egg=(el,next)=>{
   if(S.steps>0){give('hat');el.innerHTML=`<div class="card"><span class="tag">Surprise</span>${say('s5',`You took ${S.steps} steps across the bridge? ${S.steady!=null?(S.steady>=70?`Steadiness ${S.steady}. You walked as steadily as a miner! `:`Steadiness ${S.steady}. The bridge wobbled a bit. Miners have to walk steadily in the tunnels! `):''}I push my coal cart many times that far! Here’s a miner’s helmet sticker for you.`,'surprised')}<button class="btn block" id="b">Thanks!</button></div>`}
-  else{el.innerHTML=`<div class="card"><span class="tag">Surprise</span>${say('s5','Psst… visit Misty at the start of the bridge and count your steps across. Then come back to me for a surprise!','thinking')}<button class="btn block" id="b">OK</button></div>`}
+  else{el.innerHTML='';setTimeout(next,0);return}  /* 還沒過橋數步數就不顯示彩蛋，直接下一步 */
   el.querySelector('#b').onclick=next;
 };
 

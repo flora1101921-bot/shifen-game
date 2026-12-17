@@ -1415,7 +1415,7 @@ const s5quiz=(el,next)=>{
     c.onclick=()=>{if(c.dataset.skip){delete c.dataset.skip;return}wear(+c.dataset.i)}});
 };const s5egg=(el,next)=>{
   if(S.steps>0){give('hat');el.innerHTML=`<div class="card"><span class="tag">彩蛋</span>${say('s5',`你們剛剛過橋走了 ${S.steps} 步？${S.steady!=null?(S.steady>=70?`穩定度 ${S.steady}，走得好穩，跟礦工一樣！`:`穩定度 ${S.steady}，橋有點晃喔，礦工走坑道可要穩穩的。`):''}我推煤車要走好幾倍那麼遠呢！送你們一張礦工帽貼圖。`,'surprised')}<button class="btn block" id="b">收下</button></div>`}
-  else{el.innerHTML=`<div class="card"><span class="tag">彩蛋</span>${say('s5','偷偷告訴你：去吊橋起點找小澄，數一數過橋的步數，再回來找我會有驚喜喔。','thinking')}<button class="btn block" id="b">好</button></div>`}
+  else{el.innerHTML='';setTimeout(next,0);return}  /* 還沒過橋數步數就不顯示彩蛋，直接下一步 */
   el.querySelector('#b').onclick=next;
 };
 
