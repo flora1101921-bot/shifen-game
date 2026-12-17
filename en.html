@@ -240,8 +240,14 @@ body.inworld{overflow:hidden}
 .bin{font:inherit;color:var(--ink);background:var(--card2);border:1px dashed var(--line);border-radius:12px;padding:8px;min-height:110px;display:flex;flex-direction:column;gap:6px;align-items:stretch;cursor:pointer}
 .bin b{font-family:var(--f-display);font-weight:400;font-size:.95rem;text-align:center}
 .bin .chip{font-size:.8rem;padding:4px 8px}
-.bins.two{grid-template-columns:repeat(2,minmax(0,1fr))}.bins.two .bin{min-height:150px}
-.biny{display:block;font-size:1.5rem;line-height:1.1;color:var(--glow)}
+.bins.two{grid-template-columns:repeat(2,minmax(0,1fr))}.bins.two .bin{min-height:120px}
+.biny{font-size:1.15rem;line-height:1.1;color:var(--glow)}
+/* 車廂裡載什麼：卡片排成三欄小方塊、車廂裡只放小圖，整頁短一點 */
+.tray.chips{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+.tray .dragc{flex-direction:column;justify-content:flex-start;gap:3px;border-radius:14px;padding:6px 4px;text-align:center;font-size:.78rem;line-height:1.25}
+.tray .dragc .cico{width:40px;height:40px}
+.binc{display:flex;flex-wrap:wrap;gap:4px;justify-content:center}
+.tray .small{grid-column:1/-1}.bin .dragc{position:relative;padding:2px;border-radius:10px}.bin .dragc span{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}.bin .dragc .cico{width:38px;height:38px}
 .tray{min-height:44px;padding:6px;border-radius:12px;border:1px dashed transparent;margin-bottom:10px}
 .dragc{display:inline-flex;align-items:center;gap:6px;text-align:left}.cico{pointer-events:none;-webkit-user-drag:none;width:44px;height:44px;flex:none;background:#fff4dc;border-radius:10px;padding:2px;box-sizing:border-box}.bin .cico{width:34px;height:34px;border-radius:8px}.trn{display:block;width:100%;height:auto;margin-bottom:2px}
 .dragc{touch-action:none;user-select:none;-webkit-user-select:none}.chip.lift{opacity:.3}
@@ -1223,8 +1229,8 @@ const s3sort=(el,next)=>{
   const place={};let sel=null;
   const draw=(msg)=>{
     const free=CARDS.map((c,i)=>i).filter(i=>!(i in place));
-    const chip=i=>`<button class="chip dragc ${sel===i?'on':''}" data-c="${i}">${ci(i)}<span>${CARDS[i][0]}</span></button>`;
-    const bin=(k,t)=>`<div class="bin" data-b="${k}" role="button" tabindex="0">${TRAIN[k]}<b><span class="biny">${k}</span>${t}</b>${CARDS.map((c,i)=>place[i]===k?chip(i):'').join('')}</div>`;
+    const chip=i=>`<button class="chip dragc ${sel===i?'on':''}" data-c="${i}" title="${CARDS[i][0]}">${ci(i)}<span>${CARDS[i][0]}</span></button>`;
+    const bin=(k,t)=>`<div class="bin" data-b="${k}" role="button" tabindex="0">${TRAIN[k]}<b><span class="biny">${k}</span> ${t}</b><div class="binc">${CARDS.map((c,i)=>place[i]===k?chip(i):'').join('')}</div></div>`;
     el.innerHTML=`<div class="card"><span class="tag">Puzzle</span><h3>What’s in the Cars?</h3><p><b>Drag</b> each card into the right train car. You can also tap a card, then tap a car.</p>
     <div class="chips tray" id="tray" data-b="tray">${free.map(chip).join('')||'<span class="small muted">All cards placed</span>'}</div>
     <div class="bins two">${bin('1950','train car')}${bin('2027','train car')}</div>
