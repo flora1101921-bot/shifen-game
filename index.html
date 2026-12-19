@@ -559,6 +559,11 @@ function persp(fl,fr,fy,nl,nr,ny,N,off,col){let s='';for(let k=0;k<N;k++){const 
 /* 天燈圖（使用者提供）。放飛與結局畫面雙手捧著的就是這盞 */
 const LANTERN='chars/lantern.webp';
 function lanternG(){return `<g id="lt" class="lt"><image href="${LANTERN}" x="106" y="56" width="108" height="122"/></g>`}
+/* 結局的大天燈：把老街那關寫的四個願望貼在天燈上（沒寫的那面用顏色的寓意），放飛時一起飛走 */
+function wishLanternG(){
+  return `<g id="lt" class="lt"><image href="${LANTERN}" x="56" y="6" width="230" height="259"/>${(S.lantern||[]).map((f,i)=>{
+    const t=f.w||COLORS[f.c][2],n=[...t].reduce((a,c)=>a+(c.charCodeAt(0)>255?1:/[A-Z]/.test(c)?.95:.6),0),fs=Math.min(15,140/n),w=Math.max(64,n*fs+16),y=26+i*23;
+    return `<g class="wishtag"><rect x="${(166-w/2).toFixed(1)}" y="${y}" width="${w.toFixed(1)}" height="20" rx="6" fill="${COLORS[f.c][1]}" stroke="#fff4d6" stroke-width="1.5"/><text x="166" y="${y+10}" dy=".36em" text-anchor="middle" font-size="${fs.toFixed(1)}" fill="#1b1b1b" font-family="Huninn,sans-serif">${esc(t)}</text></g>`}).join('')}</g>`}
 function skyLanterns(pts){return pts.map(([x,y,s])=>`<path d="M-6 -8 L6 -8 L4 8 L-4 8Z" fill="#ffcf7a" transform="translate(${x} ${y}) scale(${s||1})" style="filter:drop-shadow(0 0 4px #ffb54a)"/>`).join('')}
 function bridgeInner(off){
   const cab=(t)=>{const a=(1-t)**2,b=2*(1-t)*t,c=t*t;return [a*36+b*110+c*151,a*14+b*90+c*96]};
@@ -1479,15 +1484,15 @@ function vEnding(){
   if(n===5&&!S.finished){
     app.innerHTML=`<div class="tag">最終結局</div><h2>五道光到齊了</h2>
     ${say('liang','以前放天燈，是告訴家人「平安了」。今天你們把十分的故事都帶回來了！','proud')}
-    <div class="pov">${svgWrap('第一人稱：夜空下，雙手捧著點亮五道光的天燈',grad('ge','#0e1330','#3d3656')+
-      [[30,20],[80,46],[120,14],[200,30],[250,12],[290,50],[60,80],[270,86],[170,60]].map(([x,y])=>`<circle cx="${x}" cy="${y}" r="1.2" fill="#fff"/>`).join('')+
-      skyLanterns([[46,60,.8],[286,32,.9],[226,70,.6]])+
-      `<path d="M0 170 L50 140 L110 160 L170 130 L230 158 L290 136 L320 150 L320 200 L0 200Z" fill="#1a1630"/>`+
-      lanternG()+hand(138,198,1,10)+hand(182,198,-1,-10))}</div>
-    ${S.lantern?`<div class="card"><span class="tag">靚靚那裡做的隊伍天燈</span><div class="lantern-prev">${S.lantern.map(f=>`<span style="--s:${COLORS[f.c][1]}">${esc(f.w||COLORS[f.c][2])}</span>`).join('')}</div></div>`:''}
+    <div class="pov" id="pov">${svgWrap('第一人稱：夜空下，雙手捧著點亮五道光的天燈',grad('ge','#0e1330','#3d3656').replace('height="200"','height="300"')+
+      [[30,20],[80,16],[14,96],[250,12],[290,80],[40,130],[306,150],[20,180],[60,40]].map(([x,y])=>`<circle cx="${x}" cy="${y}" r="1.2" fill="#fff"/>`).join('')+
+      skyLanterns([[24,60,.9],[296,36,1],[300,118,.7]])+
+      `<path transform="translate(0 100)" d="M0 170 L50 140 L110 160 L170 130 L230 158 L290 136 L320 150 L320 200 L0 200Z" fill="#1a1630"/>`+
+      wishLanternG()+[[116,1,10],[218,-1,-10]].map(([x,f,r])=>`<g transform="translate(${x} 216) scale(1.5)">${hand(0,0,f,r)}</g>`).join('')).replace('0 0 320 200','0 0 320 300')}</div>
+    ${S.lantern?`<p class="small muted" style="text-align:center">天燈上是你們在十分老街寫下的願望</p>`:''}
     <div class="card"><label for="wish">全隊一起寫下共同願望</label><input type="text" id="wish" maxlength="20" placeholder="例如：十分永遠平安" value="${esc(S.wish)}"><p class="msg bad" id="m"></p><button class="btn block" id="b">點亮大天燈，放飛天燈</button></div>`;
     document.getElementById('b').onclick=()=>{const w=document.getElementById('wish').value.trim();if(!w){const m=document.getElementById('m');m.textContent='寫一句願望再放飛吧。';shake(m);return}
-      S.wish=w;document.getElementById('b').disabled=true;document.getElementById('lt').classList.add('fly');
+      S.wish=w;document.getElementById('b').disabled=true;document.getElementById('pov').scrollIntoView({block:'center'});document.getElementById('lt').classList.add('fly');
       setTimeout(()=>{S.finished=true;if(S.lantern){S.released=true;delete S.items.lantern;S.items.flown=true}save();render();window.scrollTo(0,0)},3400)};
     talk(FINALE);
     return;
