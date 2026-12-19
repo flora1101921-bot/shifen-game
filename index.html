@@ -1,7 +1,7 @@
 <!doctype html><html lang="zh-Hant"><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body><title>十分・願起 遊戲原型</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Huninn&family=Noto+Sans+TC:wght@400;500;700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Caveat+Brush&family=Huninn&family=LXGW+WenKai+TC:wght@700&family=Noto+Sans+TC:wght@400;500;700&display=swap">
 <style>
 /* Layout: 單欄手機遊戲畫面（最寬 480px）。底色是十分的黃昏：上方紫粉色晚霞、下方暖橘天燈光，刻意單一主題。 */
 :root{
@@ -559,11 +559,20 @@ function persp(fl,fr,fy,nl,nr,ny,N,off,col){let s='';for(let k=0;k<N;k++){const 
 /* 天燈圖（使用者提供）。放飛與結局畫面雙手捧著的就是這盞 */
 const LANTERN='chars/lantern.webp';
 function lanternG(){return `<g id="lt" class="lt"><image href="${LANTERN}" x="106" y="56" width="108" height="122"/></g>`}
-/* 結局的大天燈：把老街那關寫的四個願望貼在天燈上（沒寫的那面用顏色的寓意），放飛時一起飛走 */
+/* 結局的大天燈：老街那關寫的四個願望像毛筆字一樣直接寫在燈面上，順著燈的弧度排。
+   中文直寫、由右到左四行；只要有一個願望沒有中文字，就全部改成橫寫的弧線 */
 function wishLanternG(){
-  return `<g id="lt" class="lt"><image href="${LANTERN}" x="56" y="6" width="230" height="259"/>${(S.lantern||[]).map((f,i)=>{
-    const t=f.w||COLORS[f.c][2],n=[...t].reduce((a,c)=>a+(c.charCodeAt(0)>255?1:/[A-Z]/.test(c)?.95:.6),0),fs=Math.min(15,140/n),w=Math.max(64,n*fs+16),y=26+i*23;
-    return `<g class="wishtag"><rect x="${(166-w/2).toFixed(1)}" y="${y}" width="${w.toFixed(1)}" height="20" rx="6" fill="${COLORS[f.c][1]}" stroke="#fff4d6" stroke-width="1.5"/><text x="166" y="${y+10}" dy=".36em" text-anchor="middle" font-size="${fs.toFixed(1)}" fill="#1b1b1b" font-family="Huninn,sans-serif">${esc(t)}</text></g>`}).join('')}</g>`}
+  const ws=(S.lantern||[]).map(f=>(f.w||COLORS[f.c][2]).trim()),ink='fill="#2b0a06" stroke="#2b0a06" stroke-width=".35" font-family="Caveat Brush,LXGW WenKai TC,DFKai-SB,BiauKai,Kaiti TC,serif" font-weight="400" text-anchor="middle"';
+  const half=y=>87-.0085*(y-76)**2, cx=y=>169-.03*(y-20);
+  const tall=ws.every(t=>/[\u3400-\u9fff]/.test(t));
+  const col=(cs,u,rows,max)=>{const p=Math.min(91/rows,max),y0=73-p*rows/2;
+    return cs.map((c,k)=>{const y=y0+p*(k+.5),x=cx(y)+u*half(y),dx=u*(half(y+4)-half(y-4))/8-.03;
+      return c===' '?' ':`<text transform="translate(${x.toFixed(1)} ${(y+9*u*u).toFixed(1)}) rotate(${(-Math.atan(dx)*30).toFixed(1)}) scale(${Math.sqrt(1-u*u*.8).toFixed(2)} 1)" dy=".36em" font-size="${(p*.97).toFixed(1)}">${esc(c)}</text>`}).join('')};
+  const side=(t,i)=>{const cs=[...t],u=.6-i*.4,h=Math.ceil(cs.length/2);
+    return cs.length<=6?col(cs,u,cs.length,22):col(cs.slice(0,h),u+.1,h,16.5)+col(cs.slice(h),u-.1,h,16.5)};
+  const line=(t,i)=>{const y=43+i*22.5,w=half(y)*.84,n=[...t].reduce((a,c)=>a+(c.charCodeAt(0)>255?1:/[A-Z]/.test(c)?.68:.46),0),fs=Math.min(20,w*1.9/n),c=cx(y);
+    return `<path id="wl${i}" d="M${(c-w).toFixed(1)} ${y+5} Q${c.toFixed(1)} ${y-7} ${(c+w).toFixed(1)} ${y+5}" fill="none" stroke="none"/><text font-size="${fs.toFixed(1)}"><textPath href="#wl${i}" startOffset="50%">${esc(t)}</textPath></text>`};
+  return `<g id="lt" class="lt"><image href="${LANTERN}" x="56" y="6" width="230" height="259"/><g ${ink} opacity=".9">${ws.map((t,i)=>`<g class="wishtag">${tall?side(t,i):line(t,i)}</g>`).join('')}</g></g>`}
 function skyLanterns(pts){return pts.map(([x,y,s])=>`<path d="M-6 -8 L6 -8 L4 8 L-4 8Z" fill="#ffcf7a" transform="translate(${x} ${y}) scale(${s||1})" style="filter:drop-shadow(0 0 4px #ffb54a)"/>`).join('')}
 function bridgeInner(off){
   const cab=(t)=>{const a=(1-t)**2,b=2*(1-t)*t,c=t*t;return [a*36+b*110+c*151,a*14+b*90+c*96]};
