@@ -1077,15 +1077,11 @@ const s1quiz=(el,next)=>{
       bad((lock.size?'綠色框的排對了！':'')+(tries>1?'提示：年紀最小的有 3 圈，年紀最大的有 8 圈。':'其他的再數一次。胖胖的樹不一定比較老，要數圈圈喔。'))};
     draw()};
   /* 3 翻開蕨葉：先翻到背面看孢子囊，再用字卡拼出「孢子」 */
-  const frond=back=>{let s='<path d="M100 150 Q98 80 104 12" stroke="#2f7a3a" stroke-width="4" fill="none"/>';
-    for(let i=0;i<9;i++){const y=140-i*14,L=46-i*4.4,x=100+i*.4;for(const d of [-1,1]){
-      s+=`<ellipse cx="${(x+d*L/2).toFixed(1)}" cy="${y-3}" rx="${(L/2).toFixed(1)}" ry="6.5" fill="${back?'#9ccf6a':'#4fae54'}" transform="rotate(${d*-12} ${x} ${y})"/>`;
-      if(back)for(let j=1;j<=Math.max(1,Math.round(L/12));j++)s+=`<circle cx="${(x+d*j*10).toFixed(1)}" cy="${y-1}" r="2.4" fill="#8a4a22" transform="rotate(${d*-12} ${x} ${y})"/>`}}
-    return s};
+  const frond=back=>`<image href="chars/fern_${back?'back':'front'}.webp" x="40" y="4" width="120" height="138"/>`;
   const qFern=()=>{
     const TILES=['種','孢','果','子','實','花'];let pick=[],tries=0,flipped=false;
     el.innerHTML=card('翻開蕨葉',`<p>蕨類用什麼生出寶寶？先<b>點蕨葉把它翻過來</b>，看看背面有什麼。</p>
-    <div class="fern" id="fn" role="button" tabindex="0" aria-label="蕨葉，點一下翻到背面"><svg viewBox="0 0 200 160" class="pic qsvg"><rect width="200" height="160" rx="12" fill="#24305e"/><g id="fg">${frond(false)}</g><text id="ft" x="100" y="154" text-anchor="middle" font-size="11" fill="#ffe7b0" font-family="Huninn,sans-serif">正面</text></svg></div>
+    <div class="fern" id="fn" role="button" tabindex="0" aria-label="蕨葉，點一下翻到背面"><svg viewBox="0 0 200 160" class="pic qsvg"><rect width="200" height="160" rx="12" fill="#24305e"/><g id="fg">${frond(false)}</g><text id="ft" x="100" y="155" text-anchor="middle" font-size="11" fill="#ffe7b0" font-family="Huninn,sans-serif">正面</text></svg></div>
     <div id="spell" hidden><p>背面的咖啡色小點點裡，裝的就是蕨類的寶寶！它們叫做什麼？<b>點字卡拼出來</b>：</p>
       <div class="blanks"><button class="blank" data-b="0" aria-label="第一個字">　</button><button class="blank" data-b="1" aria-label="第二個字">　</button></div>
       <div class="tiles">${TILES.map(t=>`<button class="tile2" data-t="${t}">${t}</button>`).join('')}</div></div>`);
@@ -1718,7 +1714,7 @@ render();
 const KEEP=[];
 function preload(list){return Promise.all(list.map(src=>new Promise(ok=>{const i=new Image();i.decoding='async';i.onload=()=>{(i.decode?i.decode():Promise.resolve()).catch(()=>{}).then(ok)};i.onerror=ok;i.src=src;KEEP.push(i)})))}
 preload(['chars/map.webp',ART.liang.full,LANTERN,...IDS.map(id=>ART[id].full),...['liang',...IDS].map(PIC)])
-  .then(()=>preload([...IDS.map(id=>`chars/${id}_scene.webp`),PUZZLE,HUNTIMG,'chars/s3_proud.webp',...['liang',...IDS].map(LIMG)]));
+  .then(()=>preload([...IDS.map(id=>`chars/${id}_scene.webp`),PUZZLE,HUNTIMG,'chars/fern_front.webp','chars/fern_back.webp','chars/s3_proud.webp',...['liang',...IDS].map(LIMG)]));
 })();
 </script>
 </body></html>
