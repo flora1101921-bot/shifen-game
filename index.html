@@ -1539,19 +1539,31 @@ function vPhoto(){
     <div class="pick2" id="files"><label class="btn" id="camL"><span id="pt">拍照</span><input type="file" id="cam" accept="image/*" capture="user"></label><label class="btn ghost">選照片<input type="file" id="alb" accept="image/*"></label></div>
     <button class="btn block" id="psave" hidden>儲存紀念照</button><p class="msg" id="pm" role="status"></p>
     <p class="small muted">照片只在你的裝置上合成，不會上傳。</p></div>
+  <p class="msg" id="pn" role="status"></p><button class="btn block" id="toBoard">下一頁：留言板</button>`;
+  document.getElementById('back').onclick=()=>go('ending');
+  /* 拍好的照片還沒儲存就要離開，先提醒一次 */
+  let kept=false;const $=id=>document.getElementById(id);
+  ['cam','alb'].forEach(i=>$(i).addEventListener('change',()=>kept=false));$('snap').addEventListener('click',()=>kept=false);$('psave').addEventListener('click',()=>kept=true);
+  $('toBoard').onclick=()=>{if(!kept&&!$('psave').hidden){kept=true;$('pn').className='msg bad';$('pn').textContent='紀念照還沒儲存喔！要留著就先按「儲存紀念照」；不用的話，再按一次就到留言板。';shake($('pn'));return}go('board')};
+  photoBooth(`${d.getFullYear()} 年 ${d.getMonth()+1} 月 ${d.getDate()} 日`);
+}
+/* 拍完紀念照的下一頁：留言板 */
+function vBoard(){
+  app.innerHTML=`<div class="top"><button class="btn ghost" id="back">回上一頁</button><div class="tag">最後一頁</div></div>
   <div class="card gb" id="gbw"><h3>留言板</h3><p class="small muted">留一句話給之後來十分玩的人吧！不用登入，留言會出現在遊戲開頭。</p>
     <textarea id="gbt" maxlength="60" placeholder="例如：天燈好漂亮，記得帶走垃圾喔！"></textarea>
     <label class="gbanon"><input type="checkbox" id="gban" checked> 匿名留言（不顯示隊名）</label>
     <button class="btn block" id="gbs">送出留言</button><p class="msg" id="gbm" role="status"></p>
-    <h3 class="gbh">大家的留言</h3><div id="gbl"></div></div>`;
-  document.getElementById('back').onclick=()=>go('ending');
+    <h3 class="gbh">大家的留言</h3><div id="gbl"></div></div>
+  <button class="btn ghost block" id="toLobby">完成，回大廳</button>`;
+  document.getElementById('back').onclick=()=>go('photo');
+  document.getElementById('toLobby').onclick=()=>go('lobby');
   {const t=document.getElementById('gbt'),b=document.getElementById('gbs'),m=document.getElementById('gbm'),l=document.getElementById('gbl'),empty='還沒有留言，你們是第一個！';
    gbFill(l,empty);
    b.onclick=async()=>{const v=t.value.trim();if(!v){m.className='msg bad';m.textContent='先寫一句話再送出喔。';shake(m);return}
      b.disabled=true;const ok=await gbSend(document.getElementById('gban').checked?'':S.team,v);if(!b.isConnected)return;
      m.className='msg '+(ok?'ok':'bad');m.textContent=ok?'留言送出了，謝謝你們！':'留言沒有送出去，等一下再試一次。';
      if(ok){t.value='';S.gb=(S.gb||0)+1;save()}b.disabled=false;gbFill(l,empty)}}
-  photoBooth(`${d.getFullYear()} 年 ${d.getMonth()+1} 月 ${d.getDate()} 日`);
 }
 /* 紀念照：能開鏡頭就即時把畫面畫進相框、倒數拍照；不能開（例如 claude.ai 的框架）就用檔案輸入叫出手機相機 */
 function photoBooth(ds){
@@ -1686,7 +1698,7 @@ function photoBooth(ds){
 function render(){
   layer.innerHTML='';
   if(view==='photo'&&!(nLights()===5&&S.finished))view='ending';
-  ({lang:vLang,login:vLogin,intro:vIntro,lobby:vLobby,station:vStation,bag:vBag,ending:vEnding,photo:vPhoto}[view]||vLobby)();
+  ({lang:vLang,login:vLogin,intro:vIntro,lobby:vLobby,station:vStation,bag:vBag,ending:vEnding,photo:vPhoto,board:vBoard}[view]||vLobby)();
 }
 const PUZZLE='chars/s3_puzzle.webp?v=3';
 render();

@@ -1539,19 +1539,31 @@ function vPhoto(){
     <div class="pick2" id="files"><label class="btn" id="camL"><span id="pt">Take photo</span><input type="file" id="cam" accept="image/*" capture="user"></label><label class="btn ghost">Choose photo<input type="file" id="alb" accept="image/*"></label></div>
     <button class="btn block" id="psave" hidden>Save photo</button><p class="msg" id="pm" role="status"></p>
     <p class="small muted">Your photo is put together on your device and never uploaded.</p></div>
+  <p class="msg" id="pn" role="status"></p><button class="btn block" id="toBoard">Next: message board</button>`;
+  document.getElementById('back').onclick=()=>go('ending');
+  /* 拍好的照片還沒儲存就要離開，先提醒一次 */
+  let kept=false;const $=id=>document.getElementById(id);
+  ['cam','alb'].forEach(i=>$(i).addEventListener('change',()=>kept=false));$('snap').addEventListener('click',()=>kept=false);$('psave').addEventListener('click',()=>kept=true);
+  $('toBoard').onclick=()=>{if(!kept&&!$('psave').hidden){kept=true;$('pn').className='msg bad';$('pn').textContent='Your photo isn’t saved yet! Tap “Save photo” to keep it, or tap again to go to the message board.';shake($('pn'));return}go('board')};
+  photoBooth(`${d.toLocaleDateString('en-US',{year:'numeric',month:'short',day:'numeric'})}`);
+}
+/* 拍完紀念照的下一頁：留言板 */
+function vBoard(){
+  app.innerHTML=`<div class="top"><button class="btn ghost" id="back">Back</button><div class="tag">Last page</div></div>
   <div class="card gb" id="gbw"><h3>Message board</h3><p class="small muted">Leave a note for the next people who come to play in Shifen! No sign-in needed. Your note will appear at the start of the game.</p>
     <textarea id="gbt" maxlength="60" placeholder="e.g. The lanterns are beautiful. Take your trash home!"></textarea>
     <label class="gbanon"><input type="checkbox" id="gban" checked> Post anonymously (hide team name)</label>
     <button class="btn block" id="gbs">Post message</button><p class="msg" id="gbm" role="status"></p>
-    <h3 class="gbh">Messages from everyone</h3><div id="gbl"></div></div>`;
-  document.getElementById('back').onclick=()=>go('ending');
+    <h3 class="gbh">Messages from everyone</h3><div id="gbl"></div></div>
+  <button class="btn ghost block" id="toLobby">Done, back to the lobby</button>`;
+  document.getElementById('back').onclick=()=>go('photo');
+  document.getElementById('toLobby').onclick=()=>go('lobby');
   {const t=document.getElementById('gbt'),b=document.getElementById('gbs'),m=document.getElementById('gbm'),l=document.getElementById('gbl'),empty='No messages yet. You’re the first!';
    gbFill(l,empty);
    b.onclick=async()=>{const v=t.value.trim();if(!v){m.className='msg bad';m.textContent='Write something before posting.';shake(m);return}
      b.disabled=true;const ok=await gbSend(document.getElementById('gban').checked?'':S.team,v);if(!b.isConnected)return;
      m.className='msg '+(ok?'ok':'bad');m.textContent=ok?'Message posted. Thank you!':'Your message didn’t go through. Please try again in a moment.';
      if(ok){t.value='';S.gb=(S.gb||0)+1;save()}b.disabled=false;gbFill(l,empty)}}
-  photoBooth(`${d.toLocaleDateString('en-US',{year:'numeric',month:'short',day:'numeric'})}`);
 }
 /* 紀念照：能開鏡頭就即時把畫面畫進相框、倒數拍照；不能開（例如 claude.ai 的框架）就用檔案輸入叫出手機相機 */
 function photoBooth(ds){
@@ -1686,7 +1698,7 @@ function photoBooth(ds){
 function render(){
   layer.innerHTML='';
   if(view==='photo'&&!(nLights()===5&&S.finished))view='ending';
-  ({lang:vLang,login:vLogin,intro:vIntro,lobby:vLobby,station:vStation,bag:vBag,ending:vEnding,photo:vPhoto}[view]||vLobby)();
+  ({lang:vLang,login:vLogin,intro:vIntro,lobby:vLobby,station:vStation,bag:vBag,ending:vEnding,photo:vPhoto,board:vBoard}[view]||vLobby)();
 }
 const PUZZLE='chars/s3_puzzle.webp?v=3';
 render();
