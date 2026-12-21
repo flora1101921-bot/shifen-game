@@ -341,7 +341,7 @@ body.inworld{overflow:hidden}
 .gblist b{font-family:var(--f-display);font-weight:400;color:var(--glow)}.gblist .gbd{float:right;font-size:.78rem;color:var(--muted)}
 .gblist p{margin:2px 0 0;overflow-wrap:anywhere}
 .gbanon{display:flex;align-items:center;gap:8px;margin:8px 0;font-size:.92rem;cursor:pointer}.gbanon input{width:20px;height:20px;accent-color:var(--glow);margin:0}
-.gb #gbl,.gbscroll{max-height:300px;overflow:auto}.gbh{margin-top:6px}.gbnote{margin-top:6px}
+.gb #gbl,.gbscroll{max-height:300px;overflow:auto}.gbtop{padding:12px 14px;gap:4px}.gbtop #gbl{max-height:150px}.gbtop #gbl p{margin:0}.gbtop .gblist li{padding:6px 10px}.gbhd{display:flex;align-items:baseline;gap:0 10px;flex-wrap:wrap;margin-bottom:6px}.gbh{margin-top:6px}.gbnote{margin-top:6px}
 /* RPG 對話框：畫面下方的對話框，角色全身圖站在框上（小望在右，其他角色在左） */
 .rpg{position:fixed;inset:0;z-index:60;display:flex;align-items:flex-end;justify-content:center;padding:0 12px calc(env(safe-area-inset-bottom,0px) + 14px);box-sizing:border-box;background:linear-gradient(transparent 40%,rgba(8,10,32,.7));cursor:pointer;animation:rpgfade .25s;-webkit-tap-highlight-color:transparent}
 .rpgwrap{position:relative;width:100%;max-width:540px}
@@ -490,7 +490,7 @@ const ITEMS={
   card_s1:['蕨寶角色卡','十分國小'],card_s2:['靚靚角色卡','十分老街'],card_s3:['藍寶寶角色卡','十分車站'],card_s4:['小澄角色卡','靜安吊橋起點'],card_s5:['小勇角色卡','靜安吊橋尾'],
   lantern:['隊伍天燈（待放飛）','五道光到齊後，回天燈廣場放飛'],flown:['已升空天燈','在天燈廣場和大天燈一起放飛'],
   ticket:['老車廂紀念票','車廂編號 煤 1921'],steps:['過橋步數','到小勇那站有彩蛋'],frame:['彩虹相框','證書可用的外框'],
-  coal:['煤炭','推車時撿起來的'],hat:['礦工帽貼圖','小勇的步數彩蛋'],capsule:['樹洞時光膠囊','寫給一百年後的學弟妹']
+  coal:['煤炭','推車時撿起來的'],hat:['礦工帽貼圖','小勇的步數彩蛋'],capsule:['樹洞時光膠囊','寫給一百年後的學弟妹'] /* 這個活動已拿掉，留著是給以前寫過的人看 */
 };
 const COLORS=[['紅','#e8553e','平安健康'],['黃','#f2c230','財運亨通'],['橙','#f08a2c','愛情美滿'],['粉','#f29bbb','幸福快樂'],['紫','#9a6ad0','學業進步'],['藍','#4a86e0','事業順利'],['綠','#4fae64','健康成長'],['白','#f1efe8','前途光明']];
 const TEAMC=['#ff7a5c','#f2b844','#6fc07f','#4fd0d6','#76a6ff','#c49bf0'];
@@ -529,6 +529,7 @@ function vLogin(){
   app.innerHTML=`
   <div class="top"><div class="tag">十分國小校門口 · QR Code 看板</div><button class="linkbtn" id="langsw">${LANGBTN}</button></div>
   <h1>十分・願起</h1>
+  <div class="card gb gbtop"><div class="gbhd"><h3>留言板</h3><span class="small muted">之前來玩的隊伍留下的話</span></div><div id="gbl"></div></div>
   <div class="hero" style="--c:var(--c-liang)">${photo('liang')}<div><div class="tag">主角・帶隊員</div><h2>天燈小望</h2><p class="small muted">拿著望遠鏡，幫大家找到十分的每一道光。</p></div></div>
   <div class="cast">${IDS.map(id=>`<img src="${PIC(id)}" alt="${CH[id].n}" style="--c:${CH[id].c}">`).join('')}<img src="${PIC('liang')}" alt="天燈小望" style="--c:var(--c-liang)"></div>
   ${say('liang','歡迎來到十分！我是天燈小望。五位夥伴各守著一道光，你們想先去找誰都可以。先幫隊伍取個名字吧！','proud')}
@@ -540,7 +541,6 @@ function vLogin(){
     <p class="msg bad" id="m"></p>
     <button class="btn block" id="go">建立隊伍</button>
   </div>
-  <div class="card gb"><h3>留言板</h3><p class="small muted">之前來玩的隊伍留下的話：</p><div id="gbl"></div></div>
   <p class="small muted">原型說明：實際活動中，掃描校門口看板就會打開這個畫面。進度只存在這支手機的瀏覽器裡。</p>`;
   document.getElementById('langsw').onclick=()=>useLang(LANG==='zh'?'en':'zh');
   gbFill(document.getElementById('gbl'),'還沒有留言，闖關成功後，你們可以當第一個留言的隊伍！');
@@ -876,7 +876,7 @@ const DIALOG={
       ['liang','蕨寶，大天燈的光不見了。你這裡是不是有一道光？','thinking'],
       ['s1','「百年之光」就在我身上。可是我有點擔心，現在的孩子還記得這棵老樹嗎？','worried'],
       ['s1','{team}，陪我完成三個任務吧。你們做到了，光就會自己回到你們身上。','proud']],
-    bye:[['s1','樹洞裡又多了一句話，我會好好保管一百年。','proud'],
+    bye:[['s1','你們今天來過的事，我會記在年輪裡，好好保管一百年。','proud'],
       ['liang','蕨寶身上的光變亮了！','surprised'],
       ['s1','去吧，帶著百年之光。下一位夥伴也在等你們。','happy']]},
   s2:{noSay:1,hi:[['s2','唉……掉下來的天燈鐵絲，又纏住山上的小鳥了……','worried'],
@@ -1004,7 +1004,7 @@ function huntArt(){return `<image href="${HUNTIMG}" x="0" y="0" width="320" heig
    1 誰的年紀最大（數年輪，把樹樁從小排到大）2 翻開蕨葉（看背面的小點點，用字卡拼出名字） */
 const s1quiz=(el,next)=>{
   let q=0;const ns='http://www.w3.org/2000/svg';
-  const card=(title,body)=>`<div class="card"><span class="tag">解謎</span><h3>蕨寶考考你 ${q+1} / 2：${title}</h3>${body}<p class="msg" id="m"></p><button class="btn block" id="b" hidden>${q<1?'下一題':'下一個任務'}</button></div>`;
+  const card=(title,body)=>`<div class="card"><span class="tag">解謎</span><h3>蕨寶考考你 ${q+1} / 2：${title}</h3>${body}<p class="msg" id="m"></p><button class="btn block" id="b" hidden>${q<1?'下一題':'完成這一關'}</button></div>`;
   const win=t=>{const m=el.querySelector('#m'),b=el.querySelector('#b');m.className='msg ok';m.textContent=t;b.hidden=false;b.focus()};
   const bad=t=>{const m=el.querySelector('#m');m.className='msg bad';m.textContent=t;shake(m)};
   /* 1 誰的年紀最大：四個樹樁粗細不同，數年輪，從年紀小排到年紀大（最胖的不是最老的） */
@@ -1067,13 +1067,7 @@ const s1quiz=(el,next)=>{
   const steps=[qRing,qFern];
   const go=()=>{steps[q]();el.querySelector('#b').onclick=()=>{q++;if(q<steps.length){go();window.scrollTo(0,0)}else next()}};
   go();
-};const s1cap=(el,next)=>{
-  el.innerHTML=`<div class="card"><span class="tag">體驗</span><h3>給一百年後的學弟妹</h3><p>寫一句話放進蕨寶的樹洞時光膠囊。</p>
-  <textarea id="t" maxlength="80" placeholder="例如：要好好照顧這棵老樹喔！"></textarea><div class="row"><button class="btn" id="b" style="flex:1">放進樹洞</button><button class="btn ghost" id="sk">略過</button></div></div>`;
-  el.querySelector('#b').onclick=()=>{const t=el.querySelector('#t').value.trim();if(t)give('capsule',t);next()};
-  el.querySelector('#sk').onclick=next;
 };
-
 /* ---------- 第二關 靚靚 ---------- */
 const MATS=[['竹子骨架',1],['可分解的棉紙',1],['金紙（燃料）',1],['鐵絲',0],['塑膠袋',0],['化纖布',0]];
 const s2mat=(el,next)=>{
@@ -1439,7 +1433,7 @@ const s5quiz=(el,next)=>{
   el.querySelector('#b').onclick=next;
 };
 
-const STEPS={s1:[arrive('s1'),s1hunt,s1quiz,s1cap],s2:[arrive('s2'),s2mat,s2order,s2design],s3:[arrive('s3'),s3jig,s3sort,s3spot],s4:[arrive('s4'),s4listen,s4bridge],s5:[arrive('s5'),s5push,s5quiz,s5egg]};
+const STEPS={s1:[arrive('s1'),s1hunt,s1quiz],s2:[arrive('s2'),s2mat,s2order,s2design],s3:[arrive('s3'),s3jig,s3sort,s3spot],s4:[arrive('s4'),s4listen,s4bridge],s5:[arrive('s5'),s5push,s5quiz,s5egg]};
 
 /* ---------- 背包 ---------- */
 function vBag(){
