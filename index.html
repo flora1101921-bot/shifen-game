@@ -320,7 +320,7 @@ body.inworld{overflow:hidden}
 .hslot{font:inherit;font-size:.9rem;min-height:44px;border-radius:12px;border:1px dashed var(--line);background:var(--card2);color:var(--muted);cursor:pointer;padding:6px}
 .hslot.got{border:1px solid var(--ok);background:color-mix(in srgb,var(--ok) 25%,var(--card2));color:var(--ink);cursor:default}
 .qsvg{display:block;width:100%;height:auto;border-radius:12px;touch-action:manipulation}
-.stumps{display:grid;grid-template-columns:repeat(2,124px);gap:6px 14px;justify-content:center;margin:8px 0}.stump{padding:0;border:0;background:none;width:124px;height:124px;cursor:grab;touch-action:none;-webkit-user-select:none;user-select:none}.stump svg,.sslot svg{width:100%;height:100%;display:block;pointer-events:none}.stgone{width:124px;height:124px}.stghost{position:fixed;z-index:80;pointer-events:none;width:90px;height:90px;filter:drop-shadow(0 10px 14px rgba(0,0,0,.5))}.sline{display:flex;align-items:center;gap:8px;font-size:.88rem;color:var(--muted)}.sline i{flex:1;height:2px;background:linear-gradient(90deg,#7b87cc,var(--glow))}.sslots{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:6px 0 12px}.sslot{aspect-ratio:1;padding:2px;border:2px dashed #7b87cc;border-radius:14px;background:#2c3870;color:var(--muted);font:inherit;font-family:var(--f-display);font-size:1.3rem;position:relative;min-width:0}.sslot.over{border-color:var(--glow);background:#3b4788}.sslot.good{border:3px solid #7fd08a}.sslot b{position:absolute;left:50%;bottom:-9px;transform:translateX(-50%);white-space:nowrap;background:var(--glow);color:#2a1a05;border-radius:9px;padding:0 8px;font-size:.85rem;font-weight:400;line-height:1.5}
+.lantern-prev span{width:74px;height:84px;font-size:.78rem;line-height:1.35;padding:2px 9px;box-sizing:border-box;overflow-wrap:anywhere}.face .sw{display:grid;grid-template-columns:repeat(8,1fr);gap:6px}.face .sw button{width:100%;max-width:40px;height:auto;aspect-ratio:1;justify-self:center;min-width:0}.wcnt{display:block;text-align:right;font-size:.85rem;color:var(--muted);margin-top:-6px}.wcnt.full{color:var(--glow)}.stumps{display:grid;grid-template-columns:repeat(2,124px);gap:6px 14px;justify-content:center;margin:8px 0}.stump{padding:0;border:0;background:none;width:124px;height:124px;cursor:grab;touch-action:none;-webkit-user-select:none;user-select:none}.stump svg,.sslot svg{width:100%;height:100%;display:block;pointer-events:none}.stgone{width:124px;height:124px}.stghost{position:fixed;z-index:80;pointer-events:none;width:90px;height:90px;filter:drop-shadow(0 10px 14px rgba(0,0,0,.5))}.sline{display:flex;align-items:center;gap:8px;font-size:.88rem;color:var(--muted)}.sline i{flex:1;height:2px;background:linear-gradient(90deg,#7b87cc,var(--glow))}.sslots{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:6px 0 12px}.sslot{aspect-ratio:1;padding:2px;border:2px dashed #7b87cc;border-radius:14px;background:#2c3870;color:var(--muted);font:inherit;font-family:var(--f-display);font-size:1.3rem;position:relative;min-width:0}.sslot.over{border-color:var(--glow);background:#3b4788}.sslot.good{border:3px solid #7fd08a}.sslot b{position:absolute;left:50%;bottom:-9px;transform:translateX(-50%);white-space:nowrap;background:var(--glow);color:#2a1a05;border-radius:9px;padding:0 8px;font-size:.85rem;font-weight:400;line-height:1.5}
 .fern{cursor:pointer;transition:transform .3s;border-radius:12px}.fern.turn{transform:scaleX(0)}
 .fern:focus-visible{outline:3px solid var(--glow);outline-offset:2px}
 .blanks{display:flex;justify-content:center;gap:10px;margin:6px 0}
@@ -1163,17 +1163,22 @@ const s2order=(el,next)=>{
     btn.onclick=e=>{if(e.detail===0){const was=picked===k;unpick();if(!was){picked=k;btn.classList.add('pick')}}}}; /* 鍵盤按 Enter 也能選起來 */
   set();
 };
+const WMAX=10; /* 天燈每一面的願望最多幾個字 */
 const s2design=(el,next)=>{
-  const faces=S.lantern?S.lantern.map(f=>({...f})):[0,1,2,3].map(i=>({c:[0,1,4,6][i],w:''}));
+  const faces=S.lantern?S.lantern.map(f=>({...f})):[0,1,2,3].map(i=>({c:[0,1,4,6][i],w:''})),cut=v=>[...v].slice(0,WMAX).join('');
   const draw=()=>{
-    el.innerHTML=`<div class="card"><span class="tag">體驗</span><h3>設計我們的天燈</h3><p class="small muted">每一面選一個顏色，寫一個願望。顏色寓意是老街常見的說法。</p>
+    el.innerHTML=`<div class="card"><span class="tag">體驗</span><h3>設計我們的天燈</h3><p class="small muted">每一面選一個顏色，寫一個願望，<b>最多 10 個字</b>。顏色寓意是老街常見的說法。</p>
     <div class="lantern-prev">${faces.map(f=>`<span style="--s:${COLORS[f.c][1]}">${esc(f.w||COLORS[f.c][2])}</span>`).join('')}</div>
     ${faces.map((f,i)=>`<div class="face"><b>第 ${i+1} 面：${COLORS[f.c][0]}色・${COLORS[f.c][2]}</b>
       <div class="sw">${COLORS.map((c,j)=>`<button style="--s:${c[1]}" data-f="${i}" data-c="${j}" class="${j===f.c?'on':''}" aria-label="${c[0]}色 ${c[2]}"></button>`).join('')}</div>
-      <input type="text" id="w${i}" maxlength="10" placeholder="寫下願望（10 字內）" value="${esc(f.w)}"></div>`).join('')}
+      <input type="text" id="w${i}" maxlength="${WMAX}" placeholder="寫下願望（10 字內）" value="${esc(f.w)}" aria-describedby="wc${i}"><span class="wcnt" id="wc${i}"></span></div>`).join('')}
     <button class="btn block" id="b">收進背包（先不放）</button></div>`;
-    el.querySelectorAll('.sw button').forEach(b=>b.onclick=()=>{faces.forEach((f,i)=>f.w=el.querySelector('#w'+i).value);faces[+b.dataset.f].c=+b.dataset.c;draw()});
-    el.querySelector('#b').onclick=()=>{faces.forEach((f,i)=>f.w=el.querySelector('#w'+i).value.trim());S.lantern=faces;S.released=false;delete S.items.flown;give('lantern');toast('天燈收進背包了！五道光到齊後，回天燈廣場放飛。');next()};
+    el.querySelectorAll('.sw button').forEach(b=>b.onclick=()=>{faces.forEach((f,i)=>f.w=cut(el.querySelector('#w'+i).value));faces[+b.dataset.f].c=+b.dataset.c;draw()});
+    /* 顯示字數；注音打字打到一半先不擋，選好字再切掉超過的 */
+    faces.forEach((f,i)=>{const w=el.querySelector('#w'+i),c=el.querySelector('#wc'+i),pv=el.querySelectorAll('.lantern-prev span')[i];
+      const upd=e=>{if(!(e&&e.isComposing)&&[...w.value].length>WMAX)w.value=cut(w.value);const n=[...w.value].length;c.textContent=`${Math.min(n,WMAX)} / ${WMAX} 字`;c.classList.toggle('full',n>=WMAX);pv.textContent=cut(w.value).trim()||COLORS[f.c][2]};
+      w.addEventListener('input',upd);w.addEventListener('compositionend',()=>upd());upd()});
+    el.querySelector('#b').onclick=()=>{faces.forEach((f,i)=>f.w=cut(el.querySelector('#w'+i).value.trim()));S.lantern=faces;S.released=false;delete S.items.flown;give('lantern');toast('天燈收進背包了！五道光到齊後，回天燈廣場放飛。');next()};
   };draw();
 };
 
