@@ -112,6 +112,8 @@ body.inworld{overflow:hidden}
 @keyframes waddle{from{transform:translateY(0) rotate(-4deg)}to{transform:translateY(-6px) rotate(4deg)}}
 .mebub{position:absolute;bottom:118px;left:0;transform:translateX(-50%);width:min(240px,70vw);margin:0;background:#fbf7ef;color:#2b3374;border-radius:14px;padding:8px 12px;font-size:.88rem;line-height:1.45;box-shadow:0 4px 14px #0005;transition:opacity .4s}
 .mebub::after{content:"";position:absolute;left:50%;bottom:-7px;margin-left:-7px;border:7px solid transparent;border-bottom:0;border-top-color:#fbf7ef}
+.mebub.low{bottom:auto;top:22px;transform:translateX(-66%)}
+.mebub.low::after{left:66%;bottom:auto;top:-7px;border:7px solid transparent;border-top:0;border-bottom-color:#fbf7ef}
 .mebub.off{opacity:0}
 .hud{position:absolute;z-index:2000;margin:0}
 .hud.top{top:calc(env(safe-area-inset-top,0px) + 10px);left:12px;right:12px;display:flex;justify-content:space-between;align-items:flex-start;gap:8px}
@@ -290,6 +292,7 @@ body.inworld{overflow:hidden}
 .win>*{position:relative}
 .win h1.ok{font-size:clamp(2.3rem,11vw,3.4rem);line-height:1.1;color:#ffe08a;text-shadow:0 0 22px #ffb54acc,0 3px 0 #b5452a;animation:pop .8s ease-out both}
 .winfly{position:absolute!important;inset:0;pointer-events:none}
+.thx .team6 img{height:96px}.thxq{background:var(--sky);border:1px solid var(--line);border-radius:14px;padding:10px 14px;overflow-wrap:anywhere}.thxq p{margin:2px 0 0;font-size:1.1rem}
 .winfly img{position:absolute;bottom:-70px;width:34px;opacity:.75;animation:winup linear infinite}
 @keyframes winup{to{transform:translateY(-900px) rotate(6deg);opacity:.2}}
 .team6{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px 6px;margin:0;padding:0}
@@ -688,7 +691,8 @@ const SCENE={
 const MAPU=v=>v/3.2;
 const POS={s1:[805,365],s2:[683,540],s3:[150,428],s4:[235,822],s5:[600,1300]};
 for(const k in POS)POS[k]=POS[k].map(MAPU);
-const HOME=[478,652].map(MAPU);      /* 天燈廣場：出發點 */
+const HOME=[478,652].map(MAPU);      /* 天燈廣場：最後放天燈的地方 */
+const START=[905,440].map(MAPU);     /* 出發點：十分國小校門口旁 */
 const RIV=[[0,1030],[250,1020],[450,1005],[650,990],[850,965],[1024,955]].map(p=>p.map(MAPU)); /* 基隆河中線 */
 const riverY=x=>{for(let i=1;i<RIV.length;i++){const [x0,y0]=RIV[i-1],[x1,y1]=RIV[i];if(x<=x1)return y0+(y1-y0)*(x-x0)/(x1-x0)}return RIV[RIV.length-1][1]};
 const BR=[[315,862],[595,1102]].map(p=>p.map(MAPU));      /* 靜安吊橋兩端（北岸、南岸） */
@@ -729,11 +733,13 @@ const DIRS=['東','東南','南','西南','西','西北','北','東北'];
 let sheetOpen=false;
 function vLobby(){
   const n=nLights();
+  /* 剛出發時對話框放在腳下，才不會擋住校門口的蕨寶 */
+  const atStart=n===0&&(!S.pos||Math.hypot(S.pos[0]-START[0],S.pos[1]-START[1])<8);
   let banner='';
   if(S.lantern&&!S.released){
     banner=`<div class="hchip warm"><b>天燈待放飛</b><span>${n===5?'五道光到齊了！走回天燈廣場放飛天燈。':'靚靚做的天燈在背包裡，五道光到齊後回天燈廣場放飛。'}</span></div>`;
   }
-  const hello=n===0?`${S.team}，跟我一起逛十分！按住畫面或點一下，我就走過去。走到夥伴身邊，關卡就開始囉！`
+  const hello=n===0?`${S.team}，第一站是十分國小！按住畫面或點一下，我就走過去。先去校門口找茄苳蕨寶吧！`
     :n<5?`已經收集 ${n} 道光了！跟著左上角的指引，去找下一位夥伴吧。`:'五道光都到齊了！回天燈廣場點亮天燈吧！';
   /* 天燈：每拿到一道光亮一階；剛過關回來時，從上一階慢慢亮到這一階 */
   const shown=typeof S.lampN==='number'?Math.min(S.lampN,n):n,up=n>shown;
@@ -743,7 +749,7 @@ function vLobby(){
       <img class="mapimg" src="chars/map.webp" alt="" width="${WW}" height="${WH}" draggable="false">
       <div class="lamp ${up?'up':''} ${n===5&&!up?'full':''} ${shown===0?'zero':''}" id="lamp" style="left:${HOME[0]*K}px;top:${HOME[1]*K}px;z-index:${Math.round(HOME[1])};--k:${(shown/5).toFixed(2)};--fill:${LFILL(shown)}"><i class="halo"></i><i class="lshadow"></i><div class="lbox"><img class="base" src="${LANTERN}" alt=""><img class="lit" src="${LANTERN}" alt="天燈：已亮 ${n} / 5"></div><b>${n} / 5</b></div>
       ${IDS.map(id=>{const [x,y]=POS[id],c=CH[id];return `<button class="npc ${S.lights[id]?'lit':''}" data-node="${id}" style="left:${x*K}px;top:${y*K}px;z-index:${Math.round(y)};--c:${LC(id)}" aria-label="走去${c.place}找${c.n}"><i class="pad"></i><img src="${ART[id].full}" alt=""><b>${S.lights[id]?'✓ ':''}${c.place.split(' · ')[0]}</b></button>`}).join('')}
-      <div id="me" class="me"><i class="glow"></i><i class="shadow"></i><div class="mew" id="mew"><img src="${ART.liang.full}" alt="天燈小望（你）"></div><p class="mebub" id="mebub">${esc(greet)}</p></div>
+      <div id="me" class="me"><i class="glow"></i><i class="shadow"></i><div class="mew" id="mew"><img src="${ART.liang.full}" alt="天燈小望（你）"></div><p class="mebub ${atStart?'low':''}" id="mebub">${esc(greet)}</p></div>
     </div>
     <div class="hud top">
       <div class="hpill"><div class="tag">遊戲大廳</div><div class="team" style="color:${S.tc}">${esc(S.team)}</div></div>
@@ -787,7 +793,7 @@ function vLobby(){
 function walker(){
   if(lobbyStop)lobbyStop();
   const world=document.getElementById('world'),wmap=document.getElementById('wmap'),me=document.getElementById('me'),mew=document.getElementById('mew'),bub=document.getElementById('mebub');
-  let p=(S.pos&&walkable(S.pos))?[S.pos[0],S.pos[1]]:[HOME[0],HOME[1]+50],way=[],keys=new Set(),tm=0,last=0,busy=false,face=-1,saveT=0,hold=false,fast=false,cx=null,cy=null,alive=true;
+  let p=(S.pos&&walkable(S.pos))?[S.pos[0],S.pos[1]]:[START[0],START[1]],way=[],keys=new Set(),tm=0,last=0,busy=false,face=-1,saveT=0,hold=false,fast=false,cx=null,cy=null,alive=true;
   const n5=nLights()===5;
   const inside=new Set(IDS.filter(id=>Math.hypot(p[0]-POS[id][0],p[1]-POS[id][1])<TRIG+6));
   if(Math.hypot(p[0]-HOME[0],p[1]-HOME[1])<20)inside.add('home');
@@ -811,9 +817,9 @@ function walker(){
     document.getElementById('askno').onclick=()=>{ask.hidden=true;if(nd)nd.classList.remove('arrive');busy=false;last=0};
     document.getElementById('askgo').focus()};
   const triggers=id=>id==='home'?n5:!S.lights[id]; /* 已經闖過的關卡不再觸發 */
-  /* 指引：最近一位還沒拿到光的夥伴；五道光都到齊就指向天燈廣場 */
+  /* 指引：第一站固定是十分國小，之後是最近一位還沒拿到光的夥伴；五道光都到齊就指向天燈廣場 */
   const guide=()=>{let tid=null,tp=HOME,best=1e9;
-    if(!n5)for(const id of IDS){if(S.lights[id])continue;const d=Math.hypot(POS[id][0]-p[0],POS[id][1]-p[1]);if(d<best){best=d;tid=id;tp=POS[id]}}
+    if(!n5)for(const id of nLights()?IDS:['s1']){if(S.lights[id])continue;const d=Math.hypot(POS[id][0]-p[0],POS[id][1]-p[1]);if(d<best){best=d;tid=id;tp=POS[id]}}
     const dx=tp[0]-p[0],dy=tp[1]-p[1],d=Math.hypot(dx,dy),a=Math.atan2(dy,dx);
     const name=tid?`${CH[tid].n}・${CH[tid].place.split(' · ')[0]}`:'天燈廣場';
     document.getElementById('gt').textContent=tid||n5?`指引：${name}`:'五站都闖過了，想再玩哪一站都可以';
@@ -1015,7 +1021,7 @@ const PROLOGUE=[
 const PROLOGUE2=[
   ['liang','太好了！集滿五道光再回到天燈廣場，大天燈就會重新亮起來。','proud','hope'],
   ['liang','到時候，我們把自己做的天燈一起放上天，讓十分的平安再飛到每個人家裡！','happy','hope'],
-  ['liang','按住畫面，我就會走過去。走到夥伴身邊，任務就開始。出發吧！','happy','hope']];
+  ['liang','第一站是十分國小！按住畫面，我就會走過去。走到茄苳蕨寶身邊，任務就開始。出發吧！','happy','hope']];
 function vIntro(){
   const O=[[-36,-26],[-22,16],[0,-40],[22,18],[36,-22]];
   app.innerHTML=`<div class="tag">序章</div><h1>熄滅的大天燈</h1>
@@ -1639,8 +1645,24 @@ function vBoard(){
    gbFill(l,empty);
    b.onclick=async()=>{const v=t.value.trim();if(!v){m.className='msg bad';m.textContent='先寫一句話再送出喔。';shake(m);return}
      b.disabled=true;const ok=await gbSend(document.getElementById('gban').checked?'':S.team,v);if(!b.isConnected)return;
-     m.className='msg '+(ok?'ok':'bad');m.textContent=ok?'留言送出了，謝謝你們！':'留言沒有送出去，等一下再試一次。';
-     if(ok){t.value='';S.gb=(S.gb||0)+1;save()}b.disabled=false;gbFill(l,empty)}}
+     if(!ok){m.className='msg bad';m.textContent='留言沒有送出去，等一下再試一次。'}
+     if(ok){S.gb=(S.gb||0)+1;save();lastGb=v;go('thanks');return}b.disabled=false}}
+}
+/* 留言送出後的感謝畫面 */
+let lastGb='';
+function vThanks(){
+  app.innerHTML=`<div class="cert win thx">
+    <div class="winfly" aria-hidden="true">${[6,20,36,55,72,88].map((x,i)=>`<img src="${LANTERN}" alt="" style="left:${x}%;animation-duration:${9+i%3*3}s;animation-delay:${-i*2.3}s">`).join('')}</div>
+    <h1 class="ok">感謝你的遊玩！</h1>
+    <h2 style="font-size:1.5rem;color:${S.tc}">${esc(S.team)}</h2>
+    <p>謝謝你們陪小望走遍十分，把光找回來。</p>
+    ${lastGb?`<div class="thxq"><span class="small muted">你們的留言已經送出</span><p>${esc(lastGb)}</p></div>`:''}
+    <div class="team6">${['liang',...IDS].map((id,i)=>`<figure style="--i:${i};--c:${CH[id].c}"><img src="${ART[id].full}" alt=""><figcaption>${CH[id].n}</figcaption></figure>`).join('')}</div>
+    <p>下次再來十分找我們玩喔！</p></div>
+  <button class="btn block" id="seeBoard">看大家的留言</button>
+  <button class="btn ghost block" id="toLobby">完成，回大廳</button>`;
+  document.getElementById('seeBoard').onclick=()=>go('board');
+  document.getElementById('toLobby').onclick=()=>go('lobby');
 }
 /* 紀念照：能開鏡頭就即時把畫面畫進相框、倒數拍照；不能開（例如 claude.ai 的框架）就用檔案輸入叫出手機相機 */
 function photoBooth(ds){
@@ -1775,7 +1797,7 @@ function photoBooth(ds){
 function render(){
   layer.innerHTML='';
   if(view==='photo'&&!(nLights()===5&&S.finished))view='ending';
-  ({lang:vLang,login:vLogin,intro:vIntro,lobby:vLobby,station:vStation,bag:vBag,ending:vEnding,photo:vPhoto,board:vBoard}[view]||vLobby)();
+  ({lang:vLang,login:vLogin,intro:vIntro,lobby:vLobby,station:vStation,bag:vBag,ending:vEnding,photo:vPhoto,board:vBoard,thanks:vThanks}[view]||vLobby)();
 }
 const PUZZLE='chars/s3_puzzle.webp?v=3';
 render();
