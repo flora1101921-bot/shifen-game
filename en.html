@@ -1,7 +1,7 @@
 <!doctype html><html lang="en"><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body><title>Shifen: Rising Wishes (Game Prototype)</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Caveat+Brush&family=Huninn&family=LXGW+WenKai+TC:wght@700&family=Noto+Sans+TC:wght@400;500;700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Caveat+Brush&family=Chiron+GoRound+TC:wght@600..900&family=LXGW+WenKai+TC:wght@700&display=swap">
 <style>
 /* Layout: 單欄手機遊戲畫面（最寬 480px）。底色是十分的黃昏：上方紫粉色晚霞、下方暖橘天燈光，刻意單一主題。 */
 :root{
@@ -9,20 +9,20 @@
   --sky:#2b3374; --sky2:#6a4f9e; --card:#38418a; --card2:#444e9b; --ink:#fbf7ef; --muted:#d0d3f0; --line:#6670b8;
   --glow:#ffb54a; --ok:#6fd38a; --bad:#ff8a7a;
   --c-liang:#ff7a5c; --c-jue:#6fc07f; --c-wang:#f2b844; --c-blue:#76a6ff; --c-cheng:#4fd0d6; --c-yong:#c9a27e;
-  --f-display:"Huninn","jf open 粉圓","Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif;
-  --f-body:"Noto Sans TC","PingFang TC","Microsoft JhengHei",system-ui,sans-serif;
+  --f-display:"Chiron GoRound TC","Huninn","jf open 粉圓","Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif;
+  --f-body:"Chiron GoRound TC","Huninn","Noto Sans TC","PingFang TC","Microsoft JhengHei",system-ui,sans-serif;
 }
 html,body{min-height:100%}
 body{background:radial-gradient(90% 40% at 50% 100%,#e0735a66,transparent 70%) fixed,linear-gradient(180deg,var(--sky2) 0%,#43448a 35%,var(--sky) 75%) fixed,var(--sky);color:var(--ink);font-family:var(--f-body);font-size:16px;line-height:1.7}
 #app{max-width:480px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:20px 110px;display:flex;flex-direction:column;gap:18px}
-h1,h2,h3{font-family:var(--f-display);font-weight:400;margin:0;line-height:1.3;text-wrap:balance}
+h1,h2,h3{font-family:var(--f-display);font-weight:800;margin:0;line-height:1.3;text-wrap:balance}
 h1{font-size:2.3rem} h2{font-size:1.5rem} h3{font-size:1.15rem}
 p{margin:0}
 .muted{color:var(--muted)} .small{font-size:.88rem}
 .card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px;display:flex;flex-direction:column;gap:12px}
 .row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
 /* 全遊戲的按鈕同一個樣子：主要的是金色立體長圓形，次要的是半透明長圓形 */
-.btn{font:inherit;font-family:var(--f-display);font-size:1.1rem;line-height:1.25;border:0;border-radius:99px;padding:10px 20px;background:linear-gradient(#ffd27a,#ffab3d);box-shadow:0 4px 0 #b96d14;color:#2a1a05;cursor:pointer;min-height:50px}
+.btn{font:inherit;font-family:var(--f-display);font-weight:800;font-size:1.1rem;line-height:1.25;border:0;border-radius:99px;padding:10px 20px;background:linear-gradient(#ffd27a,#ffab3d);box-shadow:0 4px 0 #b96d14;color:#2a1a05;cursor:pointer;min-height:50px}
 .btn:active:not(:disabled):not(.ghost){transform:translateY(3px);box-shadow:0 1px 0 #b96d14}
 .pick2 .btn{padding:10px 12px}.pick2 #lx{grid-column:1/-1}.stk{display:flex;flex-direction:column;gap:10px}
 .btn:disabled{opacity:.4;cursor:default}
@@ -144,7 +144,7 @@ body.inworld{overflow:hidden}
 .wask[hidden]{display:none}
 .wask img{height:132px;width:auto;margin-top:-72px;filter:drop-shadow(0 0 14px var(--c))}
 .wask>div{width:100%}
-.wask b{display:block;margin-top:6px;font-family:var(--f-display);font-weight:400;font-size:1.4rem;line-height:1.3;color:#fff}
+.wask b{display:block;margin-top:6px;font-family:var(--f-display);font-weight:800;font-size:1.4rem;line-height:1.3;color:#fff}
 .wask p{margin:4px 0 14px;font-size:1rem;line-height:1.5;color:#dfe3ff}
 .wask .row{display:flex;flex-direction:column;gap:10px}
 .wask .row .btn{width:100%;min-height:56px;font-size:1.2rem}
@@ -163,7 +163,7 @@ body.inworld{overflow:hidden}
 .st{display:flex;gap:12px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px 12px;cursor:pointer;color:var(--ink);font:inherit;text-align:left;width:100%}
 .st .avatar{width:38px;height:38px;font-size:1rem}
 .st div{flex:1;min-width:0}
-.st b{font-family:var(--f-display);font-weight:400;display:block}
+.st b{font-family:var(--f-display);font-weight:800;display:block}
 .st span{font-size:.85rem;color:var(--muted)}
 .st em{font-style:normal;font-size:.8rem;padding:2px 8px;border-radius:999px;border:1px solid var(--line);color:var(--muted);white-space:nowrap}
 .st em.got{background:var(--c);color:#1b1b1b;border-color:var(--c)}
@@ -249,7 +249,7 @@ body.inworld{overflow:hidden}
 .tile.sel{outline:3px solid var(--glow)}
 .bins{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
 .bin{font:inherit;color:var(--ink);background:var(--card2);border:1px dashed var(--line);border-radius:12px;padding:8px;min-height:110px;display:flex;flex-direction:column;gap:6px;align-items:stretch;cursor:pointer}
-.bin b{font-family:var(--f-display);font-weight:400;font-size:.95rem;text-align:center}
+.bin b{font-family:var(--f-display);font-weight:800;font-size:.95rem;text-align:center}
 .bin .chip{font-size:.8rem;padding:4px 8px}
 .bins.two{grid-template-columns:repeat(2,minmax(0,1fr))}.bins.two .bin{min-height:120px}
 .biny{font-size:1.15rem;line-height:1.1;color:var(--glow)}
@@ -354,7 +354,7 @@ body.inworld{overflow:hidden}
 /* 留言板 */
 .gblist{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px}
 .gblist li{background:var(--sky);border:1px solid var(--line);border-radius:12px;padding:8px 12px}
-.gblist b{font-family:var(--f-display);font-weight:400;color:var(--glow)}.gblist .gbd{float:right;font-size:.78rem;color:var(--muted)}
+.gblist b{font-family:var(--f-display);font-weight:800;color:var(--glow)}.gblist .gbd{float:right;font-size:.78rem;color:var(--muted)}
 .gblist p{margin:2px 0 0;overflow-wrap:anywhere}
 .gbanon{display:flex;align-items:center;gap:8px;margin:8px 0;font-size:.92rem;cursor:pointer}.gbanon input{width:20px;height:20px;accent-color:var(--glow);margin:0}
 .gb #gbl,.gbscroll{max-height:300px;overflow:auto}.gbtop{padding:12px 14px;gap:4px}.gbtop #gbl{max-height:214px}.gbtop #gbl p{margin:0}.gbtop .gblist li{padding:6px 10px}.gbhd{display:flex;align-items:baseline;gap:0 10px;flex-wrap:wrap;margin-bottom:6px}.gbh{margin-top:6px}.gbnote{margin-top:6px}
@@ -363,7 +363,7 @@ body.inworld{overflow:hidden}
 .gbbar{position:absolute;top:0;bottom:0;right:0;width:14px;border-radius:99px;background:#0d1238;border:1px solid var(--line);box-sizing:border-box;touch-action:none;cursor:pointer}
 .gbbar::before{content:"";position:absolute;inset:0 -10px}
 .gbbar i{position:absolute;left:1px;right:1px;top:0;border-radius:99px;background:var(--glow);box-shadow:0 0 8px #ffb54a80}
-.gbwrap:not(.more) .gbbar{display:none}.gbn{margin-left:auto;font-weight:400;font-size:.95rem;color:var(--glow)}
+.gbwrap:not(.more) .gbbar{display:none}.gbn{margin-left:auto;font-weight:800;font-size:.95rem;color:var(--glow)}
 /* RPG 對話框：畫面下方的對話框，角色全身圖站在框上（小望在右，其他角色在左） */
 .rpg{position:fixed;inset:0;z-index:60;display:flex;align-items:flex-end;justify-content:center;padding:0 12px calc(env(safe-area-inset-bottom,0px) + 14px);box-sizing:border-box;background:linear-gradient(transparent 40%,rgba(8,10,32,.7));cursor:pointer;animation:rpgfade .25s;-webkit-tap-highlight-color:transparent}
 .rpgwrap{position:relative;width:100%;max-width:540px}
@@ -408,6 +408,8 @@ body.inworld{overflow:hidden}
 .intro:not([data-fx=lit]) .ime{opacity:1;transform:none}
 .intro[data-fx=look] .ime{transform:rotate(-6deg)}
 @media (prefers-reduced-motion:reduce){*{animation-duration:.01ms!important;transition:none!important}}
+/* 全遊戲用粗的圓體 */
+body,input,textarea,button{font-weight:700}.small,.tag{font-weight:600}.card p b,.how b{color:#ffe08a}.linkbtn{flex:none;white-space:nowrap}h1,h2,h3{font-weight:800}
 </style>
 
 <div id="app" aria-live="polite"></div>
@@ -1098,7 +1100,7 @@ function huntArt(){return `<image href="${HUNTIMG}" x="0" y="0" width="320" heig
     <rect width="320" height="240" fill="#0b0e2a" opacity=".93" mask="url(#hmask)"/>
     <g id="hmarks"></g>
     <g id="hlens" style="pointer-events:none"><circle r="${R}" fill="none" stroke="#ffd27a" stroke-width="4"/><circle r="${R+3}" fill="none" stroke="#7a4e2c" stroke-width="2"/><path d="M${R*.72} ${R*.72} l20 20" stroke="#7a4e2c" stroke-width="9" stroke-linecap="round"/></g>
-    <text id="hhint" x="160" y="120" text-anchor="middle" font-size="15" fill="#ffe7b0" font-family="Huninn,sans-serif" style="pointer-events:none">Press and drag to search</text>
+    <text id="hhint" x="160" y="120" text-anchor="middle" font-size="15" fill="#ffe7b0" font-family="Chiron GoRound TC,Huninn,sans-serif" font-weight="700" style="pointer-events:none">Press and drag to search</text>
   </svg></div>
   <div class="hslots">${HUNT.map((h,i)=>`<button class="hslot" data-i="${i}" aria-label="Item ${i+1}, not found yet. Tap for a hint">?</button>`).join('')}</div>
   <div id="rep"></div><p class="msg" id="m">Found 0 / 6</p><button class="btn block" id="b" disabled>Done searching</button></div>`;
@@ -1173,7 +1175,7 @@ const s1quiz=(el,next)=>{
   const qFern=()=>{
     const TILES=['SEE','SPO','FRU','RES','IT','DS'];let pick=[],tries=0,flipped=false;
     el.innerHTML=card('Flip the Fern',`<p>How do ferns make baby ferns? First <b>tap the fern leaf to flip it over</b> and see what’s underneath.</p>
-    <div class="fern" id="fn" role="button" tabindex="0" aria-label="Fern leaf. Tap to flip it over"><svg viewBox="0 0 200 160" class="pic qsvg"><rect width="200" height="160" rx="12" fill="#24305e"/><g id="fg">${frond(false)}</g><text id="ft" x="100" y="155" text-anchor="middle" font-size="11" fill="#ffe7b0" font-family="Huninn,sans-serif">Top side</text></svg></div>
+    <div class="fern" id="fn" role="button" tabindex="0" aria-label="Fern leaf. Tap to flip it over"><svg viewBox="0 0 200 160" class="pic qsvg"><rect width="200" height="160" rx="12" fill="#24305e"/><g id="fg">${frond(false)}</g><text id="ft" x="100" y="155" text-anchor="middle" font-size="11" fill="#ffe7b0" font-family="Chiron GoRound TC,Huninn,sans-serif" font-weight="700">Top side</text></svg></div>
     <div id="spell" hidden><p>The little brown dots underneath hold the fern’s babies! What are they called? <b>Tap the cards to spell the word</b>:</p>
       <div class="blanks"><button class="blank" data-b="0" aria-label="First part">&nbsp;</button><button class="blank" data-b="1" aria-label="Second part">&nbsp;</button></div>
       <div class="tiles">${TILES.map(t=>`<button class="tile2" data-t="${t}">${t}</button>`).join('')}</div></div>`);
@@ -1485,7 +1487,7 @@ const bridge3D=(cv,o={})=>{const L=o.L||100,rows=o.rows||null,x=cv.getContext('2
     /* 兩頭的橋塔 */
     for(const tz of[0,L])for(const s of[-1,1]){const a=Q(s*2.3,sag(tz)-1,tz),b=Q(s*2.3,9.5,tz);if(a&&b){const w=Math.max(2,90/a[2]);x.fillStyle=fog([120,88,60],a[2]);x.fillRect(a[0]-w/2,b[1],w,a[1]-b[1])}}
     {const a=Q(-2.3,9,L),b=Q(2.3,9,L);if(a&&b){x.fillStyle=fog([120,88,60],a[2]);x.fillRect(a[0],a[1]-Math.max(2,60/a[2]),b[0]-a[0],Math.max(2,60/a[2]))}
-     const s=Q(0,11.2,L);if(s){x.font=`700 ${Math.max(11,Math.min(30,330/s[2]))}px sans-serif`;x.textAlign='center';x.lineWidth=4;x.strokeStyle='#2a1a05';x.fillStyle='#fff';x.strokeText(FARLBL,s[0],s[1]);x.fillText(FARLBL,s[0],s[1])}}
+     const s=Q(0,11.2,L);if(s){x.font=`700 ${Math.max(11,Math.min(30,330/s[2]))}px "Chiron GoRound TC",sans-serif`;x.textAlign='center';x.lineWidth=4;x.strokeStyle='#2a1a05';x.fillStyle='#fff';x.strokeText(FARLBL,s[0],s[1]);x.fillText(FARLBL,s[0],s[1])}}
     /* 煤車（固定在畫面下方，鏡頭跟著它走） */
     if(o.cart===false){if(o.hero){const now=performance.now();let up=0,sq=1,gx=hx,gz=hz;
         if(hop){const u=Math.min(1,(now-hop.t)/HOP);gx=hop.x+(hop.to[0]-hop.x)*u;gz=hop.z+(hop.to[1]-hop.z)*u;up=1.15*4*u*(1-u);sq=1+.1*Math.sin(Math.PI*u)}
@@ -1732,7 +1734,7 @@ function photoBooth(ds){
   let stream=null,video=null,facing='user',mirror=true,busy=false,count=0,timer=null;
   const msg=(t,c)=>{pm.className='msg '+(c||'');pm.textContent=t};
   const load=src=>new Promise(ok=>{const i=new Image();i.onload=()=>ok(i);i.onerror=()=>ok(null);i.src=src});
-  const FONT='Huninn,"Noto Sans TC",sans-serif';
+  const FONT='"Chiron GoRound TC",Huninn,"Noto Sans TC",sans-serif';
   const text=(t,px,y,fill,stroke,lw,max)=>{x.font=`700 ${px}px ${FONT}`;const w=x.measureText(t).width;if(w>max)x.font=`700 ${Math.floor(px*max/w)}px ${FONT}`;x.textAlign='center';x.textBaseline='middle';x.lineJoin='round';if(stroke){x.strokeStyle=stroke;x.lineWidth=lw;x.strokeText(t,W/2,y)}x.fillStyle=fill;x.fillText(t,W/2,y)};
   const rr=(a,b,w,h,r)=>{x.beginPath();x.moveTo(a+r,b);x.arcTo(a+w,b,a+w,b+h,r);x.arcTo(a+w,b+h,a,b+h,r);x.arcTo(a,b+h,a,b,r);x.arcTo(a,b,a+w,b,r);x.closePath()};
   /* 相框是一張圖（chars/photo_frame.webp），中間的天燈挖空，照片從後面透出來；下面的小木牌寫隊名、願望、日期 */
@@ -1802,7 +1804,7 @@ function photoBooth(ds){
     if(matchMedia('(pointer:coarse)').matches&&navigator.canShare){const file=new File([blob],NAME,{type:'image/jpeg'});try{if(navigator.canShare({files:[file]})){await navigator.share({files:[file]});msg('Done!','ok');return}}catch(_){/* 取消或不支援：改成長按儲存 */}}
     const r=new FileReader();r.onload=()=>show(r.result);r.readAsDataURL(blob)};
   buildFrame();draw();ui();
-  Promise.all([load('chars/photo_frame.webp'),document.fonts?document.fonts.load('700 60px Huninn','YOU DID IT').catch(()=>{}):0]).then(r=>{art=r[0];const again=()=>{buildFrame();draw()};again();if(document.fonts)document.fonts.ready.then(again)});
+  Promise.all([load('chars/photo_frame.webp'),document.fonts?document.fonts.load('700 60px "Chiron GoRound TC"','YOU DID IT').catch(()=>{}):0]).then(r=>{art=r[0];const again=()=>{buildFrame();draw()};again();if(document.fonts)document.fonts.ready.then(again)});
 }
 function render(){
   layer.innerHTML='';
