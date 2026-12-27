@@ -69,7 +69,7 @@ textarea{min-height:80px;resize:vertical}
 .shake{animation:shake .35s}
 @keyframes shake{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
 .top{display:flex;align-items:center;justify-content:space-between;gap:10px}
-.top .team{font-family:var(--f-display);font-size:1.15rem}
+.top>.btn{flex:none;white-space:nowrap}.top .team{font-family:var(--f-display);font-size:1.15rem}
 .lightbar{display:flex;gap:6px}
 .lightbar i{width:14px;height:14px;border-radius:50%;background:var(--line)}
 .lightbar i.lit{background:var(--c);box-shadow:0 0 10px var(--c)}
@@ -119,10 +119,10 @@ body.inworld{overflow:hidden}
 .hud.top{top:calc(env(safe-area-inset-top,0px) + 10px);left:12px;right:12px;display:flex;justify-content:space-between;align-items:flex-start;gap:8px}
 .hright{display:flex;gap:8px;align-items:center}
 .hpill{background:#1d2350d0;border:1px solid #ffffff2e;border-radius:14px;padding:6px 12px;color:var(--ink);box-shadow:0 4px 14px #0004}
-.hpill .team{font-family:var(--f-display);font-size:1.05rem}
+.hpill .team{font-family:var(--f-display);font-size:1.05rem;line-height:1.3;overflow-wrap:anywhere}.hpill .team.long{font-size:.86rem;line-height:1.2}.hud.top>.hpill{min-width:0}.hud.top>.hright{flex:none}
 .lightbar.hpill{padding:10px 12px}
 .hbtn{background:#1d2350d0;min-width:44px;min-height:44px;padding:0 12px;font-size:1.1rem}
-.guide{top:calc(env(safe-area-inset-top,0px) + 72px);left:12px;display:flex;flex-direction:column;gap:8px;max-width:min(300px,calc(100% - 60px))}
+.guide{top:calc(env(safe-area-inset-top,0px) + 84px);left:12px;display:flex;flex-direction:column;gap:8px;max-width:min(300px,calc(100% - 60px))}
 .guide .grow{display:flex;gap:10px;align-items:center}
 .guide b{display:block;font-size:.9rem;font-weight:600;color:#ffe9b8}
 .guide span{font-size:.82rem;color:var(--muted)}
@@ -416,16 +416,17 @@ if(langStored()&&langStored()!==LANG){try{localStorage.setItem(LANGKEY,LANG)}cat
    沒填或連不上時，留言只存在這支手機。 */
 const GB_URL='https://script.google.com/macros/s/AKfycbwfa5tW7ejN45cwACTyYMsU-QSLNjgSflkOHBQ-HhR4XRQh-5XBZIk5FxlK55nZ2QoJ/exec';
 const GBKEY='sfq-gb';
+const TMAX=20; /* 隊伍名稱最多幾個字 */
 const gbLocal=()=>{try{const a=JSON.parse(localStorage.getItem(GBKEY)||'[]');return Array.isArray(a)?a:[]}catch(e){return []}};
 async function gbLoad(){
   const mine=gbLocal().slice().reverse();
   if(!GB_URL)return {list:mine,shared:false};
   try{const ac=new AbortController(),t=setTimeout(()=>ac.abort(),8000);const r=await fetch(GB_URL+(GB_URL.includes('?')?'&':'?')+'t='+Date.now(),{signal:ac.signal});clearTimeout(t);
     const j=await r.json();const list=(j&&Array.isArray(j.list)?j.list:[]).filter(x=>x&&x.msg);
-    const seen=new Set(list.map(x=>x.name+'|'+x.msg));return {list:[...mine.filter(x=>Date.now()-x.t<10*60e3&&!seen.has(x.name+'|'+x.msg)),...list],shared:true}}
+    const key=x=>String(x.name||'').slice(0,12)+'|'+x.msg,seen=new Set(list.map(key));return {list:[...mine.filter(x=>Date.now()-x.t<10*60e3&&!seen.has(key(x))),...list],shared:true}}
   catch(e){return {list:mine,shared:false,err:true}}}
 async function gbSend(name,msg){
-  const item={t:Date.now(),name:String(name).slice(0,12),msg:String(msg).slice(0,60),lang:LANG};
+  const item={t:Date.now(),name:[...String(name)].slice(0,TMAX).join(''),msg:String(msg).slice(0,60),lang:LANG};
   const a=gbLocal();a.push(item);try{localStorage.setItem(GBKEY,JSON.stringify(a.slice(-30)))}catch(e){}
   if(GB_URL){try{await fetch(GB_URL,{method:'POST',mode:'no-cors',body:JSON.stringify(item)})}catch(e){return false}}
   return true}
@@ -542,7 +543,7 @@ function vLogin(){
   ${say('liang','Welcome to Shifen! I’m Hope. Five friends are each guarding a light, and you can visit them in any order. First, give your team a name!','proud')}
   <div class="card">
     <label for="team">Team name</label>
-    <input type="text" id="team" maxlength="12" placeholder="e.g. The Shifen Stars" value="${esc(S.team)}">
+    <input type="text" id="team" maxlength="${TMAX}" placeholder="e.g. The Shifen Stars" value="${esc(S.team)}" aria-describedby="tmc"><span class="wcnt" id="tmc"></span>
     <span>Team color</span>
     <div class="sw" id="tcs">${TEAMC.map(c=>`<button style="--s:${c}" data-c="${c}" class="${c===S.tc?'on':''}" aria-label="Team color"></button>`).join('')}</div>
     <p class="msg bad" id="m"></p>
@@ -552,7 +553,10 @@ function vLogin(){
   document.getElementById('langsw').onclick=()=>useLang(LANG==='zh'?'en':'zh');
   gbFill(document.getElementById('gbl'),'No messages yet. Finish the quest and your team can be the first to leave one!');
   app.querySelectorAll('#tcs button').forEach(b=>b.onclick=()=>{S.tc=b.dataset.c;app.querySelectorAll('#tcs button').forEach(x=>x.classList.toggle('on',x===b))});
-  document.getElementById('go').onclick=()=>{const t=document.getElementById('team').value.trim();if(!t){const m=document.getElementById('m');m.textContent='Please enter a team name first.';shake(m);return}S.team=t;save();go('intro')};
+  const ti=document.getElementById('team'),tc=document.getElementById('tmc'),cutT=v=>[...v].slice(0,TMAX).join('');
+  const tu=e=>{if(!(e&&e.isComposing)&&[...ti.value].length>TMAX)ti.value=cutT(ti.value);const n=[...ti.value].length;tc.textContent=`${Math.min(n,TMAX)} / ${TMAX}`;tc.classList.toggle('full',n>=TMAX)};
+  ti.oninput=tu;ti.addEventListener('compositionend',()=>tu());tu();
+  document.getElementById('go').onclick=()=>{const t=cutT(ti.value).trim();if(!t){const m=document.getElementById('m');m.textContent='Please enter a team name first.';shake(m);return}S.team=t;save();go('intro')};
 }
 
 /* ---------- 第一人稱插圖 ---------- */
@@ -758,7 +762,7 @@ function vLobby(){
       <div id="me" class="me"><i class="glow"></i><i class="shadow"></i><div class="mew" id="mew"><img src="${ART.liang.full}" alt="Hope (you)"></div><p class="mebub ${atStart?'low':''}" id="mebub">${esc(greet)}</p></div>
     </div>
     <div class="hud top">
-      <div class="hpill"><div class="tag">Game lobby</div><div class="team" style="color:${S.tc}">${esc(S.team)}</div></div>
+      <div class="hpill"><div class="tag">Game lobby</div><div class="team ${[...S.team].length>7?'long':''}" style="color:${S.tc}">${esc(S.team)}</div></div>
       <div class="hright"><div class="lightbar hpill" aria-label="${n} lights collected">${IDS.map(id=>`<i style="--c:${LC(id)}" class="${S.lights[id]?'lit':''}"></i>`).join('')}</div>
         <button class="btn ghost hbtn" id="menu" aria-label="Stations and settings">☰</button></div>
     </div>
@@ -1393,75 +1397,58 @@ const s4bridge=(el,next)=>{
   const N=12,rows=Array.from({length:N},()=>({good:Math.random()<.5?'L':'R',fall:{}}));
   let pos=0,miss=0,done=false,view=null;
   el.innerHTML=`<div class="card"><span class="tag">Activity</span><h3>Plank by Plank</h3>
-  <p>Look down: <b>those are your own feet!</b> The row with the <b>flashing yellow frame</b> is your next step. Tap left or right to step on the good plank. Loose planks are gray and cracked. A wrong step lowers your steadiness.</p>
-  <div class="br3d"><canvas id="br4" width="600" height="500" role="img" aria-label="First-person view: looking down at your own feet on the bridge. Each row ahead has a left and a right plank, and one of them is loose and cracked"></canvas></div>
+  <p>Help Hope hop across the bridge! <b>Hope shows where you are now.</b> The row with the <b>flashing yellow frame</b> is your next step. Tap left or right to jump to the good plank. Loose planks are grayer and cracked. A wrong step makes the bridge wobble and lowers your steadiness.</p>
+  <div class="br3d"><canvas id="br4" width="600" height="420" role="img" aria-label="Hope standing on the bridge: each row ahead has a left and a right plank, and one of them is loose and cracked"></canvas></div>
   <div class="row plk"><button class="btn" id="pl" aria-label="Step on the left plank">← Left</button><button class="btn" id="pr" aria-label="Step on the right plank">Right →</button></div>
   <div class="row" style="justify-content:space-around;text-align:center"><div><div class="count" id="c">0 / ${N}</div><span class="small muted">Rows crossed</span></div><div><div class="count" id="sv">—</div><span class="small muted">Steadiness</span></div></div>
   <p class="msg" id="m">Start with the first row. Look before you step!</p>
   <button class="btn block" id="b" hidden>We made it across</button></div>`;
   const cv=el.querySelector('#br4'),c=el.querySelector('#c'),sv=el.querySelector('#sv'),m=el.querySelector('#m'),b=el.querySelector('#b');
-  const SX={L:-.84,R:.84};
-  view=bridge3D(cv,{L:2*(N+1),rows,feet:true,eye:3.2,next:()=>done?0:pos+1});
+  const hero=new Image();hero.src=ART.liang.full;
+  const SX={L:-1.3,R:1.3};let at=[0,0];
+  view=bridge3D(cv,{L:2*(N+1),rows,cart:false,eye:4,hero,next:()=>done?0:pos+1});view.go(.6,true);
   const steady=()=>Math.round(100*N/(N+miss));
   const mark=()=>{cv.dataset.good=pos<N?rows[pos].good:''};mark();
   const OK=['Nice and steady!','Good, keep going!','Steady, steady…','Misty says: Amazing!'];
   const pick=side=>{if(done)return;const r=rows[pos];
     if(r.fall[side])return;
-    if(side!==r.good){miss++;view.jump([SX[side],2*(pos+1),1]);setTimeout(()=>{r.fall[side]=Math.max(r.fall[side],.02);view.stuck()},300);r.fall[side]=.001;m.className='msg bad';m.textContent='Crack! That plank was loose and it fell! The bridge wobbled. Try the other side.';sv.textContent=steady();shake(m);return}
-    pos++;c.textContent=`${pos} / ${N}`;sv.textContent=steady();view.jump([SX[side],2*pos]);m.className='msg ok';m.textContent=OK[pos%OK.length];mark();
-    if(pos>=N){done=true;view.jump([0,2*N+2.8]);el.querySelector('.plk').hidden=true;m.textContent=`You made it across! ${N} steps, steadiness ${steady()}.`;b.hidden=false;b.focus()}};
+    if(side!==r.good){miss++;view.jump([SX[side],2*(pos+1)],at);setTimeout(()=>{r.fall[side]=Math.max(r.fall[side],.02);view.stuck()},300);r.fall[side]=.001;m.className='msg bad';m.textContent='Crack! That plank was loose and it fell! The bridge wobbled. Try the other side.';sv.textContent=steady();shake(m);return}
+    pos++;c.textContent=`${pos} / ${N}`;sv.textContent=steady();at=[SX[side],2*pos];view.jump(at);view.go(2*pos+.6);m.className='msg ok';m.textContent=OK[pos%OK.length];mark();
+    if(pos>=N){done=true;view.jump([0,2*N+2.6]);view.go(2*N+3.2);el.querySelector('.plk').hidden=true;m.textContent=`You made it across! ${N} steps, steadiness ${steady()}.`;b.hidden=false;b.focus()}};
   el.querySelector('#pl').onclick=()=>pick('L');el.querySelector('#pr').onclick=()=>pick('R');
-  cv.onclick=e=>{const r=cv.getBoundingClientRect();pick((e.clientX-r.left)/r.width<view.mid()?'L':'R')};
+  cv.onclick=e=>{const r=cv.getBoundingClientRect();pick(e.clientX<r.left+r.width/2?'L':'R')};
   b.onclick=()=>{const avg=steady();onLeave=null;S.steps=N;S.steady=avg;give('steps',N);give('frame');
     toast(`Saved: ${N} steps across the bridge, steadiness ${avg}. Visit Rocky at the far end for a surprise!`);next()};
 };
 /* ---------- 第五關 小勇 ---------- */
 /* 3D 吊橋：鏡頭跟在煤車後面往前看。按準了煤車往前走，橋板從腳下往後滑，對岸的橋塔越來越近。
    用 canvas 畫透視圖：世界座標 x 左右、y 高度、z 往前（0 = 坑道這頭，L = 對岸） */
-const bridge3D=(cv,o={})=>{const L=o.L||100,rows=o.rows||null,x=cv.getContext('2d'),W=cv.width,H=cv.height,F=330,EYE=o.eye||2.6;
-  /* 低頭看腳時鏡頭往下傾（TILT），平常看前方 */
-  const TILT=o.feet?.52:0,TC=Math.cos(TILT),TS=Math.sin(TILT),HZ=o.feet?H/2-F*Math.tan(TILT):H*.36,CY=o.feet?H/2:HZ;
-  /* 自己的雙腳（踩木板用）：hx、hz 是站的位置，path 是接下來要踩的點；第三個數字是 1 表示只伸一隻腳去試、再縮回來 */
-  let hx=0,hz=0,path=[],hop=null;
-  const ease=u=>{u=Math.min(1,Math.max(0,u));return u*u*(3-2*u)};
-  const hopU=()=>hop?Math.min(1,(performance.now()-hop.t)/hop.ms):0;
-  /* 靠近目標那隻腳先跨，另一隻再跟上。回傳 [左右, 前後, 離地高度] */
-  const foot=s=>{const off=s*.37;if(!hop)return[hx+off,hz,0];
-    const lead=s===(hop.to[0]<hop.x?-1:1),u=hopU();let v,up;
-    if(hop.to[2]){if(!lead)return[hx+off,hz,0];v=u<.45?ease(u/.45):1-ease((u-.55)/.45);up=.55*Math.sin(Math.PI*Math.min(1,v))}
-    else{const w=lead?u/.6:(u-.4)/.6;v=ease(w);up=.6*Math.sin(Math.PI*v)}
-    return[hop.x+off+(hop.to[0]-hop.x)*v,hop.z+(hop.to[1]-hop.z)*v,up]};
-  const body=()=>{if(!hop)return[hx,hz,0];const u=hopU(),v=hop.to[2]?.18*Math.sin(Math.PI*u):ease(u);return[hop.x+(hop.to[0]-hop.x)*v,hop.z+(hop.to[1]-hop.z)*v,.1*Math.sin(Math.PI*u)]};
+const bridge3D=(cv,o={})=>{const L=o.L||100,rows=o.rows||null,x=cv.getContext('2d'),W=cv.width,H=cv.height,F=330,HZ=H*.36,EYE=o.eye||2.6;
+  /* 走在橋上的人（踩木板用）：hx、hz 是他站的位置，path 是接下來要跳去的點 */
+  let hx=0,hz=0,path=[],hop=null,face=1;const HOP=330;
   let z=0,goal=0,bump=0,shake=0,alive=true;
-  const P=(px,py,pz,cz)=>{const a=pz-cz,h=EYE-py,d=a*TC+h*TS;return d<=.2?null:[W/2+F*px/d,CY+F*(h*TC-a*TS)/d,d]};
+  const P=(px,py,pz,cz)=>{const d=pz-cz;return d<=.2?null:[W/2+F*px/d,HZ+F*(EYE-py)/d,d]};
   const sag=zz=>-1.2*Math.sin(Math.PI*Math.min(1,Math.max(0,zz/L)));
   const cab=zz=>1.6+7*Math.pow(2*zz/L-1,2);
   const fog=(c,d)=>{const k=Math.min(1,d/70);return `rgba(${c[0]+(242-c[0])*k|0},${c[1]+(190-c[1])*k|0},${c[2]+(150-c[2])*k|0},1)`};
   const line=(pts,col,w)=>{x.beginPath();let s=0;for(const p of pts){if(!p){s=0;continue}s++?x.lineTo(p[0],p[1]):x.moveTo(p[0],p[1])}x.strokeStyle=col;x.lineWidth=w;x.stroke()};
-  const draw=()=>{const bd=o.feet?body():null,cz=bd?bd[1]-2:z-6,cy=bd?sag(bd[1])+bd[2]:sag(z),cx0=bd?bd[0]*.45:0;
-    const g=x.createLinearGradient(0,0,0,H);g.addColorStop(0,'#5b4b9a');g.addColorStop(HZ/H-.005,'#f2a46e');g.addColorStop(HZ/H,'#4a8cbc');g.addColorStop(1,'#2d5f8a');x.fillStyle=g;x.fillRect(0,0,W,H);
+  const draw=()=>{const cz=z-6,cy=sag(z);
+    const g=x.createLinearGradient(0,0,0,H);g.addColorStop(0,'#5b4b9a');g.addColorStop(.355,'#f2a46e');g.addColorStop(.36,'#4a8cbc');g.addColorStop(1,'#2d5f8a');x.fillStyle=g;x.fillRect(0,0,W,H);
     x.fillStyle='#4c3f86';x.beginPath();x.moveTo(0,HZ);[[0,.6],[.12,.25],[.25,.5],[.4,.18],[.55,.45],[.7,.2],[.85,.5],[1,.3]].forEach(([u,v])=>x.lineTo(u*W,HZ-v*80));x.lineTo(W,HZ);x.fill();
-    const Q=(px,py,pz)=>P(px-cx0,py-cy,pz,cz);
-    /* 腳下的河水：一條條波光慢慢流過 */
-    if(o.feet){const t=performance.now()/1000;for(let j=Math.floor(cz/4)-1;j<Math.floor(cz/4)+24;j++)for(let i=-3;i<=3;i++){const r=Math.abs(Math.sin(j*12.9+i*78.2)*437.5)%1,u=((i*9+r*9+t*(1.2+r)+31.5)%63)-31.5,a=Q(u,-15,j*4+r*3),b=Q(u+2+r*3,-15,j*4+r*3);line([a,b],`rgba(200,232,246,${.16+.3*r})`,a?Math.max(1,46/a[2]):1)}}
+    const Q=(px,py,pz)=>P(px,py-cy,pz,cz);
     /* 對岸的地面 */
-    {const y=sag(L)-.2,q=[Q(-60,y,L),Q(60,y,L),Q(60,y,L+90),Q(-60,y,L+90)];if(q.every(Boolean)){x.fillStyle=fog([92,150,70],q[0][2]*.6);x.beginPath();q.forEach((p,i)=>i?x.lineTo(p[0],p[1]):x.moveTo(p[0],p[1]));x.fill();x.fillStyle=fog([122,90,58],q[0][2]*.6);if(o.feet){const r=[Q(-1.9,y,L),Q(1.9,y,L),Q(1.9,y,L+90),Q(-1.9,y,L+90)];x.beginPath();r.forEach((p,i)=>i?x.lineTo(p[0],p[1]):x.moveTo(p[0],p[1]));x.fill()}else x.fillRect(Math.max(0,q[0][0]),q[0][1],Math.min(W,q[1][0])-Math.max(0,q[0][0]),Math.max(4,120/q[0][2]))}}
+    {const y=sag(L)-.2,q=[Q(-60,y,L),Q(60,y,L),Q(60,y,L+90),Q(-60,y,L+90)];if(q.every(Boolean)){x.fillStyle=fog([92,150,70],q[0][2]*.6);x.beginPath();q.forEach((p,i)=>i?x.lineTo(p[0],p[1]):x.moveTo(p[0],p[1]));x.fill();x.fillStyle=fog([122,90,58],q[0][2]*.6);x.fillRect(Math.max(0,q[0][0]),q[0][1],Math.min(W,q[1][0])-Math.max(0,q[0][0]),Math.max(4,120/q[0][2]))}}
     /* 橋板：由遠到近畫。rows 有給的話是「踩木板」：每排左右兩塊，一塊好、一塊鬆，掉下去的就不畫 */
     const z0=Math.max(0,Math.floor(cz)+1);
     if(rows){const quad=(q,col)=>{if(!q.every(Boolean))return;x.fillStyle=col;x.beginPath();q.forEach((p,i)=>i?x.lineTo(p[0],p[1]):x.moveTo(p[0],p[1]));x.fill()};
-      for(const s of[-1.75,1.75])line(Array.from({length:L+1},(_,k)=>Q(s,sag(k)-.15,k)),'#4a3420',6);
+      for(const s of[-1.75,1.75])line([0,L].map(k=>Q(s,sag(k)-.15,k)),'#4a3420',4);
       /* 橋頭：還沒踩第一塊木板前站的地方 */
-      quad([Q(-1.9,0,-2.4),Q(1.9,0,-2.4),Q(1.9,sag(.8),.8),Q(-1.9,sag(.8),.8)],fog([122,90,58],6));
-      for(const k of[-1.6,-.8,0])line([Q(-1.9,0,k),Q(1.9,0,k)],'rgba(50,32,18,.45)',2);
-      for(let i=rows.length;i>=1;i--){const k=2*i;if(k<cz-1)continue;const r=rows[i-1];
+      quad([Q(-1.6,0,-1.2),Q(1.6,0,-1.2),Q(1.6,sag(.7),.7),Q(-1.6,sag(.7),.7)],fog([122,90,58],6));
+      for(let i=rows.length;i>=1;i--){const k=2*i;if(k<cz+.6)continue;const r=rows[i-1];
         for(const side of['L','R']){const dn=r.fall&&r.fall[side]||0;if(dn>=1)continue;const xa=side==='L'?-1.6:.08,xb=side==='L'?-.08:1.6,good=r.good===side;
           const y=sag(k)-(good?0:.08)-dn*3,d=good?0:.12;
           const q=[Q(xa,y+d,k-.55),Q(xb,y-d,k-.55),Q(xb,y-d,k+.55),Q(xa,y+d,k+.55)];
-          /* 木板的厚度、木紋和兩頭的釘子 */
-          quad([Q(xa,y+d,k-.55),Q(xb,y-d,k-.55),Q(xb,y-d-.16,k-.55),Q(xa,y+d-.16,k-.55)],good?'#5f3d20':'#3d342c');
-          quad(q,fog(good?(i%2?[176,122,70]:[160,110,62]):[104,94,84],q[0]?q[0][2]:1));
-          if(q.every(Boolean)&&q[0][2]<16){for(const g of[-.28,0,.27])line([Q(xa+.08,y+d*.9,k+g),Q((xa+xb)/2,y+.0,k+g+.05),Q(xb-.08,y-d*.9,k+g)],good?'rgba(88,54,26,.45)':'rgba(50,42,34,.45)',Math.max(1,7/q[0][2]));
-            x.fillStyle='#3a2a1c';for(const u of[xa+.14,xb-.14])for(const g of[-.36,.36]){const n=Q(u,y+(u<(xa+xb)/2?d:-d)*.8,k+g);if(n){x.beginPath();x.arc(n[0],n[1],11/n[2],0,7);x.fill()}}}
+          quad(q,fog(good?(i%2?[156,108,62]:[140,96,54]):[96,84,72],q[0]?q[0][2]:1));
           if(!good&&q.every(Boolean)){const m=(xa+xb)/2;line([Q(m-.5,y,k-.45),Q(m-.1,y,k-.1),Q(m-.35,y,k+.15),Q(m+.2,y,k+.45)],'rgba(20,14,8,.85)',Math.max(1,12/q[0][2]))}
           /* 下一步要選的那一排：黃色框一閃一閃 */
           if(i===(o.next?o.next():0)&&q.every(Boolean)){x.globalAlpha=.65+.35*Math.sin(performance.now()/180);line([...q,q[0]],'#ffe04a',5);x.globalAlpha=1}}}}
@@ -1472,36 +1459,17 @@ const bridge3D=(cv,o={})=>{const L=o.L||100,rows=o.rows||null,x=cv.getContext('2
       line(zs.map(k=>Q(s*2.1,cab(k)+sag(k)*.3,k)),'#3a2818',3);line(zs.map(k=>Q(s*1.8,sag(k)+1.1,k)),'#5a3e28',2);
       const hs=rows?2:3;for(let k=Math.ceil((cz+.5)/hs)*hs;k<=L;k+=hs){const a=Q(s*2.1,cab(k)+sag(k)*.3,k),b=Q(s*1.8,sag(k),k);if(a&&b){line([a,b],'rgba(58,40,24,.7)',1)}}}
     /* 兩頭的橋塔 */
-    for(const tz of[0,L])for(const s of[-1,1]){const a=Q(s*2.3,sag(tz)-1,tz),b=Q(s*2.3,o.feet?Math.min(9.5,EYE+cy+((tz-cz)*TC-.6)/TS):9.5,tz);if(a&&b){const w=Math.max(2,90/a[2]);x.fillStyle=fog([120,88,60],a[2]);x.fillRect(a[0]-w/2,b[1],w,a[1]-b[1])}}
+    for(const tz of[0,L])for(const s of[-1,1]){const a=Q(s*2.3,sag(tz)-1,tz),b=Q(s*2.3,9.5,tz);if(a&&b){const w=Math.max(2,90/a[2]);x.fillStyle=fog([120,88,60],a[2]);x.fillRect(a[0]-w/2,b[1],w,a[1]-b[1])}}
     {const a=Q(-2.3,9,L),b=Q(2.3,9,L);if(a&&b){x.fillStyle=fog([120,88,60],a[2]);x.fillRect(a[0],a[1]-Math.max(2,60/a[2]),b[0]-a[0],Math.max(2,60/a[2]))}
-     /* 低頭時看不到橋塔上面，牌子改放在對岸的地上 */
-     const s=o.feet?Q(0,1.4,L+3):Q(0,11.2,L);if(s){x.font=`700 ${Math.max(o.feet?22:11,Math.min(30,330/s[2]))}px sans-serif`;x.textAlign='center';x.lineWidth=4;x.strokeStyle='#2a1a05';x.fillStyle='#fff';x.strokeText(FARLBL,s[0],s[1]);x.fillText(FARLBL,s[0],s[1])}}
+     const s=Q(0,11.2,L);if(s){x.font=`700 ${Math.max(11,Math.min(30,330/s[2]))}px sans-serif`;x.textAlign='center';x.lineWidth=4;x.strokeStyle='#2a1a05';x.fillStyle='#fff';x.strokeText(FARLBL,s[0],s[1]);x.fillText(FARLBL,s[0],s[1])}}
     /* 煤車（固定在畫面下方，鏡頭跟著它走） */
-    if(o.feet){
-      /* 第一人稱：低頭看到自己的兩隻腳（小望的棕色靴子、黃鞋帶、白襪子） */
-      for(const s of[-1,1]){const f=foot(s),y=sag(f[1])+f[2],p=Q(f[0],y,f[1]),g=Q(f[0],sag(f[1]),f[1]);if(!p||!g)continue;
-        const k=F/p[2]*.62/60,gk=F/g[2];
-        x.fillStyle=`rgba(20,10,20,${.42-.2*Math.min(1,f[2])})`;x.beginPath();x.ellipse(g[0],g[1]+4,.36*gk,.5*gk,0,0,7);x.fill();
-        /* 小腿：從腳踝往畫面下緣 */
-        const ax=p[0],ay=p[1]+30*k,bx=W/2+s*92+(p[0]-W/2)*.35,by=H+60;
-        const lg=x.createLinearGradient(ax-30*k,0,ax+34*k,0);lg.addColorStop(0,'#f3b98c');lg.addColorStop(.45,'#ffdcb8');lg.addColorStop(1,'#e8a679');
-        x.fillStyle=lg;x.beginPath();x.moveTo(ax-19*k,ay);x.lineTo(ax+19*k,ay);x.lineTo(bx+42*k,by);x.lineTo(bx-42*k,by);x.fill();
-        x.save();x.translate(p[0],p[1]);x.scale(k*s,k);x.rotate(.09);x.lineJoin=x.lineCap='round';
-        /* 鞋底、鞋身、鞋頭 */
-        x.fillStyle='#38221a';x.beginPath();x.moveTo(-26,34);x.bezierCurveTo(-34,0,-38,-52,-4,-56);x.bezierCurveTo(36,-56,38,-6,28,34);x.closePath();x.fill();
-        const b=x.createLinearGradient(-30,-50,30,30);b.addColorStop(0,'#a06a48');b.addColorStop(.5,'#7d4c33');b.addColorStop(1,'#57321f');
-        x.fillStyle=b;x.beginPath();x.moveTo(-24,34);x.bezierCurveTo(-30,0,-33,-47,-3,-50);x.bezierCurveTo(31,-50,33,-6,25,34);x.closePath();x.fill();
-        x.strokeStyle='rgba(45,24,14,.7)';x.lineWidth=2.5;x.beginPath();x.moveTo(-28,-16);x.quadraticCurveTo(0,-32,29,-14);x.stroke();
-        x.fillStyle='rgba(255,226,190,.38)';x.beginPath();x.ellipse(-10,-37,9,5,-.4,0,7);x.fill();
-        /* 鞋舌和黃鞋帶 */
-        x.fillStyle='#633b27';x.beginPath();x.moveTo(-13,30);x.lineTo(-10,-17);x.quadraticCurveTo(0,-24,11,-17);x.lineTo(14,30);x.fill();
-        x.strokeStyle='#ffc52e';x.lineWidth=4;for(const v of[-12,-1,10]){x.beginPath();x.moveTo(-13,v);x.lineTo(13,v+7);x.moveTo(13,v);x.lineTo(-13,v+7);x.stroke()}
-        x.lineWidth=3.5;x.beginPath();x.ellipse(-9,-16,9,5,.5,0,7);x.stroke();x.beginPath();x.ellipse(10,-16,9,5,-.5,0,7);x.stroke();
-        /* 靴口和襪子 */
-        x.fillStyle='#4a2a1b';x.beginPath();x.ellipse(0,31,29,13,0,0,7);x.fill();
-        x.fillStyle='#fff6e6';x.beginPath();x.ellipse(0,32,23,10,0,0,7);x.fill();x.fillRect(-22,32,44,16);
-        x.strokeStyle='rgba(190,160,130,.6)';x.lineWidth=2;for(const u of[-13,-4,5,14]){x.beginPath();x.moveTo(u,36);x.lineTo(u,47);x.stroke()}
-        x.restore()}
+    if(o.cart===false){if(o.hero){const now=performance.now();let up=0,sq=1,gx=hx,gz=hz;
+        if(hop){const u=Math.min(1,(now-hop.t)/HOP);gx=hop.x+(hop.to[0]-hop.x)*u;gz=hop.z+(hop.to[1]-hop.z)*u;up=1.15*4*u*(1-u);sq=1+.1*Math.sin(Math.PI*u)}
+        else{const b=Math.abs(Math.sin(now/260));up=.16*b;sq=.95+.07*b}
+        const y0=sag(gz),p=Q(gx,y0,gz),im=o.hero;
+        if(p){const s=F/p[2],h=1.8*s*sq,w=(im.naturalWidth?1.8*s*im.naturalWidth/im.naturalHeight:s)/Math.sqrt(sq);
+          x.fillStyle='rgba(20,10,30,.4)';x.beginPath();x.ellipse(p[0],p[1],w*.36*(1-up*.3),s*.1,0,0,7);x.fill();
+          if(im.complete&&im.naturalWidth){x.save();x.translate(p[0],p[1]-up*s);x.scale(face,1);x.shadowColor='#ffcf7a';x.shadowBlur=14;x.drawImage(im,-w/2,-h+3,w,h);x.restore()}}}
       if(Math.abs(shake)>.3){const im=x.getImageData(0,0,W,H);x.putImageData(im,shake,0)}return}
     const cx=W/2+shake,by=H-34-bump*10;x.save();x.translate(cx,by);
     x.fillStyle='#2c2f33';x.beginPath();x.moveTo(-70,-58);x.lineTo(70,-58);x.lineTo(58,0);x.lineTo(-58,0);x.fill();
@@ -1511,11 +1479,11 @@ const bridge3D=(cv,o={})=>{const L=o.L||100,rows=o.rows||null,x=cv.getContext('2
     x.fillStyle='#2a2a2a';for(const u of[-44,44]){x.beginPath();x.ellipse(u,2,12,9,0,0,7);x.fill()}
     x.restore()};
   const loop=()=>{if(!alive||!cv.isConnected){alive=false;return}
-    if(hop&&hopU()>=1){if(!hop.to[2]){hx=hop.to[0];hz=hop.to[1]}hop=null}
-    if(!hop&&path.length){const to=path.shift();hop={x:hx,z:hz,to,t:performance.now(),ms:(to[2]?620:460)/(1+path.length)}}
+    if(hop&&performance.now()-hop.t>=HOP){hx=hop.to[0];hz=hop.to[1];hop=null}
+    if(!hop&&path.length){const to=path.shift();if(to[0]!==hx)face=to[0]>hx?-1:1;hop={x:hx,z:hz,to,t:performance.now()}}
     z+=(goal-z)*.12;bump*=.85;shake*=-.8;if(rows)for(const r of rows)if(r.fall)for(const s in r.fall)if(r.fall[s]>.01&&r.fall[s]<1)r.fall[s]=Math.min(1,r.fall[s]+.04);draw();requestAnimationFrame(loop)};
   loop();
-  return{jump:(...pts)=>{path.push(...pts)},mid:()=>{const b=body(),p=P(-b[0]*.45,0,b[1]+2,b[1]-2);return p[0]/W},go:(zz,now)=>{goal=zz;if(now)z=zz},set:(p,now)=>{goal=L*Math.min(100,p)/100-.01;if(now)z=goal},bump:()=>{bump=1},stuck:()=>{shake=8},stop:()=>{alive=false}}};
+  return{jump:(...pts)=>{path.push(...pts)},go:(zz,now)=>{goal=zz;if(now)z=zz},set:(p,now)=>{goal=L*Math.min(100,p)/100-.01;if(now)z=goal},bump:()=>{bump=1},stuck:()=>{shake=8},stop:()=>{alive=false}}};
 const FARLBL='Far side';const s5push=(el,next)=>{
   /* 跟節奏一起喊「嘿—咻！」：外圈縮到剛好碰到中間的圈時按下去。按得準推得遠，連續按準有加分 */
   let view=null,prog=0,done=false,live=false,due=0,T=1300,combo=0,best=0,tick=null,wait=null;
