@@ -277,6 +277,9 @@ body.inworld{overflow:hidden}
 .beat .bt-core{position:absolute;inset:50px;border-radius:50%;background:var(--glow);color:#2a1a05;display:grid;place-items:center;font-size:2rem;font-weight:800;transition:transform .12s,background .2s}
 .beat .bt-ring{position:absolute;inset:44px;border-radius:50%;border:6px solid var(--ink);opacity:.85;pointer-events:none}
 .beat.hit .bt-core{transform:scale(1.15)}.beat.miss .bt-core{background:var(--card2);color:var(--ink)}
+.beat .bt-core.en{font-size:1.5rem}.beat.now .bt-ring{border-color:#5fe08a;border-width:9px;opacity:1;box-shadow:0 0 18px #5fe08a}
+.how{margin:0;padding-left:1.5em;display:flex;flex-direction:column;gap:6px}.how li::marker{color:var(--glow);font-weight:700}
+.how3{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.how3 figure{margin:0;padding:8px 4px;text-align:center;font-size:.88rem;line-height:1.35;border:2px solid var(--line);border-radius:14px;background:var(--sky)}.how3 .yes{border-color:#5fe08a;font-weight:700}.how3 svg{width:72px;height:72px}
 .combo{text-align:center;font-weight:700;color:var(--glow);min-height:1.5em}
 .gearpic{position:relative}.gearpic .pic{display:block;width:100%;height:auto}.gearpic svg{position:absolute;inset:0;width:100%;height:100%;border-radius:12px;pointer-events:none}
 .br3d{position:relative}.plk{gap:10px;margin:10px 0}.plk .btn{flex:1;font-size:1.25rem;min-height:64px}.br3d canvas{display:block;width:100%;height:auto;border-radius:12px}
@@ -323,7 +326,8 @@ body.inworld{overflow:hidden}
 .hslot{font:inherit;font-size:.9rem;min-height:44px;border-radius:12px;border:1px dashed var(--line);background:var(--card2);color:var(--muted);cursor:pointer;padding:6px}
 .hslot.got{border:1px solid var(--ok);background:color-mix(in srgb,var(--ok) 25%,var(--card2));color:var(--ink);cursor:default}
 .qsvg{display:block;width:100%;height:auto;border-radius:12px;touch-action:manipulation}
-.lantern-prev span{width:74px;height:84px;font-size:.78rem;line-height:1.35;padding:2px 9px;box-sizing:border-box;overflow-wrap:anywhere}.face .sw{display:grid;grid-template-columns:repeat(8,1fr);gap:6px}.face .sw button{width:100%;max-width:40px;height:auto;aspect-ratio:1;justify-self:center;min-width:0}.wcnt{display:block;text-align:right;font-size:.85rem;color:var(--muted);margin-top:-6px}.wcnt.full{color:var(--glow)}.mats{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}.matc.chip{position:relative;display:flex;flex-direction:column;align-items:center;gap:4px;margin:0;padding:10px 8px;border-radius:16px;border-width:3px;min-width:0;text-align:center;line-height:1.35}.matc svg{width:100%;max-width:124px;height:84px;display:block}.matc.chip.on{background:#5a66bd;color:var(--ink);border-color:var(--glow)}.matc.on::after{content:"✓";position:absolute;right:6px;top:6px;width:26px;height:26px;border-radius:50%;background:var(--glow);color:#2a1a05;font-weight:700;display:grid;place-items:center}.l3,.l3 canvas,.l3hand{position:absolute;inset:0;width:100%;height:100%}.pov .l3hand{height:100%;pointer-events:none}.l3 canvas{display:block;cursor:grab;touch-action:pan-y;outline:none}.l3 canvas:active{cursor:grabbing}.l3 canvas:focus-visible{box-shadow:inset 0 0 0 3px var(--glow);border-radius:16px}.l3dots{position:absolute;left:50%;transform:translateX(-50%);bottom:6px;display:flex;gap:4px;background:#0e1330b0;border-radius:20px;padding:0 6px}.l3dots button{width:36px;height:36px;padding:0;border:0;background:none;display:grid;place-items:center;cursor:pointer}.l3dots button::before{content:"";width:14px;height:14px;border-radius:50%;background:var(--s);border:2px solid #ffffff80}.l3dots button[aria-pressed=true]::before{border-color:#fff;transform:scale(1.35)}.l3.fly .l3dots{opacity:0;transition:opacity .4s}.stumps{display:grid;grid-template-columns:repeat(2,124px);gap:6px 14px;justify-content:center;margin:8px 0}.stump{padding:0;border:0;background:none;width:124px;height:124px;cursor:grab;touch-action:none;-webkit-user-select:none;user-select:none}.stump svg,.sslot svg{width:100%;height:100%;display:block;pointer-events:none}.stgone{width:124px;height:124px}.stghost{position:fixed;z-index:80;pointer-events:none;width:90px;height:90px;filter:drop-shadow(0 10px 14px rgba(0,0,0,.5))}.sline{display:flex;align-items:center;gap:8px;font-size:.88rem;color:var(--muted)}.sline i{flex:1;height:2px;background:linear-gradient(90deg,#7b87cc,var(--glow))}.sslots{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:6px 0 12px}.sslot{aspect-ratio:1;padding:2px;border:2px dashed #7b87cc;border-radius:14px;background:#2c3870;color:var(--muted);font:inherit;font-family:var(--f-display);font-size:1.3rem;position:relative;min-width:0}.sslot.over{border-color:var(--glow);background:#3b4788}.sslot.good{border:3px solid #7fd08a}.sslot b{position:absolute;left:50%;bottom:-9px;transform:translateX(-50%);white-space:nowrap;background:var(--glow);color:#2a1a05;border-radius:9px;padding:0 8px;font-size:.85rem;font-weight:400;line-height:1.5}
+.lantern-prev span{width:74px;height:84px;font-size:.78rem;line-height:1.35;padding:2px 9px;box-sizing:border-box;overflow-wrap:anywhere}.face .sw{display:grid;grid-template-columns:repeat(8,1fr);gap:6px}.face .sw button{width:100%;max-width:40px;height:auto;aspect-ratio:1;justify-self:center;min-width:0}.wcnt{display:block;text-align:right;font-size:.85rem;color:var(--muted);margin-top:-6px}.wcnt.full{color:var(--glow)}.mats{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}.matc.chip{position:relative;display:flex;flex-direction:column;align-items:center;gap:4px;margin:0;padding:10px 8px;border-radius:16px;border-width:3px;min-width:0;text-align:center;line-height:1.35}.matc svg{width:100%;max-width:124px;height:84px;display:block}.matc.chip.on{background:#5a66bd;color:var(--ink);border-color:var(--glow)}.matc.on::after{content:"✓";position:absolute;right:6px;top:6px;width:26px;height:26px;border-radius:50%;background:var(--glow);color:#2a1a05;font-weight:700;display:grid;place-items:center}.l3,.l3 canvas,.l3hand{position:absolute;inset:0;width:100%;height:100%}.pov .l3hand{height:100%;pointer-events:none}.l3 canvas{display:block;cursor:grab;touch-action:pan-y;outline:none}.l3 canvas:active{cursor:grabbing}.l3 canvas:focus-visible{box-shadow:inset 0 0 0 3px var(--glow);border-radius:16px}.l3dots{position:absolute;left:50%;transform:translateX(-50%);bottom:6px;display:flex;gap:0;background:#0e1330b0;border-radius:20px;padding:0 4px}.l3dots button{width:29px;height:36px;padding:0;border:0;background:none;display:grid;place-items:center;cursor:pointer}.l3dots button::before{content:"";width:14px;height:14px;border-radius:50%;background:var(--s);border:2px solid #ffffff80}.l3dots button[aria-pressed=true]::before{border-color:#fff;transform:scale(1.35)}.l3.fly .l3dots{opacity:0;transition:opacity .4s}.stumps{display:grid;grid-template-columns:repeat(2,124px);gap:6px 14px;justify-content:center;margin:8px 0}.stump{padding:0;border:0;background:none;width:124px;height:124px;cursor:grab;touch-action:none;-webkit-user-select:none;user-select:none}.stump svg,.sslot svg{width:100%;height:100%;display:block;pointer-events:none}.stgone{width:124px;height:124px}.stghost{position:fixed;z-index:80;pointer-events:none;width:90px;height:90px;filter:drop-shadow(0 10px 14px rgba(0,0,0,.5))}.sline{display:flex;align-items:center;gap:8px;font-size:.88rem;color:var(--muted)}.sline i{flex:1;height:2px;background:linear-gradient(90deg,#7b87cc,var(--glow))}.sslots{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:6px 0 12px}.sslot{aspect-ratio:1;padding:2px;border:2px dashed #7b87cc;border-radius:14px;background:#2c3870;color:var(--muted);font:inherit;font-family:var(--f-display);font-size:1.3rem;position:relative;min-width:0}.sslot.over{border-color:var(--glow);background:#3b4788}.sslot.good{border:3px solid #7fd08a}.sslot b{position:absolute;left:50%;bottom:-9px;transform:translateX(-50%);white-space:nowrap;background:var(--glow);color:#2a1a05;border-radius:9px;padding:0 8px;font-size:.85rem;font-weight:400;line-height:1.5}
+.pick4{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;margin-bottom:12px}.pick4 button{font:inherit;color:var(--ink);background:none;border:2px solid transparent;border-radius:12px;padding:6px 2px 3px;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:3px;min-width:0}.pick4 button span{width:100%;max-width:92px;padding:2px 3px;font-size:.75rem}.pick4.en button span{font-size:.66rem;padding:2px 6px}.pick4 button i{font-style:normal;font-size:.8rem;line-height:1.2}.pick4 button.on{border-color:var(--glow);background:#ffffff1a}.pick4 button.on i{color:var(--glow);font-weight:700}.edit4{position:relative}.edit4::before{content:"";position:absolute;top:-9px;left:calc(12.5% + var(--n)*25% - 9px);border:9px solid transparent;border-top:0;border-bottom-color:var(--card2)}
 .fern{cursor:pointer;transition:transform .3s;border-radius:12px}.fern.turn{transform:scaleX(0)}
 .fern:focus-visible{outline:3px solid var(--glow);outline-offset:2px}
 .blanks{display:flex;justify-content:center;gap:10px;margin:6px 0}
@@ -499,7 +503,7 @@ const COLORS=[['紅','#e8553e','平安健康'],['黃','#f2c230','財運亨通'],
 const TEAMC=['#ff7a5c','#f2b844','#6fc07f','#4fd0d6','#76a6ff','#c49bf0'];
 
 let S=fresh();
-function fresh(){return{team:'',tc:TEAMC[0],intro:false,lights:{},items:{},lantern:null,released:false,steps:0,steady:null,wish:'',finished:false}}
+function fresh(){return{team:'',tc:TEAMC[0],intro:false,lights:{},items:{},lantern:null,released:false,steps:0,steady:null,finished:false}}
 try{const r=localStorage.getItem('sfq-v1');if(r)S=Object.assign(fresh(),JSON.parse(r))}catch(e){}
 function save(){try{localStorage.setItem('sfq-v1',JSON.stringify(S))}catch(e){}}
 let view=!langStored()?'lang':S.team?(S.intro||Object.keys(S.lights).length?'lobby':'intro'):'login', cur=null, stepIdx=0, bagTab='codex', resetArm=false, onLeave=null;
@@ -633,7 +637,7 @@ function lantern3D(box,faces){
   /* 毛筆字型下載好再重畫一次 */
   const words=faces.map(f=>f.w||COLORS[f.c][2]).join('');
   if(document.fonts&&document.fonts.load)Promise.all(['Caveat Brush','LXGW WenKai TC'].map(n=>document.fonts.load(`700 90px "${n}"`,words).catch(()=>0))).then(()=>{if(cv.isConnected&&!gl.isContextLost())paint()});
-  const LEAN=.2;let yaw=LEAN-.9,goal=LEAN,face=0,drag=null,last=performance.now(),rest=0,fly=0,t0=last;
+  const LEAN=.2;let yaw=LEAN-.9,goal=LEAN,face=0,drag=null,last=performance.now(),rest=0,fly=0,t0=last,spin=false,turned=0,onTurn=null;const FLYMS=4300;
   const dots=[...box.querySelectorAll('.l3dots button')],mark=()=>{face=((Math.round((LEAN-goal)/H)%4)+4)%4;dots.forEach((d,i)=>d.setAttribute('aria-pressed',i===face))};
   const snap=v=>{goal=LEAN-Math.round((LEAN-v)/H)*H;rest=0;mark()};
   const turn=n=>{goal-=n*H;rest=0;mark()};
@@ -645,11 +649,14 @@ function lantern3D(box,faces){
   const draw=now=>{
     if(!cv.isConnected){const x=gl.getExtension('WEBGL_lose_context');if(x)x.loseContext();return}
     const gap=Math.min(1,(now-last)/1000),dt=Math.min(.05,gap);last=now;const T=(now-t0)/1000;
-    if(!drag&&!fly){rest+=gap;if(!calm&&rest>2.6)turn(1);yaw+=(goal-yaw)*Math.min(1,dt*4.5)}
-    if(fly)yaw-=dt*1.1;
+    if(!drag&&!fly){rest+=gap;
+      /* 結局：自己一直轉圈，轉滿一圈就通知要放飛；手指碰過會先停一下再繼續 */
+      if(spin&&rest>0){const a=Math.min(.6,gap)*.8;yaw-=a;goal=yaw;mark();turned+=a;if(turned>=4*H&&onTurn){const f=onTurn;onTurn=null;f()}}
+      else{if(!spin&&!calm&&rest>2.6)turn(1);yaw+=(goal-yaw)*Math.min(1,dt*4.5)}}
+    if(fly)yaw-=dt*2.4;
     const w=Math.round(cv.clientWidth*Math.min(2,devicePixelRatio||1)),h=Math.round(cv.clientHeight*Math.min(2,devicePixelRatio||1));if(w&&(cv.width!==w||cv.height!==h)){cv.width=w;cv.height=h}
-    const u=fly?Math.min(1,(now-fly)/3300):0,e=u*u*(3-2*u),k=.92+.08*Math.sin(T*9)+.05*Math.sin(T*23),F=[3.05*cv.height/cv.width,3.05];
-    const O=[.05+Math.sin(u*5)*.7*u,.52+(calm?0:Math.sin(T*1.3)*.035)+e*4.1,-6.6-15*u*u],R=[yaw,-.4+.25*e,.05+Math.sin(T*.9)*.02+Math.sin(u*7)*.06];
+    const u=fly?Math.min(1,(now-fly)/FLYMS):0,e=u*u*(3-2*u),k=.92+.08*Math.sin(T*9)+.05*Math.sin(T*23),F=[3.05*cv.height/cv.width,3.05];
+    const O=[.05+Math.sin(u*5)*.7*u,.41+(calm?0:Math.sin(T*1.3)*.035)+e*4.1,-5.75-15*u*u],R=[yaw,-.4+.25*e,.05+Math.sin(T*.9)*.02+Math.sin(u*7)*.06];
     gl.viewport(0,0,cv.width,cv.height);gl.clearColor(0,0,0,0);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
     const quad=(C,Z,W)=>{gl.useProgram(pb);gl.bindBuffer(gl.ARRAY_BUFFER,qb);const a=gl.getAttribLocation(pb,'q');gl.enableVertexAttribArray(a);gl.vertexAttribPointer(a,2,gl.FLOAT,false,0,0);gl.uniform3fv(ub.C,C);gl.uniform2fv(ub.Z,Z);gl.uniform2fv(ub.F,F);gl.uniform1f(ub.K,W?T*.3:k);gl.uniform1f(ub.W,W);gl.enable(gl.BLEND);gl.blendFunc(gl.ONE,gl.ONE_MINUS_SRC_ALPHA);gl.drawArrays(gl.TRIANGLE_STRIP,0,4);gl.disable(gl.BLEND);gl.disableVertexAttribArray(a)};
     gl.disable(gl.DEPTH_TEST);quad([O[0],O[1]-.1,O[2]],[2.1,2.2],0);gl.enable(gl.DEPTH_TEST);
@@ -658,8 +665,7 @@ function lantern3D(box,faces){
     const y=-1.1;quad([O[0]-Math.sin(R[2])*y,O[1]+Math.cos(R[1])*y,O[2]+Math.sin(R[1])*y],[.17,.2*k],1);
     requestAnimationFrame(draw)};
   mark();requestAnimationFrame(draw);
-  return {fly(){drag=null;fly=performance.now()},look(v){yaw=goal=v;rest=-99},get face(){return face}}}
-function skyLanterns(pts){return pts.map(([x,y,s])=>`<path d="M-6 -8 L6 -8 L4 8 L-4 8Z" fill="#ffcf7a" transform="translate(${x} ${y}) scale(${s||1})" style="filter:drop-shadow(0 0 4px #ffb54a)"/>`).join('')}
+  return {spin(cb){if(calm)return false;spin=true;onTurn=cb;rest=.01;return true},fly(){drag=null;fly=performance.now()},look(v){yaw=goal=v;rest=-99},get face(){return face}}}
 function bridgeInner(off){
   const cab=(t)=>{const a=(1-t)**2,b=2*(1-t)*t,c=t*t;return [a*36+b*110+c*151,a*14+b*90+c*96]};
   const hang=[.12,.26,.4,.54,.68,.82].map(t=>{const [bx,by]=cab(t),rx=30+120*t,ry=168-66*t;return `<line x1="${bx.toFixed(1)}" y1="${by.toFixed(1)}" x2="${rx.toFixed(1)}" y2="${ry.toFixed(1)}"/><line x1="${(320-bx).toFixed(1)}" y1="${by.toFixed(1)}" x2="${(320-rx).toFixed(1)}" y2="${ry.toFixed(1)}"/>`}).join('');
@@ -1003,7 +1009,7 @@ const DIALOG={
 const FINALE=[['liang','五道光……全部回來了！','surprised'],
   ['s1','百年之光，送給下一個一百年。','proud'],['s2','平安之光，讓山林也平安。','happy'],['s3','鐵道之光，載著大家的願望。','proud'],
   ['s4','吊橋之光，跟著河水流向遠方。','happy'],['s5','煤礦之光，照亮最黑的地方。','proud'],
-  ['liang','{team}，謝謝你們！大天燈要醒來了。寫下全隊的願望，把我們做的天燈一起放上天吧！','proud']];
+  ['liang','{team}，謝謝你們！大天燈要醒來了。看，我們做的天燈，要帶著大家的願望飛上天了！','proud']];
 
 /* ---------- 序章：主角是誰、為什麼要闖關 ---------- */
 const PROLOGUE=[
@@ -1268,21 +1274,24 @@ const s2order=(el,next)=>{
   set();
 };
 const WMAX=10; /* 天燈每一面的願望最多幾個字 */
+/* 上面四面天燈，點哪一面，下面的框就換成那一面的顏色和願望 */
 const s2design=(el,next)=>{
-  const faces=S.lantern?S.lantern.map(f=>({...f})):[0,1,2,3].map(i=>({c:[0,1,4,6][i],w:''})),cut=v=>[...v].slice(0,WMAX).join('');
-  const draw=()=>{
-    el.innerHTML=`<div class="card"><span class="tag">體驗</span><h3>設計我們的天燈</h3><p class="small muted">每一面選一個顏色，寫一個願望，<b>最多 10 個字</b>。顏色寓意是老街常見的說法。</p>
-    <div class="lantern-prev">${faces.map(f=>`<span style="--s:${COLORS[f.c][1]}">${esc(f.w||COLORS[f.c][2])}</span>`).join('')}</div>
-    ${faces.map((f,i)=>`<div class="face"><b>第 ${i+1} 面：${COLORS[f.c][0]}色・${COLORS[f.c][2]}</b>
-      <div class="sw">${COLORS.map((c,j)=>`<button style="--s:${c[1]}" data-f="${i}" data-c="${j}" class="${j===f.c?'on':''}" aria-label="${c[0]}色 ${c[2]}"></button>`).join('')}</div>
-      <input type="text" id="w${i}" maxlength="${WMAX}" placeholder="寫下願望（10 字內）" value="${esc(f.w)}" aria-describedby="wc${i}"><span class="wcnt" id="wc${i}"></span></div>`).join('')}
+  const faces=S.lantern?S.lantern.map(f=>({...f})):[0,1,2,3].map(i=>({c:[0,1,4,6][i],w:''})),cut=v=>[...v].slice(0,WMAX).join('');let at=0;
+  const keep=()=>{const w=el.querySelector('#w'+at);if(w)faces[at].w=cut(w.value)};
+  const draw=()=>{const f=faces[at],i=at;
+    el.innerHTML=`<div class="card"><span class="tag">體驗</span><h3>設計我們的天燈</h3><p class="small muted"><b>點一面天燈</b>，在下面選顏色、寫願望，<b>最多 10 個字</b>。顏色寓意是老街常見的說法。</p>
+    <div class="lantern-prev pick4 ${LANG==='en'?'en':''}">${faces.map((f,i)=>`<button class="${i===at?'on':''}" data-p="${i}" aria-pressed="${i===at}" aria-label="設計第 ${i+1} 面"><span style="--s:${COLORS[f.c][1]}">${esc(f.w||COLORS[f.c][2])}</span><i>${i+1}</i></button>`).join('')}</div>
+    <div class="face edit4" style="--n:${i}"><b>第 ${i+1} 面：${COLORS[f.c][0]}色・${COLORS[f.c][2]}</b>
+      <div class="sw">${COLORS.map((c,j)=>`<button style="--s:${c[1]}" data-c="${j}" class="${j===f.c?'on':''}" aria-label="${c[0]}色 ${c[2]}"></button>`).join('')}</div>
+      <input type="text" id="w${i}" maxlength="${WMAX}" placeholder="寫下願望（10 字內）" value="${esc(f.w)}" aria-describedby="wc${i}"><span class="wcnt" id="wc${i}"></span></div>
     <button class="btn block" id="b">收進背包（先不放）</button></div>`;
-    el.querySelectorAll('.sw button').forEach(b=>b.onclick=()=>{faces.forEach((f,i)=>f.w=cut(el.querySelector('#w'+i).value));faces[+b.dataset.f].c=+b.dataset.c;draw()});
+    el.querySelectorAll('.pick4 button').forEach(b=>b.onclick=()=>{keep();at=+b.dataset.p;draw();el.querySelector(`.pick4 [data-p="${at}"]`).focus({preventScroll:true})});
+    el.querySelectorAll('.sw button').forEach(b=>b.onclick=()=>{keep();f.c=+b.dataset.c;draw();el.querySelector(`.sw [data-c="${f.c}"]`).focus({preventScroll:true})});
     /* 顯示字數；注音打字打到一半先不擋，選好字再切掉超過的 */
-    faces.forEach((f,i)=>{const w=el.querySelector('#w'+i),c=el.querySelector('#wc'+i),pv=el.querySelectorAll('.lantern-prev span')[i];
-      const upd=e=>{if(!(e&&e.isComposing)&&[...w.value].length>WMAX)w.value=cut(w.value);const n=[...w.value].length;c.textContent=`${Math.min(n,WMAX)} / ${WMAX} 字`;c.classList.toggle('full',n>=WMAX);pv.textContent=cut(w.value).trim()||COLORS[f.c][2]};
-      w.addEventListener('input',upd);w.addEventListener('compositionend',()=>upd());upd()});
-    el.querySelector('#b').onclick=()=>{faces.forEach((f,i)=>f.w=cut(el.querySelector('#w'+i).value.trim()));S.lantern=faces;S.released=false;delete S.items.flown;give('lantern');toast('天燈收進背包了！五道光到齊後，回天燈廣場放飛。');next()};
+    const w=el.querySelector('#w'+i),c=el.querySelector('#wc'+i),pv=el.querySelectorAll('.lantern-prev span')[i];
+    const upd=e=>{if(!(e&&e.isComposing)&&[...w.value].length>WMAX)w.value=cut(w.value);const n=[...w.value].length;c.textContent=`${Math.min(n,WMAX)} / ${WMAX} 字`;c.classList.toggle('full',n>=WMAX);pv.textContent=cut(w.value).trim()||COLORS[f.c][2]};
+    w.addEventListener('input',upd);w.addEventListener('compositionend',()=>upd());upd();
+    el.querySelector('#b').onclick=()=>{keep();faces.forEach(f=>f.w=f.w.trim());S.lantern=faces;S.released=false;delete S.items.flown;give('lantern');toast('天燈收進背包了！五道光到齊後，回天燈廣場放飛。');next()};
   };draw();
 };
 
@@ -1384,22 +1393,24 @@ const s4bridge=(el,next)=>{
   const N=12,rows=Array.from({length:N},()=>({good:Math.random()<.5?'L':'R',fall:{}}));
   let pos=0,miss=0,done=false,view=null;
   el.innerHTML=`<div class="card"><span class="tag">體驗</span><h3>踩木板過橋</h3>
-  <p>吊橋上有些木板鬆掉了！看清楚前面那一排，<b>點左邊或右邊</b>，踩上好的那塊木板。鬆的木板顏色比較灰、上面有裂痕。踩錯了橋會晃，穩定度就會變低。</p>
-  <div class="br3d"><canvas id="br4" width="600" height="340" role="img" aria-label="走在吊橋上往前看：每一排有左右兩塊木板，其中一塊鬆掉了，有裂痕"></canvas></div>
+  <p>幫小望跳過吊橋！<b>小望站的地方，就是你們現在的位置</b>。前面<b>閃黃框</b>的那一排是下一步，點左邊或右邊，跳到好的那塊木板。鬆的木板比較灰、上面有裂痕，踩錯了橋會晃，穩定度就會變低。</p>
+  <div class="br3d"><canvas id="br4" width="600" height="420" role="img" aria-label="小望站在吊橋上：前面每一排有左右兩塊木板，其中一塊鬆掉了，有裂痕"></canvas></div>
   <div class="row plk"><button class="btn" id="pl" aria-label="踩左邊的木板">← 左邊</button><button class="btn" id="pr" aria-label="踩右邊的木板">右邊 →</button></div>
-  <div class="row" style="justify-content:space-around;text-align:center"><div><div class="count" id="c">0</div><span class="small muted">步數</span></div><div><div class="count" id="sv">—</div><span class="small muted">穩定度</span></div></div>
+  <div class="row" style="justify-content:space-around;text-align:center"><div><div class="count" id="c">0 / ${N}</div><span class="small muted">走到第幾排</span></div><div><div class="count" id="sv">—</div><span class="small muted">穩定度</span></div></div>
   <p class="msg" id="m">從第一排開始，看清楚再踩！</p>
   <button class="btn block" id="b" hidden>到對岸了</button></div>`;
   const cv=el.querySelector('#br4'),c=el.querySelector('#c'),sv=el.querySelector('#sv'),m=el.querySelector('#m'),b=el.querySelector('#b');
-  view=bridge3D(cv,{L:2*(N+1),rows,cart:false});view.go(3,true);
+  const hero=new Image();hero.src=ART.liang.full;
+  const SX={L:-1.3,R:1.3};let at=[0,0];
+  view=bridge3D(cv,{L:2*(N+1),rows,cart:false,eye:4,hero,next:()=>done?0:pos+1});view.go(.6,true);
   const steady=()=>Math.round(100*N/(N+miss));
   const mark=()=>{cv.dataset.good=pos<N?rows[pos].good:''};mark();
   const OK=['踩穩了！','很好，繼續！','穩穩的～','小澄說：好厲害！'];
   const pick=side=>{if(done)return;const r=rows[pos];
     if(r.fall[side])return;
-    if(side!==r.good){miss++;r.fall[side]=.01;view.stuck();m.className='msg bad';m.textContent='喀啦！這塊木板鬆了，掉下去了！橋晃了一下，踩另一邊。';sv.textContent=steady();shake(m);return}
-    pos++;c.textContent=pos;sv.textContent=steady();view.go(2*pos+3);m.className='msg ok';m.textContent=OK[pos%OK.length];mark();
-    if(pos>=N){done=true;view.go(2*N+5);el.querySelector('.plk').hidden=true;m.textContent=`走到對岸了！一共 ${N} 步，穩定度 ${steady()}。`;b.hidden=false;b.focus()}};
+    if(side!==r.good){miss++;view.jump([SX[side],2*(pos+1)],at);setTimeout(()=>{r.fall[side]=Math.max(r.fall[side],.02);view.stuck()},300);r.fall[side]=.001;m.className='msg bad';m.textContent='喀啦！這塊木板鬆了，掉下去了！橋晃了一下，踩另一邊。';sv.textContent=steady();shake(m);return}
+    pos++;c.textContent=`${pos} / ${N}`;sv.textContent=steady();at=[SX[side],2*pos];view.jump(at);view.go(2*pos+.6);m.className='msg ok';m.textContent=OK[pos%OK.length];mark();
+    if(pos>=N){done=true;view.jump([0,2*N+2.6]);view.go(2*N+3.2);el.querySelector('.plk').hidden=true;m.textContent=`走到對岸了！一共 ${N} 步，穩定度 ${steady()}。`;b.hidden=false;b.focus()}};
   el.querySelector('#pl').onclick=()=>pick('L');el.querySelector('#pr').onclick=()=>pick('R');
   cv.onclick=e=>{const r=cv.getBoundingClientRect();pick(e.clientX<r.left+r.width/2?'L':'R')};
   b.onclick=()=>{const avg=steady();onLeave=null;S.steps=N;S.steady=avg;give('steps',N);give('frame');
@@ -1408,9 +1419,11 @@ const s4bridge=(el,next)=>{
 /* ---------- 第五關 小勇 ---------- */
 /* 3D 吊橋：鏡頭跟在煤車後面往前看。按準了煤車往前走，橋板從腳下往後滑，對岸的橋塔越來越近。
    用 canvas 畫透視圖：世界座標 x 左右、y 高度、z 往前（0 = 坑道這頭，L = 對岸） */
-const bridge3D=(cv,o={})=>{const L=o.L||100,rows=o.rows||null,x=cv.getContext('2d'),W=cv.width,H=cv.height,F=330,HZ=H*.36;
+const bridge3D=(cv,o={})=>{const L=o.L||100,rows=o.rows||null,x=cv.getContext('2d'),W=cv.width,H=cv.height,F=330,HZ=H*.36,EYE=o.eye||2.6;
+  /* 走在橋上的人（踩木板用）：hx、hz 是他站的位置，path 是接下來要跳去的點 */
+  let hx=0,hz=0,path=[],hop=null,face=1;const HOP=330;
   let z=0,goal=0,bump=0,shake=0,alive=true;
-  const P=(px,py,pz,cz)=>{const d=pz-cz;return d<=.2?null:[W/2+F*px/d,HZ+F*(2.6-py)/d,d]};
+  const P=(px,py,pz,cz)=>{const d=pz-cz;return d<=.2?null:[W/2+F*px/d,HZ+F*(EYE-py)/d,d]};
   const sag=zz=>-1.2*Math.sin(Math.PI*Math.min(1,Math.max(0,zz/L)));
   const cab=zz=>1.6+7*Math.pow(2*zz/L-1,2);
   const fog=(c,d)=>{const k=Math.min(1,d/70);return `rgba(${c[0]+(242-c[0])*k|0},${c[1]+(190-c[1])*k|0},${c[2]+(150-c[2])*k|0},1)`};
@@ -1425,12 +1438,16 @@ const bridge3D=(cv,o={})=>{const L=o.L||100,rows=o.rows||null,x=cv.getContext('2
     const z0=Math.max(0,Math.floor(cz)+1);
     if(rows){const quad=(q,col)=>{if(!q.every(Boolean))return;x.fillStyle=col;x.beginPath();q.forEach((p,i)=>i?x.lineTo(p[0],p[1]):x.moveTo(p[0],p[1]));x.fill()};
       for(const s of[-1.75,1.75])line([0,L].map(k=>Q(s,sag(k)-.15,k)),'#4a3420',4);
+      /* 橋頭：還沒踩第一塊木板前站的地方 */
+      quad([Q(-1.6,0,-1.2),Q(1.6,0,-1.2),Q(1.6,sag(.7),.7),Q(-1.6,sag(.7),.7)],fog([122,90,58],6));
       for(let i=rows.length;i>=1;i--){const k=2*i;if(k<cz+.6)continue;const r=rows[i-1];
         for(const side of['L','R']){const dn=r.fall&&r.fall[side]||0;if(dn>=1)continue;const xa=side==='L'?-1.6:.08,xb=side==='L'?-.08:1.6,good=r.good===side;
           const y=sag(k)-(good?0:.08)-dn*3,d=good?0:.12;
           const q=[Q(xa,y+d,k-.55),Q(xb,y-d,k-.55),Q(xb,y-d,k+.55),Q(xa,y+d,k+.55)];
           quad(q,fog(good?(i%2?[156,108,62]:[140,96,54]):[96,84,72],q[0]?q[0][2]:1));
-          if(!good&&q.every(Boolean)){const m=(xa+xb)/2;line([Q(m-.5,y,k-.45),Q(m-.1,y,k-.1),Q(m-.35,y,k+.15),Q(m+.2,y,k+.45)],'rgba(20,14,8,.85)',Math.max(1,12/q[0][2]))}}}}
+          if(!good&&q.every(Boolean)){const m=(xa+xb)/2;line([Q(m-.5,y,k-.45),Q(m-.1,y,k-.1),Q(m-.35,y,k+.15),Q(m+.2,y,k+.45)],'rgba(20,14,8,.85)',Math.max(1,12/q[0][2]))}
+          /* 下一步要選的那一排：黃色框一閃一閃 */
+          if(i===(o.next?o.next():0)&&q.every(Boolean)){x.globalAlpha=.65+.35*Math.sin(performance.now()/180);line([...q,q[0]],'#ffe04a',5);x.globalAlpha=1}}}}
     else for(let k=Math.min(L,z0+80);k>=z0;k-=1.2){const k2=k+1;const a=Q(-1.6,sag(k),k),b=Q(1.6,sag(k),k),c=Q(1.6,sag(k2),k2),d=Q(-1.6,sag(k2),k2);if(!a||!b||!c||!d)continue;
       x.fillStyle=fog(Math.round(k/1.2)%2?[150,104,60]:[132,90,52],a[2]);x.beginPath();x.moveTo(a[0],a[1]);x.lineTo(b[0],b[1]);x.lineTo(c[0],c[1]);x.lineTo(d[0],d[1]);x.fill()}
     /* 主纜、扶手繩、吊索 */
@@ -1442,7 +1459,14 @@ const bridge3D=(cv,o={})=>{const L=o.L||100,rows=o.rows||null,x=cv.getContext('2
     {const a=Q(-2.3,9,L),b=Q(2.3,9,L);if(a&&b){x.fillStyle=fog([120,88,60],a[2]);x.fillRect(a[0],a[1]-Math.max(2,60/a[2]),b[0]-a[0],Math.max(2,60/a[2]))}
      const s=Q(0,11.2,L);if(s){x.font=`700 ${Math.max(11,Math.min(30,330/s[2]))}px sans-serif`;x.textAlign='center';x.lineWidth=4;x.strokeStyle='#2a1a05';x.fillStyle='#fff';x.strokeText(FARLBL,s[0],s[1]);x.fillText(FARLBL,s[0],s[1])}}
     /* 煤車（固定在畫面下方，鏡頭跟著它走） */
-    if(o.cart===false){if(Math.abs(shake)>.3){const im=x.getImageData(0,0,W,H);x.putImageData(im,shake,0)}return}
+    if(o.cart===false){if(o.hero){const now=performance.now();let up=0,sq=1,gx=hx,gz=hz;
+        if(hop){const u=Math.min(1,(now-hop.t)/HOP);gx=hop.x+(hop.to[0]-hop.x)*u;gz=hop.z+(hop.to[1]-hop.z)*u;up=1.15*4*u*(1-u);sq=1+.1*Math.sin(Math.PI*u)}
+        else{const b=Math.abs(Math.sin(now/260));up=.16*b;sq=.95+.07*b}
+        const y0=sag(gz),p=Q(gx,y0,gz),im=o.hero;
+        if(p){const s=F/p[2],h=1.8*s*sq,w=(im.naturalWidth?1.8*s*im.naturalWidth/im.naturalHeight:s)/Math.sqrt(sq);
+          x.fillStyle='rgba(20,10,30,.4)';x.beginPath();x.ellipse(p[0],p[1],w*.36*(1-up*.3),s*.1,0,0,7);x.fill();
+          if(im.complete&&im.naturalWidth){x.save();x.translate(p[0],p[1]-up*s);x.scale(face,1);x.shadowColor='#ffcf7a';x.shadowBlur=14;x.drawImage(im,-w/2,-h+3,w,h);x.restore()}}}
+      if(Math.abs(shake)>.3){const im=x.getImageData(0,0,W,H);x.putImageData(im,shake,0)}return}
     const cx=W/2+shake,by=H-34-bump*10;x.save();x.translate(cx,by);
     x.fillStyle='#2c2f33';x.beginPath();x.moveTo(-70,-58);x.lineTo(70,-58);x.lineTo(58,0);x.lineTo(-58,0);x.fill();
     x.fillStyle='#5f656d';x.beginPath();x.moveTo(-64,-54);x.lineTo(64,-54);x.lineTo(54,-4);x.lineTo(-54,-4);x.fill();
@@ -1450,38 +1474,50 @@ const bridge3D=(cv,o={})=>{const L=o.L||100,rows=o.rows||null,x=cv.getContext('2
     [[-38,-66,16],[-12,-72,19],[16,-68,17],[42,-64,14],[-26,-58,13],[4,-60,14],[30,-58,12]].forEach(([u,v,r])=>{x.fillStyle='#1f1f1f';x.beginPath();x.arc(u,v,r,0,7);x.fill();x.fillStyle='rgba(255,255,255,.12)';x.beginPath();x.arc(u-r*.3,v-r*.35,r*.35,0,7);x.fill()});
     x.fillStyle='#2a2a2a';for(const u of[-44,44]){x.beginPath();x.ellipse(u,2,12,9,0,0,7);x.fill()}
     x.restore()};
-  const loop=()=>{if(!alive||!cv.isConnected){alive=false;return}z+=(goal-z)*.12;bump*=.85;shake*=-.8;if(rows)for(const r of rows)if(r.fall)for(const s in r.fall)if(r.fall[s]>0&&r.fall[s]<1)r.fall[s]=Math.min(1,r.fall[s]+.04);draw();requestAnimationFrame(loop)};
+  const loop=()=>{if(!alive||!cv.isConnected){alive=false;return}
+    if(hop&&performance.now()-hop.t>=HOP){hx=hop.to[0];hz=hop.to[1];hop=null}
+    if(!hop&&path.length){const to=path.shift();if(to[0]!==hx)face=to[0]>hx?-1:1;hop={x:hx,z:hz,to,t:performance.now()}}
+    z+=(goal-z)*.12;bump*=.85;shake*=-.8;if(rows)for(const r of rows)if(r.fall)for(const s in r.fall)if(r.fall[s]>.01&&r.fall[s]<1)r.fall[s]=Math.min(1,r.fall[s]+.04);draw();requestAnimationFrame(loop)};
   loop();
-  return{go:(zz,now)=>{goal=zz;if(now)z=zz},set:(p,now)=>{goal=L*Math.min(100,p)/100-.01;if(now)z=goal},bump:()=>{bump=1},stuck:()=>{shake=8},stop:()=>{alive=false}}};
+  return{jump:(...pts)=>{path.push(...pts)},go:(zz,now)=>{goal=zz;if(now)z=zz},set:(p,now)=>{goal=L*Math.min(100,p)/100-.01;if(now)z=goal},bump:()=>{bump=1},stuck:()=>{shake=8},stop:()=>{alive=false}}};
 const FARLBL='對岸';const s5push=(el,next)=>{
   /* 跟節奏一起喊「嘿—咻！」：外圈縮到剛好碰到中間的圈時按下去。按得準推得遠，連續按準有加分 */
   let view=null,prog=0,done=false,live=false,due=0,T=1300,combo=0,best=0,tick=null,wait=null;
   const PERF=110,GOOD=240;
-  const setup=()=>{el.innerHTML=`<div class="card"><span class="tag">體驗</span><h3>嘿咻推煤車</h3><p>以前礦工推車時會一起喊「嘿——咻！」，大家在同一個時候用力，車子才推得動。</p>
-    <p>外面的圈圈會慢慢縮小，<b>縮到剛好碰到中間的圈時按下去</b>，全隊一起喊「咻！」。按得越準，煤車推得越遠。</p><button class="btn block" id="b">準備好了，開始！</button></div>`;
+  /* practice：第一下是練習，圈圈縮到剛好時會停下來等，按了才正式開始 */
+  let practice=true;
+  const RP=(r,c)=>`<svg viewBox="0 0 80 80" aria-hidden="true"><circle cx="40" cy="40" r="17" fill="#ffb54a"/><circle cx="40" cy="40" r="${r}" fill="none" stroke="${c}" stroke-width="5"/></svg>`;
+  const setup=()=>{el.innerHTML=`<div class="card"><span class="tag">體驗</span><h3>嘿咻推煤車</h3><p>幫小勇把煤車推過吊橋，<b>推到對岸就過關</b>！以前礦工會一起喊「嘿——咻！」，同時用力，車子才推得動。</p>
+    <ol class="how"><li>黃色圓的外面有一個<b>大圈圈</b>，它會慢慢變小。</li><li>大圈圈碰到黃色圓時，會<b>變成綠色</b>。</li><li>一變綠色，就<b>馬上按黃色圓</b>，全隊一起喊「咻！」，煤車就會往前走。</li></ol>
+    <div class="how3"><figure>${RP(34,'#f3f0e8')}<figcaption>還太大<br>先等一下</figcaption></figure><figure class="yes">${RP(20,'#5fe08a')}<figcaption>變綠色<br>快按！</figcaption></figure><figure>${RP(9,'#e8553e')}<figcaption>太小了<br>來不及了</figcaption></figure></div>
+    <p class="small muted">按錯了煤車也不會後退，等下一個圈圈就好。連續按準 3 次，會推得更遠喔！</p><button class="btn block" id="b">先練習一次</button></div>`;
     el.querySelector('#b').onclick=board};
   const board=()=>{el.innerHTML=`<div class="card"><span class="tag">體驗</span><h3>嘿咻推煤車</h3>
     <div class="br3d"><canvas id="br3" width="600" height="340" role="img" aria-label="鏡頭跟在煤車後面：煤車在吊橋上往對岸前進，推得越多，對岸的橋塔越近"></canvas><span id="pop">咻！</span></div><div class="bar"><i id="bar"></i></div>
-    <button class="beat" id="push" aria-label="推！圈圈碰到中間時按"><span class="bt-ring" id="ring"></span><span class="bt-core" id="core">嘿</span></button>
-    <p class="msg" id="st">圈圈碰到中間時按！</p><div class="combo" id="tl"></div><button class="btn block" id="go" hidden></button></div>`;
+    <button class="beat" id="push" aria-label="推！圈圈變綠色時按"><span class="bt-ring" id="ring"></span><span class="bt-core ${LANG==='en'?'en':''}" id="core">嘿</span></button>
+    <p class="msg" id="st">練習：等圈圈變綠色，再按黃色圓。</p><div class="combo" id="tl"></div><button class="btn block" id="go" hidden></button></div>`;
     el.querySelector('#push').onclick=hit;view=bridge3D(el.querySelector('#br3'));upd();
     tick=setInterval(()=>{if(!el.isConnected){clearInterval(tick);clearTimeout(wait);return}if(!live||done)return;
-      const now=performance.now(),r=(due-now)/T;el.querySelector('#ring').style.transform=`scale(${(1+1.4*Math.max(r,-.25)).toFixed(3)})`;
-      if(now>due+GOOD)judge('late')},30);
+      const now=performance.now(),r=(due-now)/T,p=el.querySelector('#push'),win=now>=due-GOOD;el.querySelector('#ring').style.transform=`scale(${(1+1.4*Math.max(r,practice?0:-.25)).toFixed(3)})`;
+      if(win&&!p.classList.contains('now')){p.classList.add('now');el.querySelector('#core').textContent='按！';if(practice)el.querySelector('#st').textContent='變綠色了，現在按！'}
+      if(now>due+GOOD&&!practice)judge('late')},30);
     nextBeat(600)};
   const upd=()=>{const p=Math.min(100,prog);view.set(p);el.querySelector('#bar').style.width=p+'%';
     el.querySelector('#tl').textContent=combo>=2?`連續 ${combo} 次`:''};
   const nudge=k=>{if(k==='bump'){view.bump();const o=el.querySelector('#pop');o.classList.remove('on');o.getBoundingClientRect();o.classList.add('on')}else view.stuck()};
   const nextBeat=ms=>{live=false;clearTimeout(wait);wait=setTimeout(()=>{if(done||!el.isConnected)return;
-    T=Math.max(850,1300-prog*4);due=performance.now()+T;const p=el.querySelector('#push');p.dataset.due=due;p.classList.remove('hit','miss');
+    T=practice?2600:Math.max(850,1300-prog*4);due=performance.now()+T;const p=el.querySelector('#push');p.dataset.due=due;p.dataset.practice=practice?1:0;p.classList.remove('hit','miss','now');
     el.querySelector('#core').textContent='嘿';el.querySelector('#ring').style.transform='scale(2.4)';live=true},ms)};
   const hit=()=>{if(!live||done)return;const d=performance.now()-due;
+    if(practice){const st=el.querySelector('#st');if(d<-GOOD){st.className='msg';st.textContent='再等一下，圈圈還沒變綠色。';return}
+      practice=false;live=false;const p=el.querySelector('#push');p.classList.remove('now');p.classList.add('hit');el.querySelector('#core').textContent='咻！';nudge('bump');
+      st.className='msg ok';st.textContent='就是這樣！現在正式開始，圈圈不會停下來等囉。';nextBeat(1900);return}
     if(d<-GOOD)judge('early');else judge(Math.abs(d)<=PERF?'perfect':'good')};
-  const judge=k=>{live=false;const st=el.querySelector('#st'),p=el.querySelector('#push'),core=el.querySelector('#core');
+  const judge=k=>{live=false;const st=el.querySelector('#st'),p=el.querySelector('#push'),core=el.querySelector('#core');p.classList.remove('now');
     if(k==='perfect'||k==='good'){combo++;best=Math.max(best,combo);prog+=(k==='perfect'?9:5)+(combo>=3?2:0);core.textContent='咻！';p.classList.add('hit');nudge('bump');
       st.className='msg ok';st.textContent=k==='perfect'?'咻！剛剛好，推得好遠！':'嘿咻！有推動，再準一點會更遠。'}
     else{combo=0;core.textContent='…';p.classList.add('miss');nudge('stuck');st.className='msg';
-      st.textContent=k==='early'?'太早了！等圈圈碰到中間再按。':'太慢了！圈圈已經縮過頭了。'}
+      st.textContent=k==='early'?'太早了！等圈圈變綠色再按。':'太慢了！一變綠色就要馬上按喔。'}
     upd();
     if(prog>=100){finish();return}
     nextBeat(k==='perfect'||k==='good'?380:650)};
@@ -1571,22 +1607,19 @@ function title(n){return n>=5?'十分之光':n>=3?'天燈守護員':'見習放�
 function vEnding(){
   const n=nLights();
   if(n===5&&!S.finished){
-    const g3=!!S.lantern&&canGL(),hands=[[116,1,10],[218,-1,-10]].map(([x,f,r])=>`<g transform="translate(${x} 216) scale(1.5)">${hand(0,0,f,r)}</g>`).join('');
+    const g3=!!S.lantern&&canGL();
     app.innerHTML=`<div class="tag">最終結局</div><h2>五道光到齊了</h2>
-    ${say('liang','以前放天燈，是告訴家人「平安了」。今天你們把十分的故事都帶回來了！','proud')}
-    <div class="pov" id="pov">${svgWrap('第一人稱：夜空下，雙手捧著點亮五道光的天燈',grad('ge','#0e1330','#3d3656').replace('height="200"','height="300"')+
-      [[30,20],[80,16],[14,96],[250,12],[290,80],[40,130],[306,150],[20,180],[60,40]].map(([x,y])=>`<circle cx="${x}" cy="${y}" r="1.2" fill="#fff"/>`).join('')+
-      skyLanterns([[24,60,.9],[296,36,1],[300,118,.7]])+
-      `<path transform="translate(0 100)" d="M0 170 L50 140 L110 160 L170 130 L230 158 L290 136 L320 150 L320 200 L0 200Z" fill="#1a1630"/>`+
-      (g3?'':wishLanternG()+hands)).replace('0 0 320 200','0 0 320 300')}
-      ${g3?`<svg class="l3hand" viewBox="0 0 320 300" aria-hidden="true">${hands}</svg><div class="l3" id="lt"><canvas tabindex="0" role="img" aria-label="立體天燈，四面各有一個願望，左右滑動可以轉"></canvas><ul class="vh">${S.lantern.map(f=>`<li class="wishtag">${esc(f.w||COLORS[f.c][2])}</li>`).join('')}</ul><div class="l3dots">${S.lantern.map((f,i)=>`<button type="button" style="--s:${COLORS[f.c][1]}" aria-label="看第 ${i+1} 面的願望"></button>`).join('')}</div></div>`:''}</div>
-    ${S.lantern?`<p class="small muted" style="text-align:center">${g3?'左右滑動，轉轉看四面的願望':'天燈上是你們在十分老街寫下的願望'}</p>`:''}
-    <div class="card"><label for="wish">全隊一起寫下共同願望</label><input type="text" id="wish" maxlength="20" placeholder="例如：十分永遠平安" value="${esc(S.wish)}"><p class="msg bad" id="m"></p><button class="btn block" id="b">點亮大天燈，放飛天燈</button></div>`;
+    <div class="pov" id="pov"><img src="chars/finale_bg.webp" class="pic" width="1295" height="1214" alt="第一人稱：夜晚的十分老街鐵軌上，雙手捧著點亮五道光的天燈">
+      ${g3?`<div class="l3" id="lt"><canvas tabindex="0" role="img" aria-label="立體天燈，四面各有一個願望，左右滑動可以轉"></canvas><ul class="vh">${S.lantern.map(f=>`<li class="wishtag">${esc(f.w||COLORS[f.c][2])}</li>`).join('')}</ul><div class="l3dots">${S.lantern.map((f,i)=>`<button type="button" style="--s:${COLORS[f.c][1]}" aria-label="看第 ${i+1} 面的願望"></button>`).join('')}</div></div>`:`<svg class="l3hand" viewBox="0 0 320 300" aria-hidden="true">${wishLanternG()}</svg>`}</div>
+    ${S.lantern?`<p class="small muted" style="text-align:center">${g3?'天燈轉一圈，就會帶著願望飛上天。用手指也可以轉喔！':'天燈上是你們在十分老街寫下的願望'}</p>`:''}
+    <button class="btn block" id="b">現在就放飛</button>`;
     let l3=null;if(g3)try{l3=lantern3D(document.getElementById('lt'),S.lantern)}catch(e){}
-    document.getElementById('b').onclick=()=>{const w=document.getElementById('wish').value.trim();if(!w){const m=document.getElementById('m');m.textContent='寫一句願望再放飛吧。';shake(m);return}
-      S.wish=w;document.getElementById('b').disabled=true;document.getElementById('pov').scrollIntoView({block:'center'});document.getElementById('lt').classList.add('fly');if(l3)l3.fly();
-      setTimeout(()=>{S.finished=true;if(S.lantern){S.released=true;delete S.items.lantern;S.items.flown=true}save();render();window.scrollTo(0,0)},3400)};
-    talk(FINALE);
+    const pov=document.getElementById('pov');let gone=false;
+    const launch=()=>{if(gone||!pov.isConnected)return;gone=true;document.getElementById('b').disabled=true;pov.scrollIntoView({block:'center'});document.getElementById('lt').classList.add('fly');if(l3)l3.fly();
+      setTimeout(()=>{if(!pov.isConnected)return;S.finished=true;if(S.lantern){S.released=true;delete S.items.lantern;S.items.flown=true}save();render();window.scrollTo(0,0)},4600)};
+    document.getElementById('b').onclick=launch;
+    /* 對話結束就直接播動畫：天燈轉一圈，然後自己飛走 */
+    talk(FINALE,()=>{if(!pov.isConnected)return;pov.scrollIntoView({block:'center'});if(l3)l3.spin(launch);else setTimeout(launch,5000)});
     return;
   }
   const d=new Date();const ds=`${d.getFullYear()} 年 ${d.getMonth()+1} 月 ${d.getDate()} 日`,win=n===5;
@@ -1602,7 +1635,7 @@ function vEnding(){
     ${win?`<div class="team6">${['liang',...IDS].map((id,i)=>`<figure style="--i:${i};--c:${CH[id].c}"><img src="${ART[id].full}" alt=""><figcaption>${CH[id].n}</figcaption></figure>`).join('')}</div>`
       :`<div class="cast">${['liang',...IDS].map(id=>`<img src="${PIC(id)}" alt="${CH[id].n}" style="--c:${CH[id].c}" class="${id==='liang'||S.lights[id]?'':'off'}">`).join('')}</div>`}
     <div class="orbs">${IDS.map(id=>`<i style="--c:${LC(id)}" class="${S.lights[id]?'':'off'}"></i>`).join('')}</div>
-    ${S.finished&&S.wish?`<p class="bubble">共同願望：${esc(S.wish)}</p>`:''}
+
     <p class="small muted">${ds} · 十分老街</p>
   </div>
   ${win?`<button class="btn block" id="toPhoto">下一頁：拍紀念照</button>`
@@ -1689,7 +1722,7 @@ function photoBooth(ds){
     const B={x:290,y:1292,w:500,h:118};x.lineWidth=6;x.strokeStyle='#d9b27a';[B.x+60,B.x+B.w-60].forEach(q=>{x.beginPath();x.moveTo(q,B.y-34);x.lineTo(q,B.y+8);x.stroke()});
     x.save();x.shadowColor='#000b';x.shadowBlur=20;x.shadowOffsetY=8;rr(B.x,B.y,B.w,B.h,20);x.fillStyle=lg(0,B.y,0,B.y+B.h,['#8a5328','#5f3416']);x.fill();x.restore();
     rr(B.x+6,B.y+6,B.w-12,B.h-12,15);x.lineWidth=3;x.strokeStyle='#ffcf7a';x.stroke();
-    text(S.team,42,B.y+35,'#fff8e2','#3d1d0a',8,440);text(S.wish?`願望：${S.wish}`:'十分之光',26,B.y+70,'#ffe9b8','#3d1d0a',5,450);text(ds,20,B.y+97,'#ffe9b8','#3d1d0a',4,450);
+    text(S.team,42,B.y+35,'#fff8e2','#3d1d0a',8,440);text('十分之光',26,B.y+70,'#ffe9b8','#3d1d0a',5,450);text(ds,20,B.y+97,'#ffe9b8','#3d1d0a',4,450);
     x=main};
   const draw=()=>{x.fillStyle='#1b2258';x.fillRect(0,0,W,H);
     if(stream&&video&&video.videoWidth){const vw=video.videoWidth,vh=video.videoHeight,s=Math.max(V.w/vw,V.h/vh),w=vw*s,h=vh*s;x.save();if(mirror){x.translate(W,0);x.scale(-1,1)}x.drawImage(video,CX-w/2,CY-h/2,w,h);x.restore()}
@@ -1754,7 +1787,7 @@ render();
 const KEEP=[];
 function preload(list){return Promise.all(list.map(src=>new Promise(ok=>{const i=new Image();i.decoding='async';i.onload=()=>{(i.decode?i.decode():Promise.resolve()).catch(()=>{}).then(ok)};i.onerror=ok;i.src=src;KEEP.push(i)})))}
 preload(['chars/map.webp',ART.liang.full,LANTERN,...IDS.map(id=>ART[id].full),...['liang',...IDS].map(PIC)])
-  .then(()=>preload([...IDS.map(id=>`chars/${id}_scene.webp`),PUZZLE,HUNTIMG,'chars/photo_frame.webp','chars/fern_front.webp','chars/fern_back.webp','chars/s3_proud.webp',...['liang',...IDS].map(LIMG)]));
+  .then(()=>preload([...IDS.map(id=>`chars/${id}_scene.webp`),PUZZLE,HUNTIMG,'chars/finale_bg.webp','chars/photo_frame.webp','chars/fern_front.webp','chars/fern_back.webp','chars/s3_proud.webp',...['liang',...IDS].map(LIMG)]));
 })();
 </script>
 </body></html>
