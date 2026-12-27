@@ -134,14 +134,21 @@ body.inworld{overflow:hidden}
 .track i.lit{background:var(--c);border-color:#fff;box-shadow:0 0 10px var(--c)}
 .track i.lt{width:16px;height:16px;--c:#ffb54a}
 .hint{bottom:calc(env(safe-area-inset-bottom,0px) + 24px);left:12px;max-width:calc(100% - 150px);font-size:.8rem;color:#fff;background:#1d2350c0;border-radius:999px;padding:6px 14px;pointer-events:none}
-.wask{position:absolute;z-index:2001;left:50%;bottom:calc(env(safe-area-inset-bottom,0px) + 80px);transform:translateX(-50%);width:min(380px,calc(100% - 32px));box-sizing:border-box;background:#1d2350f2;border:2px solid var(--c);border-radius:18px;padding:12px 14px;display:flex;gap:12px;align-items:center;box-shadow:0 0 24px color-mix(in srgb,var(--c) 50%,transparent),0 8px 24px #0007;cursor:default;animation:askin .3s ease-out}
+/* 走到站點的詢問：角色站在卡片上面問，下面兩顆整排的大按鈕 */
+.wask{position:absolute;z-index:2001;left:50%;top:50%;transform:translate(-50%,-50%);margin-top:34px;width:min(330px,calc(100% - 40px));box-sizing:border-box;background:linear-gradient(#2b3270,#1d2350);border:3px solid var(--c);border-radius:26px;padding:0 18px 18px;display:flex;flex-direction:column;align-items:center;text-align:center;box-shadow:0 0 34px color-mix(in srgb,var(--c) 55%,transparent),0 0 0 200vmax #0b0e2a8c;cursor:default;animation:askpop .35s cubic-bezier(.2,1.3,.5,1)}
+@keyframes askpop{from{opacity:0;transform:translate(-50%,-44%) scale(.9)}}
 .wask[hidden]{display:none}
-.wask img{width:72px;height:auto;flex:none}
-.wask>div{flex:1;min-width:0}
-.wask b{font-family:var(--f-display);font-weight:400;font-size:1.1rem;color:#fff}
-.wask p{margin:4px 0 10px;font-size:.9rem;color:var(--muted)}
-.wask .row{display:flex;gap:8px}
-.wask .row .btn{flex:1}
+.wask img{height:132px;width:auto;margin-top:-72px;filter:drop-shadow(0 0 14px var(--c))}
+.wask>div{width:100%}
+.wask b{display:block;margin-top:6px;font-family:var(--f-display);font-weight:400;font-size:1.4rem;line-height:1.3;color:#fff}
+.wask p{margin:4px 0 14px;font-size:1rem;line-height:1.5;color:#dfe3ff}
+.wask .row{display:flex;flex-direction:column;gap:10px}
+.wask .row .btn{width:100%;min-height:56px;border-radius:99px;font-size:1.2rem;line-height:1.2}
+.wask #askgo{background:linear-gradient(#ffd27a,#ffab3d);box-shadow:0 4px 0 #b96d14}
+.wask #askgo:active{transform:translateY(3px);box-shadow:0 1px 0 #b96d14}
+.wask #askno{min-height:48px;background:#ffffff1c;border-color:#ffffff40;font-size:1.05rem}
+@media (max-height:480px){.wask{width:min(520px,calc(100% - 40px));margin-top:20px;padding-bottom:14px}.wask img{height:92px;margin-top:-46px}.wask .row{flex-direction:row}.wask .row .btn{flex:1;min-height:48px}}
+@media (prefers-reduced-motion:reduce){.wask{animation:none}}
 @keyframes askin{from{opacity:0;transform:translate(-50%,12px)}to{opacity:1;transform:translateX(-50%)}}
 .sheet{position:fixed;inset:0;z-index:3000;background:#0008;display:flex;align-items:flex-end;justify-content:center}
 .sheet[hidden]{display:none}
@@ -820,7 +827,7 @@ function walker(){
     const home=id==='home',c=CH[id];
     const nd=home?null:wmap.querySelector(`[data-node="${id}"]`);if(nd)nd.classList.add('arrive');
     ask.style.setProperty('--c',home?'#ffb54a':LC(id));
-    ask.innerHTML=home?`<b>回到天燈廣場了！</b><p>五道光都到齊了，要點亮天燈嗎？</p><div class="row"><button class="btn" id="askgo">點亮天燈</button><button class="btn ghost" id="askno">再逛逛</button></div>`
+    ask.innerHTML=home?`<img src="${LANTERN}" alt=""><div><b>回到天燈廣場了！</b><p>五道光都到齊了，要點亮天燈嗎？</p><div class="row"><button class="btn" id="askgo">點亮天燈</button><button class="btn ghost" id="askno">再逛逛</button></div></div>`
       :`${nd?`<img src="${ART[id].full}" alt="">`:''}<div><b>到了！${c.place.split(' · ')[0]}</b><p>${c.n}：${c.title}。要闖關嗎？</p><div class="row"><button class="btn" id="askgo">開始闖關</button><button class="btn ghost" id="askno">先不要</button></div></div>`;
     ask.hidden=false;
     document.getElementById('askgo').onclick=()=>{ask.hidden=true;if(home)go('ending');else openStation(id)};
